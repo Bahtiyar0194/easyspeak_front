@@ -19,6 +19,9 @@
       <i v-if="loading && files.length" class="pi pi-spin pi-spinner" aria-hidden="true"></i>
     </div>
 
+    <!-- Файлы EasySpeak школа может брать в свои задания -->
+    <ownerFilter v-model="owner" @change="() => loadFiles(true)" />
+
     <p v-if="props.error && !selectedId" class="mb-0 text-sm text-danger">
       {{ $t("file.choose_a_file") }}
     </p>
@@ -69,6 +72,7 @@
           </span>
         </span>
         <span class="library-name">{{ file.file_name }}</span>
+        <ownerBadge class="self-start" :isPlatform="file.is_platform" />
       </button>
     </div>
 
@@ -94,6 +98,8 @@
 </template>
 <script setup>
 import previewFileInput from "./previewFileInput.vue";
+import ownerBadge from "./ownerBadge.vue";
+import ownerFilter from "./ownerFilter.vue";
 import { debounceHandler } from "../../utils/debounceHandler";
 
 const config = useRuntimeConfig();
@@ -123,6 +129,7 @@ const lastPage = ref(1);
 const loading = ref(false);
 const loadFailed = ref(false);
 const query = ref("");
+const owner = ref(null); // null — все, platform — EasySpeak, own — своей школы
 const selectedFile = ref(null);
 const selectedId = computed(() => selectedFile.value?.file_id ?? null);
 const hasMore = computed(() => page.value < lastPage.value);
@@ -141,6 +148,7 @@ const loadFiles = async (reset = true) => {
   const formData = new FormData();
   formData.append("material_type_slug", props.fileType);
   formData.append("file_name", query.value.trim());
+  if (owner.value) formData.append("owner", owner.value);
   formData.append("per_page", PER_PAGE);
   formData.append("sort_key", "files.created_at"); // новые — первыми
   formData.append("sort_direction", "desc");

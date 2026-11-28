@@ -19,7 +19,7 @@
           {{ lessonsData.section.section_name }}
           <span v-if="lessons.length" class="db-count">{{ lessons.length }}</span>
         </h2>
-        <roleProvider :roles="[1]" :redirect="false">
+        <template v-if="canEdit">
           <button
             class="btn btn-primary"
             type="button"
@@ -28,7 +28,7 @@
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.lessons.add_lesson") }}
           </button>
-        </roleProvider>
+        </template>
       </div>
     </div>
 
@@ -210,7 +210,7 @@
     </emptyState>
   </div>
 
-  <roleProvider :roles="[1]" :redirect="false">
+  <template v-if="canEdit">
     <modal
       :show="addLessonModalIsVisible"
       :onClose="() => closeAddLessonModal()"
@@ -302,7 +302,7 @@
         </form>
       </template>
     </modal>
-  </roleProvider>
+  </template>
 
   <modal
     :show="paymentModalIsVisible"
@@ -406,7 +406,6 @@ import modal from "../../../../../../components/ui/modal.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import { NuxtLink } from "#components";
 import circleProgressBar from "../../../../../../components/ui/circleProgressBar.vue";
-import roleProvider from "../../../../../../components/ui/roleProvider.vue";
 import steps from "../../../../../../components/ui/steps.vue";
 import firstStep from "../../components/payment/level/firstStep.vue";
 import secondStep from "../../components/payment/level/secondStep.vue";
@@ -489,6 +488,8 @@ const pending = ref(true);
 const pendingAddLesson = ref(false);
 
 const pageTitle = ref("");
+// Курс правит его школа (владелец, методист) или суперадмин
+const canEdit = ref(false);
 
 const addLessonModalIsVisible = ref(false);
 const unAvailableModalIsVisible = ref(false);
@@ -619,6 +620,10 @@ const getSection = async () => {
       pageTitle.value = response.data.section.section_name;
 
       lessonsData.value = response.data;
+      const editable = response.data.course?.can_edit === true;
+      // Типы уроков нужны только форме «Добавить урок»
+      if (editable && !canEdit.value) getLessonTypes();
+      canEdit.value = editable;
 
       setTimeout(() => {
         createPaymentScript();
@@ -834,8 +839,6 @@ const createCryptogram = async () => {
 };
 
 onMounted(() => {
-  // Типы уроков нужны только форме «Добавить урок» (суперадминистратор)
-  if (Number(authUser.value?.current_role_id) === 1) getLessonTypes();
   getSection();
 });
 

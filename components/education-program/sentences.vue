@@ -18,7 +18,7 @@
           {{ $t("found") }}: <b class="text-active">{{ sentences.total }}</b>
         </span>
 
-        <roleProvider :roles="[1]">
+        <template v-if="canAdd">
           <button
             type="button"
             class="btn btn-primary ml-auto"
@@ -27,8 +27,9 @@
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.sentences.add_sentence") }}
           </button>
-        </roleProvider>
+        </template>
       </div>
+      <ownerFilter class="mt-3" v-model="ownerFilterValue" @change="() => getSentences()" />
     </div>
 
     <div
@@ -182,7 +183,12 @@
                 @click="getSentence(item.sentence_id)"
               >
                 <td class="font-medium">{{ item.sentence }}</td>
-                <td>{{ item.course_name }}</td>
+                <td>
+                  <span class="inline-flex flex-wrap items-center gap-1.5">
+                    {{ item.course_name }}
+                    <ownerBadge :isPlatform="item.is_platform" :schoolName="item.course_school_name" />
+                  </span>
+                </td>
                 <td>
                   <div class="flex gap-x-2 items-center">
                     <userAvatar
@@ -237,6 +243,7 @@
                 <span class="text-xs text-inactive truncate">{{
                   item.course_name
                 }}</span>
+                <ownerBadge class="w-fit max-w-full" :isPlatform="item.is_platform" :schoolName="item.course_school_name" />
                 <span class="status-pill wrap mt-1" :class="item.status_color">
                   {{ item.status_type_name }}
                 </span>
@@ -274,7 +281,7 @@
         :hint="$t('pages.sentences.empty_hint')"
         icon="pi pi-comment"
       >
-        <roleProvider :roles="[1]">
+        <template v-if="canAdd">
           <button
             type="button"
             class="btn btn-primary"
@@ -283,7 +290,7 @@
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.sentences.add_sentence") }}
           </button>
-        </roleProvider>
+        </template>
       </emptyState>
 
       <!-- Вне блока списка: при переходе по страницам остаётся на месте -->
@@ -416,7 +423,7 @@
                     {{ $t("pages.courses.choose_a_course") }}
                   </option>
                   <option
-                    v-for="course in attributes.all_courses"
+                    v-for="course in attributes.editable_courses"
                     :key="course.course_id"
                     :value="course.course_id"
                   >
@@ -502,6 +509,7 @@
                 >{{ $t("pages.courses.course") }}:
               </span>
               <b>{{ sentence.course_name }}</b>
+              <ownerBadge class="ml-1 align-middle" :isPlatform="sentence.is_platform" :schoolName="sentence.course_school_name" />
             </p>
 
             <p
@@ -525,14 +533,14 @@
         </div>
       </div>
 
-      <roleProvider :roles="[1]">
+      <template v-if="sentence.can_edit">
         <div class="btn-wrap mt-4">
           <button type="button" @click="getEditSentence" class="btn btn-outline-primary">
             <i class="pi pi-pencil"></i>
             {{ $t("edit") }}
           </button>
         </div>
-      </roleProvider>
+      </template>
     </template>
   </modal>
 
@@ -638,7 +646,7 @@
                 <i class="pi pi-book"></i>
                 <select name="course_id">
                   <option
-                    v-for="course in attributes.all_courses"
+                    v-for="course in attributes.editable_courses"
                     :key="course.course_id"
                     :value="course.course_id"
                     :selected="sentence.course_id === course.course_id"
@@ -714,11 +722,12 @@ import userTag from "../ui/userTag.vue";
 import modal from "../ui/modal.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import listSkeleton from "../ui/listSkeleton.vue";
+import ownerBadge from "../ui/ownerBadge.vue";
+import ownerFilter from "../ui/ownerFilter.vue";
 import stickyBox from "../ui/stickyBox.vue";
 import pagination from "../ui/pagination.vue";
 import tableToExcelButton from "../ui/tableToExcelButton.vue";
 import { debounceHandler } from "../../utils/debounceHandler";
-import roleProvider from "../ui/roleProvider.vue";
 import multipleSelect from "../ui/multipleSelect.vue";
 import sortTableHead from "../ui/sortTableHead.vue";
 import { useAutoTranslate } from "~/composables/useAutoTranslate";
@@ -741,6 +750,10 @@ const perPage = ref(10);
 const sentences = ref([]);
 const sentence = ref(null);
 const attributes = ref([]);
+// Добавлять можно, если есть свой курс (у школы — её курсы, у суперадмина — все)
+const canAdd = computed(() => (attributes.value?.editable_courses?.length || 0) > 0);
+// Чьи записи: null — все, platform — EasySpeak, own — своей школы
+const ownerFilterValue = ref(null);
 
 const current_sentence_audio = ref(false);
 
@@ -830,6 +843,7 @@ const getSentences = async (url) => {
   }
 
   const formData = new FormData(searchFormRef.value || undefined);
+  if (ownerFilterValue.value) formData.append("owner", ownerFilterValue.value);
   filtered.value = [...formData.values()].some((v) => String(v).trim() !== "");
   formData.append("per_page", perPage.value);
   formData.append("sort_key", sortKey.value); // Добавляем ключ сортировки
@@ -998,6 +1012,7 @@ const showHideSentenceSearchFilter = () => {
 };
 
 const resetSentenceSearchFilter = () => {
+  ownerFilterValue.value = null;
   searchFormRef.value?.reset();
   getSentences();
 };

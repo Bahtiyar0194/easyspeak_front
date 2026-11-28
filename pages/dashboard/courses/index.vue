@@ -15,6 +15,28 @@
         </button>
       </roleProvider>
     </div>
+
+    <!-- Суперадмину: курсы EasySpeak и курсы школ -->
+    <div
+      v-if="isSuperAdmin && hasSchoolCourses"
+      class="type-chips mt-3"
+      role="group"
+      :aria-label="$t('owner.filter')"
+    >
+      <button
+        v-for="option in ownerOptions"
+        :key="String(option.value)"
+        type="button"
+        class="type-chip"
+        :class="{ active: ownerFilterValue === option.value }"
+        :aria-pressed="ownerFilterValue === option.value"
+        @click="ownerFilterValue = option.value"
+      >
+        <i v-if="option.icon" :class="option.icon" aria-hidden="true"></i>
+        {{ option.label }}
+        <span class="chip-count">{{ option.count }}</span>
+      </button>
+    </div>
   </div>
 
   <!-- Загрузка: скелетоны карточек -->
@@ -24,9 +46,9 @@
     </div>
   </template>
 
-  <template v-else-if="courses.length">
+  <template v-else-if="visibleCourses.length">
     <div
-      v-for="course in courses"
+      v-for="course in visibleCourses"
       :key="course.course_id || course.course_name_slug"
       class="col-span-12 sm:col-span-6 lg:col-span-4 xl:col-span-3"
     >
@@ -65,6 +87,33 @@ const pending = ref(true);
 const courses = ref([]);
 const localePath = useLocalePath();
 const createModalIsVisible = ref(false);
+
+// Фильтр суперадмина: null — все, platform — EasySpeak, schools — курсы школ
+const authUser = useSanctumUser();
+const isSuperAdmin = computed(() => Number(authUser.value?.current_role_id) === 1);
+const ownerFilterValue = ref(null);
+const schoolCourses = computed(() => courses.value.filter((c) => c.school_id));
+const hasSchoolCourses = computed(() => schoolCourses.value.length > 0);
+const ownerOptions = computed(() => [
+  { value: null, label: t("owner.all"), count: courses.value.length },
+  {
+    value: "platform",
+    label: t("owner.platform"),
+    icon: "pi pi-globe",
+    count: courses.value.length - schoolCourses.value.length,
+  },
+  {
+    value: "schools",
+    label: t("owner.schools"),
+    icon: "pi pi-building-columns",
+    count: schoolCourses.value.length,
+  },
+]);
+const visibleCourses = computed(() => {
+  if (ownerFilterValue.value === "platform") return courses.value.filter((c) => !c.school_id);
+  if (ownerFilterValue.value === "schools") return schoolCourses.value;
+  return courses.value;
+});
 
 // Новый курс пуст — сразу на его страницу, добавлять уровни
 const onCourseCreated = (data) => {

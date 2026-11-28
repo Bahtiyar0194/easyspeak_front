@@ -1,6 +1,6 @@
 <template>
   <div class="custom-grid">
-    <roleProvider :roles="[1]">
+    <template v-if="props.canEdit">
       <div class="col-span-12">
         <div class="btn-wrap">
           <client-only>
@@ -34,7 +34,7 @@
           </client-only>
         </div>
       </div>
-    </roleProvider>
+    </template>
 
     <!-- Первая загрузка: скелетон той же формы, что и вкладка (сводка + строки) -->
     <template v-if="firstRequest">
@@ -196,7 +196,7 @@
               </button>
 
               <div class="task-row-actions">
-                <roleProvider :roles="[1]">
+                <template v-if="props.canEdit">
                   <div class="flex gap-x-1">
                     <button
                       type="button"
@@ -235,7 +235,7 @@
                       <i class="pi pi-trash"></i>
                     </button>
                   </div>
-                </roleProvider>
+                </template>
               </div>
             </div>
           </li>
@@ -339,7 +339,6 @@
 import { scrollIntoView } from "seamless-scroll-polyfill";
 import { useRouter } from "nuxt/app";
 import { provide, shallowRef } from "vue";
-import roleProvider from "../../ui/roleProvider.vue";
 import dropdownMenu from "../../ui/dropdownMenu.vue";
 import modal from "../../ui/modal.vue";
 import emptyState from "~/components/ui/emptyState.vue";
@@ -385,6 +384,11 @@ const currentModal = shallowRef(null);
 const taskResultModalIsVisible = ref(false);
 
 const props = defineProps({
+  // Курс урока можно править (владелец/методист его школы или суперадмин)
+  canEdit: {
+    type: Boolean,
+    default: false,
+  },
   lesson_id: {
     required: true,
   },

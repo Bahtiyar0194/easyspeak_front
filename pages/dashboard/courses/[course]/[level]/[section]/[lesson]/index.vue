@@ -183,13 +183,16 @@ definePageMeta({
   key: (route) => route.path,
 });
 
+// Курс урока правит его школа (владелец, методист) или суперадмин
+const canEdit = ref(false);
+
 const tabs_data = computed(() => [
   {
     name: "materials",
     title: t("ai_mentor"),
     icon: "bi bi-stars",
     component: materials,
-    props: { lessonData: lessonData.value, materialTypes: materialTypes.value },
+    props: { lessonData: lessonData.value, materialTypes: materialTypes.value, canEdit: canEdit.value },
     className: "primary",
   },
   {
@@ -197,14 +200,14 @@ const tabs_data = computed(() => [
     title: t("pages.tasks.title"),
     icon: "pi pi-list-check",
     component: tasks,
-    props: { lesson_id: lesson_id, lessonData: lessonData.value },
+    props: { lesson_id: lesson_id, lessonData: lessonData.value, canEdit: canEdit.value },
   },
   {
     name: "dictionary",
     title: t("pages.dictionary.title"),
     icon: "bi bi-alphabet",
     component: dictionary,
-    props: { lesson_id: lesson_id },
+    props: { lesson_id: lesson_id, canEdit: canEdit.value },
   },
 ]);
 
@@ -255,6 +258,7 @@ const getLesson = async () => {
       sectionName.value = response.data.section.section_name;
 
       lessonData.value = response.data.lesson;
+      canEdit.value = response.data.course?.can_edit === true;
       courseIsAvailable.value =
         response.data.level.available_status.is_available;
       lessonIsAvailable.value =

@@ -6,6 +6,12 @@
     />
     <div class="cover-card-shade"></div>
 
+    <!-- Суперадмину: курс создала школа — какая -->
+    <span v-if="ownerSchool" class="cover-card-owner" :title="ownerSchool">
+      <i class="pi pi-building-columns text-[10px]" aria-hidden="true"></i>
+      <span class="truncate">{{ ownerSchool }}</span>
+    </span>
+
     <div class="cover-card-content" :class="{ 'flex-col !items-stretch gap-2': currentLevel }">
       <div class="flex items-end justify-between gap-2 min-w-0">
         <div class="min-w-0">
@@ -38,12 +44,20 @@
 <script setup>
 import courseCover from "./courseCover.vue";
 
+const authUser = useSanctumUser();
+
 const props = defineProps({
   course: {
     type: Object,
     required: true,
   },
 });
+
+const ownerSchool = computed(() =>
+  Number(authUser.value?.current_role_id) === 1 && props.course.school_id
+    ? props.course.school_name || "—"
+    : null,
+);
 
 // Число уровней показываем, только если API его отдаёт.
 const levelsCount = computed(

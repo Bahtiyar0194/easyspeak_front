@@ -54,15 +54,30 @@
           </label>
         </div>
 
-        <button
-          class="btn btn-primary self-start"
-          :class="{ loading: saving }"
-          :disabled="saving || loading"
-          type="submit"
-        >
-          <i :class="isEdit ? 'pi pi-check' : 'pi pi-plus'" aria-hidden="true"></i>
-          {{ isEdit ? $t("save") : $t("add") }}
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            class="btn btn-primary"
+            :class="{ loading: saving }"
+            :disabled="saving || loading || deleting"
+            type="submit"
+          >
+            <i :class="isEdit ? 'pi pi-check' : 'pi pi-plus'" aria-hidden="true"></i>
+            {{ isEdit ? $t("save") : $t("add") }}
+          </button>
+
+          <!-- Удалить уровень можно, пока по нему никто не учится (проверяет сервер) -->
+          <button
+            v-if="isEdit && props.onDeleted"
+            type="button"
+            class="btn btn-outline-danger ml-auto"
+            :class="{ loading: deleting }"
+            :disabled="saving || loading || deleting"
+            @click="deleteLevel"
+          >
+            <i class="pi pi-trash" aria-hidden="true"></i>
+            {{ $t("pages.courses.manage.delete_level") }}
+          </button>
+        </div>
       </form>
     </template>
   </modal>
@@ -79,6 +94,8 @@ const props = defineProps({
   levelSlug: { type: String, required: false, default: "" },
   onClose: { type: Function, required: true },
   onSaved: { type: Function, required: false },
+  // Задан — в режиме правки есть кнопка «Удалить уровень»
+  onDeleted: { type: Function, required: false },
 });
 
 const { t } = useI18n();
@@ -176,8 +193,40 @@ const submit = async () => {
     });
 };
 
+const deleting = ref(false);
+const confirm = useConfirm();
+
+const deleteLevel = async () => {
+  const ok = await confirm({
+    title: t("pages.courses.manage.delete_level"),
+    message: t("pages.courses.manage.delete_level_confirm", { name: form.value.level_name_ru }),
+    confirmText: t("delete"),
+    danger: true,
+  });
+  if (!ok) return;
+
+  deleting.value = true;
+  await $axiosPlugin
+    .post(`courses/manage/${props.courseSlug}/${props.levelSlug}/delete`)
+    .then(() => {
+      deleting.value = false;
+      notify("success", t("pages.courses.manage.level_deleted"));
+      props.onClose();
+      props.onDeleted?.();
+    })
+    .catch((err) => {
+      deleting.value = false;
+      if (err.response?.status == 409) {
+        notify("warning", t("pages.courses.manage.delete_blocked." + err.response.data.reason));
+      } else {
+        close();
+        toErrorPage(err);
+      }
+    });
+};
+
 const close = () => {
-  if (saving.value) return;
+  if (saving.value || deleting.value) return;
   props.onClose();
 };
 </script>

@@ -39,7 +39,7 @@
           </div>
 
           <client-only>
-            <roleProvider :roles="[1]">
+            <roleProvider :roles="[1, 2, 7]">
               <button
                 type="button"
                 class="btn btn-primary ml-auto"
@@ -76,6 +76,9 @@
             {{ fileType.material_type_name }}
           </button>
         </div>
+
+        <!-- Чьи файлы: EasySpeak (только выбрать) или своей школы -->
+        <ownerFilter v-model="ownerFilterValue" @change="() => getFiles()" />
       </div>
 
       <div
@@ -213,6 +216,7 @@
                         <i v-else :class="file.icon" aria-hidden="true"></i>
                       </span>
                       <span class="font-medium break-words min-w-0">{{ file.file_name }}</span>
+                      <ownerBadge :isPlatform="file.is_platform" />
                       <span v-if="file.processing === 1" class="status-pill text-amber-600 dark:text-amber-400 shrink-0">
                         <i class="pi pi-spin pi-spinner mr-1 text-[10px]" aria-hidden="true"></i>
                         {{ $t("file.processing") }}
@@ -249,6 +253,7 @@
                   <span class="text-xs text-inactive">
                     {{ file.material_type_name }} · {{ formatSize(file.size) }} · {{ formatDate(file.created_at) }}
                   </span>
+                  <ownerBadge class="w-fit mt-1" :isPlatform="file.is_platform" />
                   <span v-if="file.processing === 1" class="status-pill text-amber-600 dark:text-amber-400 w-fit mt-1">
                     {{ $t("file.processing") }}
                   </span>
@@ -278,7 +283,7 @@
           :hint="$t('file.no_files_hint')"
           icon="bi bi-folder2-open"
         >
-          <roleProvider :roles="[1]">
+          <roleProvider :roles="[1, 2, 7]">
             <button type="button" class="btn btn-primary" @click="addModalIsVisible = true">
               <i class="pi pi-upload" aria-hidden="true"></i>
               {{ $t("file.upload_file") }}
@@ -568,7 +573,9 @@
             {{ linkCopied ? $t("file.link_copied") : $t("file.copy_link") }}
           </button>
 
-          <roleProvider :roles="[1]">
+          <!-- Заменять и конвертировать можно только свой файл:
+               файлы EasySpeak школа только использует -->
+          <template v-if="currentFile.can_edit">
             <button
               type="button"
               class="btn btn-light"
@@ -577,9 +584,7 @@
               <i class="pi pi-replay" aria-hidden="true"></i>
               {{ $t("file.replace.replace") }}
             </button>
-          </roleProvider>
 
-          <roleProvider :roles="[1]">
             <button
               v-if="
                 getFileExtension(currentFile.target) === 'mp4' &&
@@ -592,8 +597,13 @@
               <i class="pi pi-cog" aria-hidden="true"></i>
               {{ $t("file.convert") }}
             </button>
-          </roleProvider>
+          </template>
         </div>
+
+        <p v-if="currentFile.is_platform && !currentFile.can_edit" class="mb-0 text-xs text-inactive">
+          <i class="pi pi-globe" aria-hidden="true"></i>
+          {{ $t("owner.platform_readonly") }}
+        </p>
 
         <p
           v-if="currentFile.material_type_slug === 'video'"
@@ -611,6 +621,8 @@
 import { formatSecondsToTime } from "../../../utils/formatSecondsToTime";
 import modal from "../../../components/ui/modal.vue";
 import roleProvider from "../../../components/ui/roleProvider.vue";
+import ownerBadge from "../../../components/ui/ownerBadge.vue";
+import ownerFilter from "../../../components/ui/ownerFilter.vue";
 import listSkeleton from "../../../components/ui/listSkeleton.vue";
 import { useNotify } from "~/composables/useNotify";
 import { debounceHandler } from "../../../utils/debounceHandler";
@@ -690,8 +702,12 @@ const setQuickType = (typeId) => {
   getFiles();
 };
 
+// Чьи файлы: null — все, platform — EasySpeak, own — своей школы
+const ownerFilterValue = ref(null);
+
 const resetAllFilters = () => {
   quickType.value = null;
+  ownerFilterValue.value = null;
   resetFileSearchFilter();
 };
 
@@ -836,6 +852,7 @@ const getFiles = async (url) => {
   const formData = new FormData(searchFormRef.value || undefined);
   // Быстрый фильтр по типу (плашки над списком)
   if (quickType.value !== null) formData.append("material_types[]", quickType.value);
+  if (ownerFilterValue.value) formData.append("owner", ownerFilterValue.value);
   filtered.value = [...formData.values()].some((v) => String(v).trim() !== "");
   formData.append("per_page", perPage.value);
   formData.append("sort_key", sortKey.value); // Добавляем ключ сортировки

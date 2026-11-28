@@ -29,7 +29,7 @@
             <i class="pi pi-pencil" aria-hidden="true"></i>
             {{ $t("pages.courses.manage.edit_level") }}
           </button>
-          <roleProvider :roles="[1]" :redirect="false">
+          <template v-if="canEdit">
             <button
               type="button"
               @click="addSectionModalIsVisible = true"
@@ -38,7 +38,7 @@
               <i class="pi pi-plus" aria-hidden="true"></i>
               {{ $t("pages.lessons.add_unit") }}
             </button>
-          </roleProvider>
+          </template>
         </div>
       </div>
     </div>
@@ -184,9 +184,10 @@
     :levelSlug="level_slug"
     :onClose="() => (levelModalIsVisible = false)"
     :onSaved="() => getLevel()"
+    :onDeleted="() => router.push(localePath('/dashboard/courses/' + course_slug))"
   />
 
-  <roleProvider :roles="[1]" :redirect="false">
+  <template v-if="canEdit">
     <modal
       :show="addSectionModalIsVisible"
       :onClose="() => closeAddSectionModal()"
@@ -236,12 +237,11 @@
         </form>
       </template>
     </modal>
-  </roleProvider>
+  </template>
 </template>
 
 <script setup>
 import { useCrumbLabels } from "~/composables/useCrumbLabels";
-import roleProvider from "../../../../../components/ui/roleProvider.vue";
 import modal from "../../../../../components/ui/modal.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import circleProgressBar from "../../../../../components/ui/circleProgressBar.vue";

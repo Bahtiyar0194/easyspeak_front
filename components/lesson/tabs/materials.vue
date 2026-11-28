@@ -1,6 +1,6 @@
 <template>
   <div class="custom-grid">
-    <roleProvider :roles="[1]">
+    <template v-if="props.canEdit">
       <div class="col-span-12">
         <div class="btn-wrap">
           <client-only>
@@ -40,7 +40,7 @@
           </client-only>
         </div>
       </div>
-    </roleProvider>
+    </template>
 
     <div
       v-if="props.lessonData.materials && props.lessonData.materials.length"
@@ -83,7 +83,7 @@
               ></i>
             </button>
 
-            <roleProvider :roles="[1]">
+            <template v-if="props.canEdit">
               <div class="task-row-actions">
                 <button
                   type="button"
@@ -122,7 +122,7 @@
                   <i class="pi pi-trash"></i>
                 </button>
               </div>
-            </roleProvider>
+            </template>
           </div>
         </li>
       </TransitionGroup>
@@ -343,7 +343,6 @@
 import { scrollIntoView } from "seamless-scroll-polyfill";
 import { useRouter } from "nuxt/app";
 import dropdownMenu from "../../ui/dropdownMenu.vue";
-import roleProvider from "../../ui/roleProvider.vue";
 import modal from "../../ui/modal.vue";
 import previewFileInput from "../../ui/previewFileInput.vue";
 import uploadOrSelectFile from "../../ui/uploadOrSelectFile.vue";
@@ -378,6 +377,11 @@ const confirm = useConfirm();
 const notify = useNotify();
 
 const props = defineProps({
+  // Курс урока можно править (владелец/методист его школы или суперадмин)
+  canEdit: {
+    type: Boolean,
+    default: false,
+  },
   lessonData: {
     type: Object,
     required: true,

@@ -286,7 +286,7 @@ watch(
         icon: "pi pi-book",
         link: "/dashboard/education-program",
         is_show: schoolStore.isAiSchoolDomain === false,
-        roles: [1],
+        roles: [1, 2, 7],
       },
       {
         title: "pages.checking-tasks.title",
@@ -300,7 +300,7 @@ watch(
         icon: "pi pi-file",
         link: "/dashboard/files",
         is_show: schoolStore.isAiSchoolDomain === false,
-        roles: [1],
+        roles: [1, 2, 7],
       },
       {
         title: "pages.school.title",

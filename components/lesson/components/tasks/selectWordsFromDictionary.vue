@@ -142,7 +142,12 @@
                   >
                 </td>
                 <td>[{{ word.transcription }}]</td>
-                <td>{{ word.course_name }}</td>
+                <td>
+                  <span class="inline-flex flex-wrap items-center gap-1.5">
+                    {{ word.course_name }}
+                    <ownerBadge :isPlatform="word.is_platform" :schoolName="word.course_school_name" />
+                  </span>
+                </td>
                 <td>{{ new Date(word.created_at).toLocaleString() }}</td>
               </tr>
             </tbody>
@@ -240,6 +245,7 @@ import audioButton from "../../../ui/audioButton.vue";
 import loader from "../../../ui/loader.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import stickyBox from "../../../ui/stickyBox.vue";
+import ownerBadge from "../../../ui/ownerBadge.vue";
 import pagination from "../../../ui/pagination.vue";
 import { debounceHandler } from "../../../../utils/debounceHandler";
 import multipleSelect from "../../../ui/multipleSelect.vue";

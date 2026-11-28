@@ -158,7 +158,12 @@
                   >
                 </td>
                 <!-- <td>[{{ sentence.transcription }}]</td> -->
-                <td>{{ sentence.course_name }}</td>
+                <td>
+                  <span class="inline-flex flex-wrap items-center gap-1.5">
+                    {{ sentence.course_name }}
+                    <ownerBadge :isPlatform="sentence.is_platform" :schoolName="sentence.course_school_name" />
+                  </span>
+                </td>
                 <td>
                   <div class="flex gap-x-2 items-center">
                     <userAvatar
@@ -275,6 +280,7 @@ import userAvatar from "../../../ui/userAvatar.vue";
 import loader from "../../../ui/loader.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import stickyBox from "../../../ui/stickyBox.vue";
+import ownerBadge from "../../../ui/ownerBadge.vue";
 import pagination from "../../../ui/pagination.vue";
 import { debounceHandler } from "../../../../utils/debounceHandler";
 import multipleSelect from "../../../ui/multipleSelect.vue";

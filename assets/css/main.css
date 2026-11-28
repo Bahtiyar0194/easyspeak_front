@@ -7729,3 +7729,39 @@ tr.row-highlight > td{
   background-color: rgb(255 251 235 / 0.97);
 }
 
+
+/* ===== Чей ресурс: EasySpeak или школы (components/ui/ownerBadge.vue) ===== */
+.owner-badge{
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border;
+}
+
+.owner-badge i{
+  font-size: 0.65rem;
+}
+
+.owner-badge.platform{
+  color: #1d4ed8;
+  background-color: rgb(59 130 246 / 0.1);
+  border-color: rgb(59 130 246 / 0.3);
+}
+
+.owner-badge.school{
+  color: #047857;
+  background-color: rgb(16 185 129 / 0.1);
+  border-color: rgb(16 185 129 / 0.3);
+}
+
+.dark .owner-badge.platform{ color: #93c5fd; }
+.dark .owner-badge.school{ color: #6ee7b7; }
+
+.owner-badge{
+  max-width: 16rem;
+}
+
+/* Школа-владелец курса на карточке (видит суперадмин) */
+.cover-card-owner{
+  @apply absolute top-3 left-3 z-[1] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-white;
+  max-width: calc(100% - 1.5rem);
+  background: rgb(2 6 23 / 0.65);
+  backdrop-filter: blur(4px);
+}

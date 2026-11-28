@@ -18,7 +18,7 @@
           />
           <label>{{ $t("pages.dictionary.search") }}</label>
         </div>
-        <roleProvider :roles="[1]">
+        <template v-if="props.canEdit">
           <button
             type="button"
             class="btn btn-outline-primary"
@@ -31,7 +31,7 @@
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.dictionary.add") }}
           </button>
-        </roleProvider>
+        </template>
       </div>
     </div>
 
@@ -136,7 +136,6 @@
 <script setup>
 import { useRouter } from "nuxt/app";
 import loader from "../../ui/loader.vue";
-import roleProvider from "../../ui/roleProvider.vue";
 import modal from "../../ui/modal.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import audioButton from "../../ui/audioButton.vue";
@@ -183,6 +182,11 @@ const isOpen = (index) =>
   search.value.trim() !== "" || activeSectionIndex.value === index;
 
 const props = defineProps({
+  // Курс урока можно править (владелец/методист его школы или суперадмин)
+  canEdit: {
+    type: Boolean,
+    default: false,
+  },
   lesson_id: {
     required: true,
   },

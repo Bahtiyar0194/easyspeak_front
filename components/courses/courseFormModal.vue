@@ -106,15 +106,30 @@
           </button>
         </template>
 
-        <button
-          class="btn btn-primary self-start"
-          :class="{ loading: saving }"
-          :disabled="saving || loading"
-          type="submit"
-        >
-          <i :class="isEdit ? 'pi pi-check' : 'pi pi-plus'" aria-hidden="true"></i>
-          {{ isEdit ? $t("save") : $t("create") }}
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            class="btn btn-primary"
+            :class="{ loading: saving }"
+            :disabled="saving || loading || deleting"
+            type="submit"
+          >
+            <i :class="isEdit ? 'pi pi-check' : 'pi pi-plus'" aria-hidden="true"></i>
+            {{ isEdit ? $t("save") : $t("create") }}
+          </button>
+
+          <!-- Удалить курс можно, пока по нему никто не учится (проверяет сервер) -->
+          <button
+            v-if="isEdit && props.onDeleted"
+            type="button"
+            class="btn btn-outline-danger ml-auto"
+            :class="{ loading: deleting }"
+            :disabled="saving || loading || deleting"
+            @click="deleteCourse"
+          >
+            <i class="pi pi-trash" aria-hidden="true"></i>
+            {{ $t("pages.courses.manage.delete_course") }}
+          </button>
+        </div>
       </form>
     </template>
   </modal>
@@ -131,6 +146,8 @@ const props = defineProps({
   courseSlug: { type: String, required: false, default: "" },
   onClose: { type: Function, required: true },
   onSaved: { type: Function, required: false },
+  // Задан — в режиме правки есть кнопка «Удалить курс»
+  onDeleted: { type: Function, required: false },
 });
 
 const { t } = useI18n();
@@ -258,8 +275,40 @@ const submit = async () => {
     });
 };
 
+const deleting = ref(false);
+const confirm = useConfirm();
+
+const deleteCourse = async () => {
+  const ok = await confirm({
+    title: t("pages.courses.manage.delete_course"),
+    message: t("pages.courses.manage.delete_course_confirm", { name: form.value.course_name_ru }),
+    confirmText: t("delete"),
+    danger: true,
+  });
+  if (!ok) return;
+
+  deleting.value = true;
+  await $axiosPlugin
+    .post("courses/manage/" + props.courseSlug + "/delete")
+    .then(() => {
+      deleting.value = false;
+      notify("success", t("pages.courses.manage.course_deleted"));
+      props.onClose();
+      props.onDeleted?.();
+    })
+    .catch((err) => {
+      deleting.value = false;
+      if (err.response?.status == 409) {
+        notify("warning", t("pages.courses.manage.delete_blocked." + err.response.data.reason));
+      } else {
+        close();
+        toErrorPage(err);
+      }
+    });
+};
+
 const close = () => {
-  if (saving.value) return;
+  if (saving.value || deleting.value) return;
   formRef.value?.reset();
   props.onClose();
 };

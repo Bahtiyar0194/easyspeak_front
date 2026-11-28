@@ -7,6 +7,8 @@
         <span v-if="!pending && levels.length" class="db-count">{{
           levels.length
         }}</span>
+        <!-- Суперадмину: курс школы — какой -->
+        <ownerBadge v-if="ownerSchoolName" :isPlatform="false" :schoolName="ownerSchoolName" />
       </h2>
       <!-- Курс правит его школа (владелец, методист) или суперадмин -->
       <div v-if="canEdit" class="flex flex-wrap gap-2">
@@ -73,6 +75,7 @@
       :courseSlug="course_slug"
       :onClose="() => (courseModalIsVisible = false)"
       :onSaved="() => getLevels()"
+      :onDeleted="() => router.push(localePath('/dashboard/courses'))"
     />
     <levelFormModal
       :show="levelModalIsVisible"
@@ -89,6 +92,7 @@ import emptyState from "../../../../components/ui/emptyState.vue";
 import levelCard from "../../../../components/levels/levelCard.vue";
 import courseFormModal from "../../../../components/courses/courseFormModal.vue";
 import levelFormModal from "../../../../components/levels/levelFormModal.vue";
+import ownerBadge from "../../../../components/ui/ownerBadge.vue";
 import { useRouter } from "nuxt/app";
 import { useRoute } from "vue-router";
 
@@ -103,6 +107,8 @@ const pending = ref(true);
 const levels = ref([]);
 const pageTitle = ref("");
 const canEdit = ref(false);
+const authUser = useSanctumUser();
+const ownerSchoolName = ref(null);
 const localePath = useLocalePath();
 const courseModalIsVisible = ref(false);
 const levelModalIsVisible = ref(false);
@@ -137,6 +143,10 @@ const getLevels = async () => {
 
       pageTitle.value = response.data.course.course_name;
       canEdit.value = response.data.course.can_edit === true;
+      ownerSchoolName.value =
+        Number(authUser.value?.current_role_id) === 1 && response.data.course.school_id
+          ? response.data.course.school_name || "—"
+          : null;
 
       levels.value = response.data.levels;
       pending.value = false;
