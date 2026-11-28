@@ -9,9 +9,24 @@
         }}</span>
         <!-- Суперадмину: курс школы — какой -->
         <ownerBadge v-if="ownerSchoolName" :isPlatform="false" :schoolName="ownerSchoolName" />
+        <span v-if="isDraft" class="draft-pill" :title="$t('pages.courses.manage.draft_hint')">
+          <i class="pi pi-pencil text-[10px]" aria-hidden="true"></i>
+          {{ $t("pages.courses.manage.draft") }}
+        </span>
       </h2>
       <!-- Курс правит его школа (владелец, методист) или суперадмин -->
       <div v-if="canEdit" class="flex flex-wrap gap-2">
+        <button
+          v-if="isDraft"
+          type="button"
+          class="btn btn-success"
+          :class="{ loading: publishing }"
+          :disabled="publishing"
+          @click="publishCourse"
+        >
+          <i class="pi pi-send" aria-hidden="true"></i>
+          {{ $t("pages.courses.manage.publish") }}
+        </button>
         <button type="button" class="btn btn-light" @click="courseModalIsVisible = true">
           <i class="pi pi-pencil" aria-hidden="true"></i>
           {{ $t("pages.courses.manage.edit") }}
@@ -43,7 +58,15 @@
         class="cursor-not-allowed"
         aria-disabled="true"
       >
-        <levelCard :level="level" :showProgressBar="true" />
+        <levelCard
+          :level="level"
+          :showProgressBar="true"
+          :message="
+            level.available_status?.is_learner
+              ? 'pages.courses.level_locked_learner'
+              : 'pages.courses.course_is_not_available'
+          "
+        />
       </div>
       <nuxt-link
         v-else
@@ -109,6 +132,28 @@ const pageTitle = ref("");
 const canEdit = ref(false);
 const authUser = useSanctumUser();
 const ownerSchoolName = ref(null);
+const notify = useNotify();
+const { t } = useI18n();
+
+// Черновик: ученики курс не видят, пока его не опубликуют
+const isDraft = ref(false);
+const publishing = ref(false);
+
+const publishCourse = async () => {
+  if (publishing.value) return;
+  publishing.value = true;
+  await $axiosPlugin
+    .post("courses/manage/" + course_slug + "/publish", { is_published: 1 })
+    .then(() => {
+      publishing.value = false;
+      isDraft.value = false;
+      notify("success", t("pages.courses.manage.published_done"));
+    })
+    .catch((err) => {
+      publishing.value = false;
+      notify("danger", err.response?.data?.message || t("pages.courses.manage.publish_failed"));
+    });
+};
 const localePath = useLocalePath();
 const courseModalIsVisible = ref(false);
 const levelModalIsVisible = ref(false);
@@ -143,6 +188,7 @@ const getLevels = async () => {
 
       pageTitle.value = response.data.course.course_name;
       canEdit.value = response.data.course.can_edit === true;
+      isDraft.value = Number(response.data.course.is_published) === 0;
       ownerSchoolName.value =
         Number(authUser.value?.current_role_id) === 1 && response.data.course.school_id
           ? response.data.course.school_name || "—"

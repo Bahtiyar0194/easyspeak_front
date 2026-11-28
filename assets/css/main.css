@@ -7765,3 +7765,20 @@ tr.row-highlight > td{
   background: rgb(2 6 23 / 0.65);
   backdrop-filter: blur(4px);
 }
+
+/* Черновик курса на карточке */
+.cover-card-draft{
+  @apply absolute top-3 right-3 z-[1] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+  color: #78350f;
+  background: #fde68a;
+}
+
+/* Черновик в шапке страницы курса */
+.draft-pill{
+  @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border;
+  color: #92400e;
+  background-color: rgb(245 158 11 / 0.12);
+  border-color: rgb(245 158 11 / 0.4);
+}
+
+.dark .draft-pill{ color: #fcd34d; }

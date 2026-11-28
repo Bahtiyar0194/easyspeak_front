@@ -6,6 +6,12 @@
     />
     <div class="cover-card-shade"></div>
 
+    <!-- Черновик видят только сотрудники школы -->
+    <span v-if="props.course.is_published === false || props.course.is_published === 0" class="cover-card-draft">
+      <i class="pi pi-pencil text-[10px]" aria-hidden="true"></i>
+      {{ $t("pages.courses.manage.draft") }}
+    </span>
+
     <!-- Суперадмину: курс создала школа — какая -->
     <span v-if="ownerSchool" class="cover-card-owner" :title="ownerSchool">
       <i class="pi pi-building-columns text-[10px]" aria-hidden="true"></i>

@@ -106,6 +106,19 @@
           </button>
         </template>
 
+        <!-- Черновик видят только сотрудники школы; ученики — опубликованный курс -->
+        <div v-if="isEdit" class="flex flex-col gap-1">
+          <label class="custom-radio-checkbox">
+            <input v-model="form.is_published" type="checkbox" />
+            <span>{{ $t("pages.courses.manage.published") }}</span>
+          </label>
+          <p class="mb-0 text-xs text-inactive">{{ $t("pages.courses.manage.published_hint") }}</p>
+        </div>
+        <p v-else class="mb-0 text-xs text-inactive">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ $t("pages.courses.manage.created_as_draft") }}
+        </p>
+
         <div class="flex flex-wrap items-center gap-2">
           <button
             class="btn btn-primary"
@@ -164,6 +177,7 @@ const emptyForm = () => ({
   course_description_ru: "",
   course_description_kk: "",
   target_lang: "en",
+  is_published: false,
 });
 
 const form = ref(emptyForm());
@@ -223,6 +237,7 @@ const load = async () => {
         course_description_ru: c.course_description_ru || "",
         course_description_kk: c.course_description_kk || "",
         target_lang: c.target_lang || "en",
+        is_published: c.is_published === true,
       };
       currentPoster.value = c.course_poster_file;
     }
@@ -247,7 +262,13 @@ const submit = async () => {
   errors.value = {};
 
   const formData = new FormData();
-  Object.entries(form.value).forEach(([key, value]) => formData.append(key, value ?? ""));
+  Object.entries(form.value).forEach(([key, value]) => {
+    if (key === "is_published") {
+      if (isEdit.value) formData.append(key, value ? 1 : 0);
+      return;
+    }
+    formData.append(key, value ?? "");
+  });
   const file = formRef.value?.querySelector('input[name="poster"]')?.files?.[0];
   if (file) formData.append("poster", file);
   else if (removePoster.value) formData.append("remove_poster", 1);

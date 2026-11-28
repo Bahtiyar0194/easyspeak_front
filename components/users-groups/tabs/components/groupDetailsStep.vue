@@ -45,7 +45,9 @@
             :key="course.course_id"
             :value="String(course.course_id)"
           >
-            {{ course.course_name }}
+            {{ course.course_name }}{{
+              Number(course.is_published) === 0 ? " — " + $t("pages.courses.manage.draft").toLowerCase() : ""
+            }}
           </option>
         </select>
         <label :class="{ 'label-error': errs.course_id }">
