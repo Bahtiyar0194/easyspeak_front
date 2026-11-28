@@ -207,6 +207,9 @@ definePageMeta({
 // Курс урока правит его школа (владелец, методист) или суперадмин
 const canEdit = ref(false);
 const copyLessonModalIsVisible = ref(false);
+// Изучаемый язык курса — ИИ-объяснению материалов (распознавание речи)
+const courseTargetLang = ref("");
+provide("courseTargetLang", courseTargetLang);
 
 const tabs_data = computed(() => [
   {
@@ -281,6 +284,7 @@ const getLesson = async () => {
 
       lessonData.value = response.data.lesson;
       canEdit.value = response.data.course?.can_edit === true;
+      courseTargetLang.value = response.data.course?.target_lang || "";
       courseIsAvailable.value =
         response.data.level.available_status.is_available;
       lessonIsAvailable.value =

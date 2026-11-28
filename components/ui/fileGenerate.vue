@@ -89,6 +89,12 @@ const props = defineProps({
     required: false,
     default: "",
   },
+  // Изучаемый язык (код ISO 639-1) — подсказка озвучке
+  generateLang: {
+    type: String,
+    required: false,
+    default: "",
+  },
   generateFileInputName: {
     type: String,
     required: false,
@@ -164,6 +170,7 @@ const generateFile = async () => {
       params: {
         text: props.generateText,
         voice_id: currentVoice.value,
+        ...(props.generateLang ? { lang: props.generateLang } : {}),
       },
     })
     .then((response) => {

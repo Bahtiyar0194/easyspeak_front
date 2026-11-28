@@ -136,7 +136,7 @@
                 type="button"
                 v-for="(letter, lIndex) in displayedLetters"
                 :key="`${currentWord?.word}-${lIndex}-${currentWord?.task_word_id}`"
-                @click="checkWord(letter.toLowerCase(), $event)"
+                @click="checkWord(letter.toLocaleLowerCase(taskLocale()), $event)"
                 class="letter-btn letter-key"
                 :class="isComplete && 'is-used'"
                 :disabled="isComplete"
@@ -198,6 +198,11 @@ import {
   playErrorSound,
 } from "../../../../../../utils/playAudio";
 import result from "../../results/dictionary/result.vue";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -394,7 +399,7 @@ const findLetterButton = (letter, event) => {
   for (const button of buttons) {
     if (
       !button.classList.contains("is-used") &&
-      button.innerText.trim().toLowerCase() === letter.toLowerCase()
+      button.innerText.trim().toLocaleLowerCase(taskLocale()) === letter.toLocaleLowerCase(taskLocale())
     ) {
       return button;
     }
@@ -408,8 +413,8 @@ const checkWord = (letter, event) => {
   const button = findLetterButton(letter, event);
 
   if (
-    letter.toLowerCase() ===
-    currentWord.value.word[missingLetters.value[0] - 1].toLowerCase()
+    letter.toLocaleLowerCase(taskLocale()) ===
+    currentWord.value.word[missingLetters.value[0] - 1].toLocaleLowerCase(taskLocale())
   ) {
     missingLetters.value.shift();
 
@@ -543,7 +548,7 @@ const logKey = (event) => {
         event.preventDefault();
         debounceKeyboard();
       } else {
-        checkWord(event.key.toLowerCase());
+        checkWord(event.key.toLocaleLowerCase(taskLocale()));
       }
     }
 

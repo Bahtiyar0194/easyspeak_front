@@ -418,7 +418,7 @@
             <div class="col-span-12">
               <div class="form-group-border select active label-active">
                 <i class="pi pi-book"></i>
-                <select name="course_id">
+                <select name="course_id" @change="newCourseId = Number($event.target.value); newSentence.sentence && translateNew()">
                   <option selected disabled value="">
                     {{ $t("pages.courses.choose_a_course") }}
                   </option>
@@ -447,6 +447,7 @@
                   <uploadOrSelectFile
                     :allowGenerate="true"
                     :generateText="newSentence.sentence"
+                    :generateLang="langOfCourse(newCourseId)"
                     :generateFileInputName="'generate_new_sentence_audio_file'"
                     :generateFileError="$t('pages.sentences.required')"
                     :radioName="'upload_new_sentence_audio_file'"
@@ -644,7 +645,7 @@
             <div class="col-span-12">
               <div class="form-group-border select active label-active">
                 <i class="pi pi-book"></i>
-                <select name="course_id">
+                <select name="course_id" @change="sentence.course_id = Number($event.target.value)">
                   <option
                     v-for="course in attributes.editable_courses"
                     :key="course.course_id"
@@ -677,6 +678,7 @@
                   <uploadOrSelectFile
                     :allowGenerate="true"
                     :generateText="sentence.sentence"
+                    :generateLang="langOfCourse(sentence.course_id)"
                     :generateFileInputName="'generate_edit_sentence_audio_file'"
                     :generateFileError="$t('pages.sentences.required')"
                     :radioName="'upload_edit_sentence_audio_file'"
@@ -751,6 +753,10 @@ const sentences = ref([]);
 const sentence = ref(null);
 const attributes = ref([]);
 // Добавлять можно, если есть свой курс (у школы — её курсы, у суперадмина — все)
+// Изучаемый язык курса — для озвучки (переводу курс передаётся отдельно)
+const newCourseId = ref(null);
+const langOfCourse = (courseId) =>
+  (attributes.value?.all_courses || []).find((c) => Number(c.course_id) === Number(courseId))?.target_lang || "";
 const canAdd = computed(() => (attributes.value?.editable_courses?.length || 0) > 0);
 // Чьи записи: null — все, platform — EasySpeak, own — своей школы
 const ownerFilterValue = ref(null);
@@ -896,7 +902,7 @@ const translateNew = (force = false) =>
       if (result.kk != null) newSentence.kk = result.kk;
       if (result.ru != null) newSentence.ru = result.ru;
     },
-    { force },
+    { force, courseId: addFormRef.value?.course_id?.value || null },
   );
 
 // Редактирование: переводы молча не перезаписываем. Если фразу изменили —
@@ -920,7 +926,7 @@ const translateEdit = () =>
       });
       editOriginalSentence.value = sentence.value.sentence;
     },
-    { force: true },
+    { force: true, courseId: editFormRef.value?.course_id?.value || null },
   );
 
 const getEditSentence = async () => {
@@ -991,6 +997,7 @@ const closeAddModal = () => {
   addModalIsVisible.value = false;
   pendingAdd.value = false;
   addFormRef.value?.reset();
+  newCourseId.value = null;
   Object.assign(newSentence, { sentence: "", kk: "", ru: "" });
   auto.reset();
   errors.value = [];

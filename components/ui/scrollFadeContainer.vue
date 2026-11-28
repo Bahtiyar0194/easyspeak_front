@@ -32,6 +32,9 @@ const props = defineProps({
   },
 });
 
+// reach-top — прокрутили почти до верха (подгрузить более ранние сообщения)
+const emit = defineEmits(["reach-top"]);
+
 const container = ref(null);
 const content = ref(null);
 const isAtTop = ref(true);
@@ -73,12 +76,16 @@ const update = () => {
   isAtBottom.value = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
 };
 
+const TOP_THRESHOLD = 60;
+
 // Не чаще одного пересчёта за кадр
 const onScroll = () => {
   if (rafId) return;
   rafId = requestAnimationFrame(() => {
     rafId = null;
     update();
+    const el = container.value;
+    if (el && el.scrollHeight > el.clientHeight && el.scrollTop <= TOP_THRESHOLD) emit("reach-top");
   });
 };
 
@@ -117,5 +124,7 @@ defineExpose({
   scrollToTop,
   scrollToBottom,
   isNearBottom,
+  // Элемент прокрутки: сохранить позицию при добавлении сообщений сверху
+  getElement: () => container.value,
 });
 </script>

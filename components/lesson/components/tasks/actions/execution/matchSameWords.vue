@@ -68,7 +68,7 @@
                               <b class="mb-0">{{
                                 word.target === 1
                                   ? section.words.find(
-                                      (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                      (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                     ).word
                                   : word.word
                               }}</b>
@@ -76,7 +76,7 @@
                                 {{
                                   word.target === 1
                                     ? section.words.find(
-                                        (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                        (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                       ).word_translate
                                     : word.word_translate
                                 }}
@@ -122,7 +122,7 @@
                                   :class="
                                     word.target === 0 ||
                                     section.words.find(
-                                      (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                      (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                     )
                                       ? 'text-success'
                                       : 'text-danger'
@@ -133,12 +133,12 @@
                                         ? "________"
                                         : !section.words.find(
                                               (w) =>
-                                                w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                                w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                             )
                                           ? word.userInput
                                           : section.words.find(
                                               (w) =>
-                                                w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                                w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                             ).word
                                       : word.word
                                   }}</b
@@ -149,11 +149,11 @@
                                       ? word.userInput === "" ||
                                         word.userInput === " " ||
                                         !section.words.find(
-                                          (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                          (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                         )
                                         ? findTranslate(word.userInput)
                                         : section.words.find(
-                                            (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                            (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                                           ).word_translate
                                       : word.word_translate
                                   }}
@@ -280,14 +280,14 @@
                     <audioButtonMini
                       v-if="
                         hiddenWords.find(
-                          (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                          (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                         )?.audio_file
                       "
                       :src="
                         config.public.apiBase +
                         '/media/get/' +
                         hiddenWords.find(
-                          (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                          (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                         ).audio_file
                       "
                       @click.stop
@@ -379,7 +379,7 @@
                         <b class="text-success">{{
                           word.target === 1
                             ? section.words.find(
-                                (w) => w.word.toLowerCase() === word.userInput.toLowerCase(),
+                                (w) => w.word.toLocaleLowerCase(taskLocale()) === word.userInput.toLocaleLowerCase(taskLocale()),
                               )?.word || word.word
                             : word.word
                         }}</b>
@@ -435,6 +435,11 @@ import { useRouter } from "nuxt/app";
 import taskLayout from "../../taskLayout.vue";
 import countdownCircleTimer from "../../../../../ui/countdownCircleTimer.vue";
 import audioButtonMini from "../../../../../ui/audioButtonMini.vue";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 
 const config = useRuntimeConfig();
 const router = useRouter();
@@ -622,7 +627,7 @@ const disableTheHiddenWord = () => {
     section.words.forEach((word) => {
       if (word.target === 1 && word.userInput.length > 0) {
         userInputs.push({
-          word: word.userInput.toLowerCase(),
+          word: word.userInput.toLocaleLowerCase(taskLocale()),
           disabled: false,
         });
       }
@@ -631,7 +636,7 @@ const disableTheHiddenWord = () => {
 
   hiddenWords.value.forEach((word) => {
     const userInput = userInputs.find(
-      (w) => w.word === word.word.toLowerCase() && w.disabled === false
+      (w) => w.word === word.word.toLocaleLowerCase(taskLocale()) && w.disabled === false
     );
     if (userInput) {
       word.disabled = true;
@@ -672,12 +677,12 @@ const checkSections = () => {
     // Формируем множества правильных и введённых слов
     const correctWords = section.words
       .filter((word) => word.target === 1)
-      .map((word) => word.word.toLowerCase())
+      .map((word) => word.word.toLocaleLowerCase(taskLocale()))
       .sort(); // Сортируем для корректного сравнения
 
     const userWords = section.words
       .filter((word) => word.target === 1)
-      .map((word) => word.userInput.toLowerCase())
+      .map((word) => word.userInput.toLocaleLowerCase(taskLocale()))
       .sort();
 
     // Проверяем, совпадают ли списки (игнорируем порядок)
@@ -796,7 +801,7 @@ const handleKeyPress = (event) => {
 const findTranslate = (w) => {
   for (const section of currentSections.value) {
     for (const word of section.words) {
-      if (String(w || "").toLowerCase() === word.word.toLowerCase()) {
+      if (String(w || "").toLocaleLowerCase(taskLocale()) === word.word.toLocaleLowerCase(taskLocale())) {
         return word.word_translate;
       }
     }

@@ -2781,6 +2781,8 @@ provide("onStartTask", onStartTask);
 provide("onCompleteTask", onCompleteTask);
 provide("changeModalSize", changeModalSize);
 provide("closeModal", closeTaskModal);
+// Изучаемый язык курса — заданиям (регистр ответов) и ИИ
+provide("courseTargetLang", computed(() => conference.value?.target_lang || ""));
 
 provide("tasks", tasks);
 provide("completedTasksCount", completedTasksCount);

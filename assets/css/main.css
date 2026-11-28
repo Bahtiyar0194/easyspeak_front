@@ -5661,6 +5661,11 @@ a:focus-visible > .cover-card{
   max-width: 3px;
 }
 
+/* Ленивый плеер до нажатия «▶»: волна-заглушка без мигания */
+.audio-wave-skeleton.idle > span{
+  animation: none;
+}
+
 .audio-wave-time{
   @apply shrink-0 text-xs font-medium text-inactive tabular-nums min-w-[2.5rem] text-right;
 }
@@ -7782,3 +7787,118 @@ tr.row-highlight > td{
 }
 
 .dark .draft-pill{ color: #fcd34d; }
+
+/* Speaky: выбор изучаемого языка в шапке чата */
+.ai-lang-select{
+  @apply relative inline-flex items-center gap-1.5 shrink-0 pl-2.5 pr-1 py-1 rounded-full border text-sm;
+  border-color: var(--surface-border);
+}
+
+.ai-lang-select i{
+  @apply text-xs text-inactive;
+}
+
+.ai-lang-select select{
+  @apply bg-transparent border-0 outline-none pr-1 text-sm font-medium cursor-pointer;
+  max-width: 10rem;
+}
+
+.ai-lang-select:focus-within{
+  border-color: rgb(59 130 246 / 0.6);
+}
+
+/* Чат с ИИ: подгрузка ранних сообщений сверху */
+.ai-history-note{
+  @apply self-center inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-inactive;
+}
+
+.ai-history-more{
+  @apply border transition-colors;
+  border-color: var(--surface-border);
+}
+
+.ai-history-more:hover{
+  @apply text-active;
+  border-color: rgb(59 130 246 / 0.4);
+}
+
+/* ===== Чат с ИИ: удобство (aiExplainer.vue) ===== */
+
+/* Многострочное поле: растёт до ~5 строк. Поле в «пилюле» — скругляем
+   меньше, когда в нём несколько строк */
+.ai-input{
+  @apply items-end rounded-3xl;
+}
+
+.ai-textarea{
+  @apply flex-1 min-w-0 px-2 py-2 bg-transparent outline-none resize-none leading-snug;
+  max-height: 132px;
+}
+
+/* Кнопки в шапке: автоозвучка, «начать заново» */
+.ai-head-btn{
+  @apply shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-inactive border transition-colors;
+  border-color: var(--surface-border);
+}
+
+.ai-head-btn:hover:not(:disabled){
+  @apply text-active;
+  border-color: rgb(59 130 246 / 0.4);
+}
+
+.ai-head-btn.active{
+  @apply text-corp;
+  border-color: rgb(59 130 246 / 0.5);
+  background-color: rgb(59 130 246 / 0.08);
+}
+
+.ai-head-btn:disabled{
+  @apply opacity-50 cursor-not-allowed;
+}
+
+/* Ошибка ответа / загрузки — прямо в чате */
+.ai-bubble.ai-error{
+  @apply text-sm;
+  border: 1px solid rgb(239 68 68 / 0.35);
+  background-color: rgb(239 68 68 / 0.06);
+}
+
+/* Разделитель по дням */
+.ai-day{
+  @apply flex items-center gap-3 text-xs text-inactive;
+}
+
+.ai-day::before,
+.ai-day::after{
+  content: "";
+  @apply flex-1 border-t;
+  border-color: var(--surface-border);
+}
+
+/* Время сообщения */
+.ai-time{
+  @apply text-[11px] text-inactive tabular-nums select-none;
+}
+
+/* Подсказки в пустом чате */
+.ai-chips{
+  @apply flex flex-wrap gap-1.5 mb-3;
+}
+
+/* Speaky: переключатель языка — со стрелкой, весь «пилюля» кликабельна */
+.ai-lang-select{
+  @apply cursor-pointer pr-2.5;
+}
+
+.ai-lang-select select{
+  @apply appearance-none pr-4;
+}
+
+.ai-lang-select:hover{
+  border-color: rgb(59 130 246 / 0.4);
+}
+
+.ai-lang-chevron{
+  @apply absolute right-2.5 pointer-events-none;
+  font-size: 0.6rem !important;
+}

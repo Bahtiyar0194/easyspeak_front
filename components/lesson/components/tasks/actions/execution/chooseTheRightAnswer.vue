@@ -175,6 +175,11 @@ import {
 } from "../../../../../../utils/playAudio.js";
 import result from "../../results/questions/result.vue";
 import { letters } from "../../../../../../utils/alphabet.js";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -498,7 +503,7 @@ const handleKeyPress = (event) => {
     if (/^[1-9]$/.test(event.key)) index = Number(event.key) - 1;
     else if (/^[a-zA-Z]$/.test(event.key)) {
       index = letters.findIndex(
-        (l) => String(l).toLowerCase() === event.key.toLowerCase(),
+        (l) => String(l).toLocaleLowerCase(taskLocale()) === event.key.toLocaleLowerCase(taskLocale()),
       );
     }
     if (index >= 0 && index < answers.length) {

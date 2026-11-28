@@ -275,6 +275,11 @@ import taskLayout from "../../taskLayout.vue";
 import audioButton from "../../../../../ui/audioButton.vue";
 import countdownCircleTimer from "../../../../../ui/countdownCircleTimer.vue";
 import result from "../../results/dictionary/result.vue";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -442,8 +447,8 @@ const checkWords = () => {
       let currentLetterIndex = letterIndex;
       if (word.missingLetters.includes(currentLetterIndex + 1)) {
         if (
-          word.word[currentLetterIndex].toLowerCase() !=
-          word.userInput[currentLetterIndex].toLowerCase()
+          word.word[currentLetterIndex].toLocaleLowerCase(taskLocale()) !=
+          word.userInput[currentLetterIndex].toLocaleLowerCase(taskLocale())
         ) {
           wrongLetter = true;
           break;

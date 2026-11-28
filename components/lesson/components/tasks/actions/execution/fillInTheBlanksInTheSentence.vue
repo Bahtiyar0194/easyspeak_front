@@ -76,16 +76,16 @@
                                     'without_hints') &&
                                   sentence.missingWords
                                     .find((w) => w.word_position == wordIndex)
-                                    ?.userInput.toLowerCase() ==
-                                    removePunctuation(word).toLowerCase()) ||
+                                    ?.userInput.toLocaleLowerCase(taskLocale()) ==
+                                    removePunctuation(word).toLocaleLowerCase(taskLocale())) ||
                                 (taskData?.options.find_word_option ==
                                   'with_first_letter' &&
                                   removePunctuation(
                                     sentence.missingWords.find(
                                       (w) => w.word_position == wordIndex,
                                     )?.userInput,
-                                  ).toLowerCase() ==
-                                    removePunctuation(word).toLowerCase().slice(1) &&
+                                  ).toLocaleLowerCase(taskLocale()) ==
+                                    removePunctuation(word).toLocaleLowerCase(taskLocale()).slice(1) &&
                                   word.length > 1)) &&
                               'text-success'
                             "
@@ -158,15 +158,15 @@
                                   taskData?.options.find_word_option == 'without_hints') &&
                                   sentence.missingWords
                                     .find((w) => w.word_position == wordIndex)
-                                    ?.userInput.toLowerCase() ==
-                                    removePunctuation(word).toLowerCase()) ||
+                                    ?.userInput.toLocaleLowerCase(taskLocale()) ==
+                                    removePunctuation(word).toLocaleLowerCase(taskLocale())) ||
                                 (taskData?.options.find_word_option == 'with_first_letter' &&
                                   removePunctuation(
                                     sentence.missingWords.find(
                                       (w) => w.word_position == wordIndex,
                                     )?.userInput,
-                                  ).toLowerCase() ==
-                                    removePunctuation(word).toLowerCase().slice(1) &&
+                                  ).toLocaleLowerCase(taskLocale()) ==
+                                    removePunctuation(word).toLocaleLowerCase(taskLocale()).slice(1) &&
                                   word.length > 1)
                                   ? 'text-success'
                                   : 'text-danger'
@@ -541,6 +541,11 @@ import {
   removePunctuation,
 } from "../../../../../../utils/endsWithPunctuation";
 import { normalizeQuotes } from "../../../../../../utils/normalizeQuotes";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 const router = useRouter();
 const config = useRuntimeConfig();
 const { $axiosPlugin } = useNuxtApp();
@@ -749,7 +754,7 @@ const disableTheHiddenWord = () => {
       if (word.userInput.length > 0) {
         word.userInput = word.userInput.trim();
         userInputs.push({
-          word: word.userInput.toLowerCase(),
+          word: word.userInput.toLocaleLowerCase(taskLocale()),
           disabled: false,
         });
       }
@@ -759,7 +764,7 @@ const disableTheHiddenWord = () => {
   if (hiddenWords.value.length > 0) {
     hiddenWords.value.forEach((word) => {
       const userInput = userInputs.find(
-        (w) => w.word === word.word.toLowerCase() && w.disabled === false,
+        (w) => w.word === word.word.toLocaleLowerCase(taskLocale()) && w.disabled === false,
       );
       if (userInput) {
         word.disabled = true;
@@ -813,7 +818,7 @@ const checkSentences = () => {
 
         let wordFromSentence = sentence.sentence
           .split(" ")
-          [missingWord.word_position].toLowerCase();
+          [missingWord.word_position].toLocaleLowerCase(taskLocale());
 
         if (endsWithPunctuation(wordFromSentence)) {
           wordFromSentence = wordFromSentence.slice(0, -1);
@@ -827,14 +832,14 @@ const checkSentences = () => {
 
         if (taskData.value.options.find_word_option == "with_first_letter") {
           if (
-            wordFromSentence.slice(1) != missingWord.userInput.toLowerCase()
+            wordFromSentence.slice(1) != missingWord.userInput.toLocaleLowerCase(taskLocale())
           ) {
             pushToCurrentReStudySentences(sentence);
             sentenceFail = true;
             break;
           }
         } else {
-          if (wordFromSentence != missingWord.userInput.toLowerCase()) {
+          if (wordFromSentence != missingWord.userInput.toLocaleLowerCase(taskLocale())) {
             pushToCurrentReStudySentences(sentence);
             sentenceFail = true;
             break;

@@ -619,7 +619,8 @@ const getLessonTasks = async () => {
 
 const getTaskAttributes = async () => {
   await $axiosPlugin
-    .get("tasks/get_task_attributes")
+    // Типы заданий — только подходящие изучаемому языку курса урока
+    .get("tasks/get_task_attributes", { params: { lesson_id: props.lesson_id } })
     .then((response) => {
       taskAttributes.value = response.data;
     })

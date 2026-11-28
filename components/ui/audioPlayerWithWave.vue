@@ -38,7 +38,7 @@
 
     <div class="audio-wave-body">
       <!-- Пока грузится — «заглушка» волны -->
-      <div v-if="isLoading" class="audio-wave-skeleton" aria-hidden="true">
+      <div v-if="isLoading || !loaded" class="audio-wave-skeleton" :class="{ idle: !loaded && !isLoading }" aria-hidden="true">
         <span v-for="n in 28" :key="n" :style="{ height: barHeight(n) + '%' }"></span>
       </div>
       <p v-else-if="hasError" class="mb-0 text-xs text-danger">
@@ -47,11 +47,11 @@
       <div
         ref="waveform"
         class="audio-wave-canvas"
-        :class="{ invisible: isLoading || hasError }"
+        :class="{ invisible: isLoading || hasError || !loaded }"
       ></div>
     </div>
 
-    <span v-if="!isLoading && !hasError" class="audio-wave-time">
+    <span v-if="loaded && !isLoading && !hasError" class="audio-wave-time">
       {{ formatTime(isPlaying || currentTime > 0 ? currentTime : duration) }}
     </span>
   </div>
@@ -75,11 +75,19 @@ const props = defineProps({
     type: String,
     required: false,
   },
+  // Не загружать аудио, пока не нажали «▶» (например, озвучка ответов ИИ:
+  // загрузка запускает её генерацию — платный запрос)
+  lazy: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const waveform = ref(null);
 const isPlaying = ref(false);
-const isLoading = ref(true);
+const isLoading = ref(!props.lazy);
+const loaded = ref(!props.lazy);
+let playWhenReady = false;
 const hasError = ref(false);
 const duration = ref(0);
 const currentTime = ref(0);
@@ -118,7 +126,7 @@ onMounted(() => {
     preload: "auto",
   });
 
-  waveSurferInstance.load(props.src);
+  if (!props.lazy) waveSurferInstance.load(props.src);
 
   waveSurferInstance.on("loading", () => {
     isLoading.value = true;
@@ -127,6 +135,13 @@ onMounted(() => {
   waveSurferInstance.on("ready", (d) => {
     isLoading.value = false;
     duration.value = d || waveSurferInstance.getDuration() || 0;
+    // Ленивый плеер: загрузили по нажатию — сразу играем
+    if (playWhenReady) {
+      playWhenReady = false;
+      setCurrentWave(waveSurferInstance);
+      stopAllAudios();
+      waveSurferInstance.play();
+    }
   });
 
   waveSurferInstance.on("error", (err) => {
@@ -167,6 +182,14 @@ onMounted(() => {
 
 const toggleAudio = () => {
   if (!waveSurferInstance || isLoading.value || hasError.value) return;
+
+  if (!loaded.value) {
+    loaded.value = true;
+    isLoading.value = true;
+    playWhenReady = true;
+    waveSurferInstance.load(props.src);
+    return;
+  }
 
   if (waveSurferInstance.isPlaying()) {
     waveSurferInstance.pause();

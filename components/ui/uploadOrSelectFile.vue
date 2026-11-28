@@ -26,6 +26,7 @@
       :accept="props.accept"
       :error="errors[props.generateFileInputName]"
       :generateText="props.generateText"
+      :generateLang="props.generateLang"
       :generateFileInputName="props.generateFileInputName"
       :generateFileError="props.generateFileError"
     />
@@ -87,6 +88,12 @@ const props = defineProps({
     default: false,
   },
   generateText: {
+    type: String,
+    required: false,
+    default: "",
+  },
+  // Изучаемый язык (код ISO 639-1) — подсказка озвучке
+  generateLang: {
     type: String,
     required: false,
     default: "",

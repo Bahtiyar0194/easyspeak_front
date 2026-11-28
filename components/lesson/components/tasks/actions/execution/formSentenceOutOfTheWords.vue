@@ -169,6 +169,11 @@ import {
   playErrorSound,
 } from "../../../../../../utils/playAudio";
 import result from "../../results/sentences/result.vue";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -314,7 +319,7 @@ const setSentence = () => {
 
     // Очищаем текущее предложение от знаков препинания
     cleanedSentence.value = source
-      .toLowerCase()
+      .toLocaleLowerCase(taskLocale())
       .replace(/[{}|<>.,:;""!?\/]/g, "")
       .replace(/\s+/g, " ")
       .trim();

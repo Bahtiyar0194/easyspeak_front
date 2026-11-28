@@ -358,6 +358,11 @@ import taskLayout from "../../taskLayout.vue";
 import audioButtonMini from "../../../../../ui/audioButtonMini.vue";
 import countdownCircleTimer from "../../../../../ui/countdownCircleTimer.vue";
 import result from "../../results/dictionary/result.vue";
+import { inject as injectCourseLang, ref as refCourseLang } from "vue";
+// Регистр ответов — по правилам изучаемого языка курса (турецкие İ/ı и т.п.).
+// Язык даёт страница урока / конференции (provide «courseTargetLang»)
+const courseLangForCase = injectCourseLang("courseTargetLang", refCourseLang(""));
+const taskLocale = () => courseLangForCase.value || undefined;
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -564,7 +569,7 @@ const disableTheHiddenWord = () => {
   currentPictures.value.forEach((picture) => {
     if (picture.userInput.length > 0) {
       userInputs.push({
-        word: picture.userInput.toLowerCase(),
+        word: picture.userInput.toLocaleLowerCase(taskLocale()),
         disabled: false,
       });
     }
@@ -572,7 +577,7 @@ const disableTheHiddenWord = () => {
 
   currentWords.value.forEach((word) => {
     const userInput = userInputs.find(
-      (w) => w.word === word.word.toLowerCase() && w.disabled === false
+      (w) => w.word === word.word.toLocaleLowerCase(taskLocale()) && w.disabled === false
     );
     if (userInput) {
       word.disabled = true;
@@ -613,7 +618,7 @@ const checkWords = () => {
         (w) => w.task_word_id !== word.task_word_id
       );
 
-      if (word.word.toLowerCase() === picture.userInput.toLowerCase()) {
+      if (word.word.toLocaleLowerCase(taskLocale()) === picture.userInput.toLocaleLowerCase(taskLocale())) {
         pushToStudyWords(word);
       } else {
         pushToCurrentReStudyWords(word);
@@ -829,7 +834,7 @@ const typedAnswerFor = (word) =>
 
 const findTranslate = (w) => {
   for (const picture of currentPictures.value) {
-    if (String(w || "").toLowerCase() === picture.word.toLowerCase()) {
+    if (String(w || "").toLocaleLowerCase(taskLocale()) === picture.word.toLocaleLowerCase(taskLocale())) {
       return picture.word_translate;
     }
   }
