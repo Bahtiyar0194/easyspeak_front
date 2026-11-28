@@ -117,6 +117,7 @@ import courseFormModal from "../../../../components/courses/courseFormModal.vue"
 import levelFormModal from "../../../../components/levels/levelFormModal.vue";
 import ownerBadge from "../../../../components/ui/ownerBadge.vue";
 import { useRouter } from "nuxt/app";
+import { useNotify } from "~/composables/useNotify";
 import { useRoute } from "vue-router";
 
 const { setCrumbLabels } = useCrumbLabels();

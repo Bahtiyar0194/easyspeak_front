@@ -86,6 +86,8 @@
 <script setup>
 import modal from "../ui/modal.vue";
 import { useRouter } from "nuxt/app";
+import { useNotify } from "~/composables/useNotify";
+import { useConfirm } from "~/composables/useConfirm";
 
 const props = defineProps({
   show: { type: Boolean, required: true },

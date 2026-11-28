@@ -183,6 +183,88 @@
             </nuxt-link>
           </div>
         </section>
+
+        <!-- Курсы EasySpeak: показывать школе или скрыть (настройка владельца) -->
+        <section v-if="platformCourses?.can_change" class="col-span-12 lg:col-span-6 school-card">
+          <div class="school-card-head">
+            <span class="school-card-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
+            <h4 class="mb-0">{{ $t("pages.school.platform_courses.title") }}</h4>
+            <span
+              class="status-pill ml-auto"
+              :class="platformCourses.hidden ? 'text-inactive' : 'text-success'"
+            >
+              {{
+                platformCourses.hidden
+                  ? $t("pages.school.platform_courses.state_hidden")
+                  : $t("pages.school.platform_courses.state_shown")
+              }}
+            </span>
+          </div>
+
+          <p class="mb-0 text-sm">
+            {{
+              platformCourses.hidden
+                ? $t("pages.school.platform_courses.hidden_desc")
+                : $t("pages.school.platform_courses.shown_desc")
+            }}
+          </p>
+          <p class="mb-0 text-xs text-inactive">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            {{ $t("pages.school.platform_courses.resources_note") }}
+          </p>
+
+          <!-- Скрыть нельзя, пока на курсах EasySpeak есть активные группы -->
+          <div
+            v-if="!platformCourses.hidden && platformCourses.active_groups.length"
+            class="flex flex-col gap-1.5"
+          >
+            <p class="mb-0 text-sm text-warning">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              {{
+                $t("pages.school.platform_courses.blocked", {
+                  count: platformCourses.active_groups.length,
+                })
+              }}
+            </p>
+            <ul class="mb-0 flex flex-col gap-1 text-sm">
+              <li v-for="group in platformCourses.active_groups.slice(0, 5)" :key="group.group_id">
+                <b>{{ group.group_name }}</b>
+                <span class="text-inactive"> · {{ group.course_name }} · {{ group.level_name }}</span>
+              </li>
+              <li v-if="platformCourses.active_groups.length > 5" class="text-inactive">
+                {{ $t("pages.school.platform_courses.more", { count: platformCourses.active_groups.length - 5 }) }}
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-auto flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn"
+              :class="platformCourses.hidden ? 'btn-primary' : 'btn-light'"
+              :disabled="savingPlatform || (!platformCourses.hidden && platformCourses.active_groups.length > 0)"
+              @click="togglePlatformCourses"
+            >
+              <i
+                :class="savingPlatform ? 'pi pi-spin pi-spinner' : platformCourses.hidden ? 'pi pi-eye' : 'pi pi-eye-slash'"
+                aria-hidden="true"
+              ></i>
+              {{
+                platformCourses.hidden
+                  ? $t("pages.school.platform_courses.show")
+                  : $t("pages.school.platform_courses.hide")
+              }}
+            </button>
+            <nuxt-link
+              v-if="!platformCourses.hidden && platformCourses.active_groups.length"
+              class="btn btn-light"
+              :to="localePath('/dashboard/users-groups')"
+            >
+              {{ $t("pages.school.platform_courses.open_groups") }}
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </nuxt-link>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -298,6 +380,7 @@ import secondStep from "../../../components/payment/school/secondStep.vue";
 import thirdStep from "../../../components/payment/school/thirdStep.vue";
 import modal from "../../../components/ui/modal.vue";
 import { useNotify } from "~/composables/useNotify";
+import { useConfirm } from "~/composables/useConfirm";
 const config = useRuntimeConfig();
 const { $axiosPlugin, $pdfMake, $contacts } = useNuxtApp();
 const schoolStore = useSchoolStore();
@@ -313,6 +396,58 @@ const subscriptionModalIsVisible = ref(false);
 
 // ===== Данные страницы =====
 const school = computed(() => schoolStore.schoolData);
+
+// ===== Курсы EasySpeak: показывать школе или скрыть =====
+const platformCourses = ref(null);
+const savingPlatform = ref(false);
+const confirm = useConfirm();
+
+const getPlatformCourses = async () => {
+  try {
+    const response = await $axiosPlugin.get("school/platform_courses");
+    platformCourses.value = response.data;
+  } catch (e) {
+    platformCourses.value = null; // карточка просто не показывается
+  }
+};
+
+const togglePlatformCourses = async () => {
+  if (savingPlatform.value || !platformCourses.value) return;
+  const hide = !platformCourses.value.hidden;
+
+  if (hide) {
+    const ok = await confirm({
+      title: t("pages.school.platform_courses.hide"),
+      message: t("pages.school.platform_courses.hide_confirm"),
+      confirmText: t("pages.school.platform_courses.hide"),
+      danger: true,
+    });
+    if (!ok) return;
+  }
+
+  savingPlatform.value = true;
+  try {
+    await $axiosPlugin.post("school/platform_courses", { hidden: hide ? 1 : 0 });
+    platformCourses.value.hidden = hide;
+    notify(
+      "success",
+      hide ? t("pages.school.platform_courses.hidden_done") : t("pages.school.platform_courses.shown_done"),
+    );
+  } catch (err) {
+    if (err.response?.status === 409) {
+      platformCourses.value.active_groups = err.response.data.active_groups || [];
+      notify("warning", t("pages.school.platform_courses.blocked", { count: platformCourses.value.active_groups.length }));
+    } else {
+      notify("danger", t("pages.school.platform_courses.failed"));
+    }
+  } finally {
+    savingPlatform.value = false;
+  }
+};
+
+onMounted(() => {
+  getPlatformCourses();
+});
 
 const schoolInitials = computed(() =>
   decodeEntities(school.value?.school_name || school.value?.full_school_name || "?")
