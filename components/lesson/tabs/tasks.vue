@@ -196,6 +196,17 @@
               </button>
 
               <div class="task-row-actions">
+                <!-- Понравившееся задание — копией в свой урок -->
+                <button
+                  v-if="canCopy"
+                  type="button"
+                  class="btn btn-square btn-light btn-sm"
+                  :title="$t('pages.courses.copy.copy_task')"
+                  :aria-label="$t('pages.courses.copy.copy_task')"
+                  @click="openCopyTask(taskItem)"
+                >
+                  <i class="pi pi-copy"></i>
+                </button>
                 <template v-if="props.canEdit">
                   <div class="flex gap-x-1">
                     <button
@@ -242,6 +253,7 @@
         </TransitionGroup>
       </div>
     </template>
+
 
     <div v-else class="col-span-12">
       <emptyState
@@ -333,6 +345,14 @@
       </taskResultChart>
     </template>
   </modal>
+  <copyToCourseModal
+    v-if="copyTaskItem"
+    :show="copyTaskModalIsVisible"
+    mode="task"
+    :sourceId="copyTaskItem.task_id"
+    :sourceName="copyTaskItem.task_slug"
+    :onClose="() => (copyTaskModalIsVisible = false)"
+  />
 </template>
 
 <script setup>
@@ -349,6 +369,7 @@ import stickyBox from "../../ui/stickyBox.vue";
 import { useConfirm } from "~/composables/useConfirm";
 import { useNotify } from "~/composables/useNotify";
 import taskSkeleton from "../components/tasks/taskSkeleton.vue";
+import copyToCourseModal from "../../courses/copyToCourseModal.vue";
 import {
   loadTaskComponent,
   prefetchTaskComponent,
@@ -400,6 +421,16 @@ const props = defineProps({
 
 const { t } = useI18n();
 const confirm = useConfirm();
+
+// Скопировать задание в свой урок: суперадмин, владелец и методист школы
+const copyAuthUser = useSanctumUser();
+const canCopy = computed(() => [1, 2, 7].includes(Number(copyAuthUser.value?.current_role_id)));
+const copyTaskItem = ref(null);
+const copyTaskModalIsVisible = ref(false);
+const openCopyTask = (taskItem) => {
+  copyTaskItem.value = taskItem;
+  copyTaskModalIsVisible.value = true;
+};
 const notify = useNotify();
 
 const isTest = computed(() => props.lessonData?.lesson_type_slug === "file_test");

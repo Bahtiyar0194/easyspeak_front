@@ -36,10 +36,29 @@
             {{ $t("materials.materials_count") }}: {{ lessonData.materials.length }}
           </span>
         </div>
+        <!-- Понравившийся урок — копией в свой курс (школа: владелец, методист) -->
+        <roleProvider :roles="[1, 2, 7]" :redirect="false">
+          <button
+            type="button"
+            class="btn btn-light btn-sm self-start"
+            @click="copyLessonModalIsVisible = true"
+          >
+            <i class="pi pi-copy" aria-hidden="true"></i>
+            {{ $t("pages.courses.copy.copy_lesson") }}
+          </button>
+        </roleProvider>
       </div>
     </div>
 
     <tabs :tabs="tabs_data" :activeTabIndex="1" :showTabHeader="true" />
+
+    <copyToCourseModal
+      :show="copyLessonModalIsVisible"
+      mode="lesson"
+      :sourceId="lesson_id"
+      :sourceName="lessonData.lesson_name"
+      :onClose="() => (copyLessonModalIsVisible = false)"
+    />
 
     <!-- Соседние уроки уровня: не нужно возвращаться в раздел за следующим -->
     <div v-if="neighbors.prev || neighbors.next" class="col-span-12">
@@ -114,6 +133,8 @@ import tabs from "../../../../../../../components/ui/tabs.vue";
 import materials from "../../../../../../../components/lesson/tabs/materials.vue";
 import tasks from "../../../../../../../components/lesson/tabs/tasks.vue";
 import dictionary from "../../../../../../../components/lesson/tabs/dictionary.vue";
+import roleProvider from "../../../../../../../components/ui/roleProvider.vue";
+import copyToCourseModal from "../../../../../../../components/courses/copyToCourseModal.vue";
 import { useRouter } from "nuxt/app";
 import { NuxtLink } from "#components";
 import { useRoute } from "vue-router";
@@ -185,6 +206,7 @@ definePageMeta({
 
 // Курс урока правит его школа (владелец, методист) или суперадмин
 const canEdit = ref(false);
+const copyLessonModalIsVisible = ref(false);
 
 const tabs_data = computed(() => [
   {
