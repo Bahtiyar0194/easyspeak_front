@@ -213,7 +213,7 @@
             {{ $t("pages.school.platform_courses.resources_note") }}
           </p>
 
-          <!-- Скрыть нельзя, пока на курсах EasySpeak есть активные группы -->
+          
           <div
             v-if="!platformCourses.hidden && platformCourses.active_groups.length"
             class="flex flex-col gap-1.5"
