@@ -34,7 +34,9 @@
 
         <div class="form-group-border select active label-active">
           <i class="pi pi-globe"></i>
-          <select v-model="form.target_lang">
+          <!-- Без значения по умолчанию: язык нужно выбрать явно -->
+          <select v-model="form.target_lang" required>
+            <option disabled value="">{{ $t("pages.courses.manage.choose_target_lang") }}</option>
             <option v-for="lang in languages" :key="lang.code" :value="lang.code">
               {{ lang.name }}
             </option>
@@ -178,7 +180,7 @@ const emptyForm = () => ({
   course_name_kk: "",
   course_description_ru: "",
   course_description_kk: "",
-  target_lang: "en",
+  target_lang: "",
   is_published: false,
 });
 

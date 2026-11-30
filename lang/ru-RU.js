@@ -1466,6 +1466,7 @@ export default {
                 description_ru: 'Описание на русском',
                 description_kk: 'Описание на казахском',
                 target_lang: 'Изучаемый язык',
+                choose_target_lang: 'Выберите изучаемый язык',
                 poster: 'Обложка курса',
                 poster_hint: 'Обложка курса (JPG, PNG или WEBP, до 5 МБ)',
                 keep_poster: 'Оставить текущую обложку',

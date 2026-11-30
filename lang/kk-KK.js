@@ -1466,6 +1466,7 @@ export default {
                 description_ru: 'Орысша сипаттамасы',
                 description_kk: 'Қазақша сипаттамасы',
                 target_lang: 'Үйренетін тіл',
+                choose_target_lang: 'Үйренетін тілді таңдаңыз',
                 poster: 'Курс мұқабасы',
                 poster_hint: 'Курс мұқабасы (JPG, PNG немесе WEBP, 5 МБ дейін)',
                 keep_poster: 'Қазіргі мұқабаны қалдыру',
