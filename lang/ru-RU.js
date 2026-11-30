@@ -264,7 +264,6 @@ export default {
         library_empty: 'В медиатеке пока нет файлов этого типа',
         library_not_found: 'Ничего не найдено',
         library_failed: 'Не удалось загрузить медиатеку',
-        selected_file: 'Выбран файл',
         // Страница «Файлы»
         all_types: 'Все',
         used_of: 'Занято {used} из {total} ГБ',

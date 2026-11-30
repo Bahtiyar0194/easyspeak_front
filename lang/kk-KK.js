@@ -264,7 +264,6 @@ export default {
         library_empty: 'Медиатекада бұл түрдегі файлдар әзірге жоқ',
         library_not_found: 'Ештеңе табылмады',
         library_failed: 'Медиатеканы жүктеу мүмкін болмады',
-        selected_file: 'Таңдалған файл',
         // «Файлдар» беті
         all_types: 'Барлығы',
         used_of: '{total} ГБ ішінен {used} ГБ бос емес',
