@@ -184,8 +184,29 @@
           </div>
         </section>
 
+        <!-- Курсы EasySpeak грузятся отдельно — заглушка той же формы, чтобы
+             карточка не «выпрыгивала» после остальных (видит только владелец) -->
+        <section
+          v-if="platformLoading && isOwner"
+          class="col-span-12 lg:col-span-6 school-card"
+          aria-busy="true"
+        >
+          <span class="sr-only">{{ $t("loading") }}</span>
+          <div class="flex items-center gap-3" aria-hidden="true">
+            <div class="skeleton w-9 h-9 !rounded-xl"></div>
+            <div class="skeleton h-5 w-40"></div>
+            <div class="skeleton h-6 w-24 !rounded-full ml-auto"></div>
+          </div>
+          <div class="flex flex-col gap-2" aria-hidden="true">
+            <div class="skeleton h-3 w-full"></div>
+            <div class="skeleton h-3 w-4/5"></div>
+            <div class="skeleton h-3 w-2/3"></div>
+          </div>
+          <div class="skeleton h-10 w-56 !rounded-xl mt-auto" aria-hidden="true"></div>
+        </section>
+
         <!-- Курсы EasySpeak: показывать школе или скрыть (настройка владельца) -->
-        <section v-if="platformCourses?.can_change" class="col-span-12 lg:col-span-6 school-card">
+        <section v-else-if="platformCourses?.can_change" class="col-span-12 lg:col-span-6 school-card">
           <div class="school-card-head">
             <span class="school-card-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
             <h4 class="mb-0">{{ $t("pages.school.platform_courses.title") }}</h4>
@@ -279,7 +300,8 @@
         </div>
       </div>
       <div class="custom-grid" aria-hidden="true">
-        <div v-for="n in 4" :key="n" class="col-span-12 lg:col-span-6 school-card">
+        <!-- У владельца на одну карточку больше — «Курсы EasySpeak» -->
+        <div v-for="n in (isOwner ? 5 : 4)" :key="n" class="col-span-12 lg:col-span-6 school-card">
           <div class="flex items-center gap-3">
             <div class="skeleton w-9 h-9 !rounded-xl"></div>
             <div class="skeleton h-5 w-40"></div>
@@ -399,15 +421,23 @@ const school = computed(() => schoolStore.schoolData);
 
 // ===== Курсы EasySpeak: показывать школе или скрыть =====
 const platformCourses = ref(null);
+const platformLoading = ref(true);
 const savingPlatform = ref(false);
 const confirm = useConfirm();
 
+// Настройку меняет владелец школы — только ему заглушка карточки при загрузке
+const authUser = useSanctumUser();
+const isOwner = computed(() => Number(authUser.value?.current_role_id) === 2);
+
 const getPlatformCourses = async () => {
+  platformLoading.value = true;
   try {
     const response = await $axiosPlugin.get("school/platform_courses");
     platformCourses.value = response.data;
   } catch (e) {
     platformCourses.value = null; // карточка просто не показывается
+  } finally {
+    platformLoading.value = false;
   }
 };
 
