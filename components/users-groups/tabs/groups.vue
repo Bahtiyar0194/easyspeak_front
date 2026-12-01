@@ -9,11 +9,15 @@
           class="btn"
           :class="searchFilter ? 'btn-outline-primary' : 'btn-light'"
           :aria-pressed="searchFilter"
-          :title="searchFilter ? $t('hide_search_filter') : $t('show_search_filter')"
+          :title="
+            searchFilter ? $t('hide_search_filter') : $t('show_search_filter')
+          "
         >
           <i class="pi pi-filter" aria-hidden="true"></i>
           {{ $t("filter") }}
-          <span v-if="activeFilters > 0" class="chip-count">{{ activeFilters }}</span>
+          <span v-if="activeFilters > 0" class="chip-count">{{
+            activeFilters
+          }}</span>
         </button>
         <span v-if="groups.total" class="text-sm text-inactive">
           {{ $t("found") }}: <b class="text-active">{{ groups.total }}</b>
@@ -219,14 +223,18 @@
               <tr
                 v-for="group in groups.data"
                 :key="group.group_id"
-                :class="{ 'row-highlight': highlightGroupId === group.group_id }"
+                :class="{
+                  'row-highlight': highlightGroupId === group.group_id,
+                }"
                 @click="getGroup(group.group_id)"
               >
                 <td class="font-medium">{{ group.group_name }}</td>
                 <td>
                   <span class="flex flex-col min-w-0">
                     <span>{{ group.course_name }}</span>
-                    <span class="text-xs text-inactive">{{ group.level_name }}</span>
+                    <span class="text-xs text-inactive">{{
+                      group.level_name
+                    }}</span>
                   </span>
                 </td>
                 <td>
@@ -248,7 +256,8 @@
                   <span class="flex flex-col">
                     <span>{{ formatDate(group.started_at) }}</span>
                     <span class="text-xs text-inactive"
-                      >{{ $t("created_at") }}: {{ formatDate(group.created_at) }}</span
+                      >{{ $t("created_at") }}:
+                      {{ formatDate(group.created_at) }}</span
                     >
                   </span>
                 </td>
@@ -300,11 +309,17 @@
                     {{ group.members_count }}</span
                   >
                 </span>
-                <span class="status-pill wrap mt-0.5" :class="group.status_color">
+                <span
+                  class="status-pill wrap mt-0.5"
+                  :class="group.status_color"
+                >
                   {{ group.status_type_name }}
                 </span>
               </span>
-              <i class="pi pi-chevron-right text-inactive text-xs self-center" aria-hidden="true"></i>
+              <i
+                class="pi pi-chevron-right text-inactive text-xs self-center"
+                aria-hidden="true"
+              ></i>
             </button>
           </li>
         </ul>
@@ -315,9 +330,17 @@
         icon="bi bi-search"
       />
       <!-- Групп нет совсем — сразу предлагаем создать -->
-      <emptyState v-else :text="$t('pages.groups.no_groups')" icon="bi bi-people">
+      <emptyState
+        v-else
+        :text="$t('pages.groups.no_groups')"
+        icon="bi bi-people"
+      >
         <roleProvider :roles="[1, 2, 3]">
-          <button type="button" class="btn btn-primary" @click="openCreateModal()">
+          <button
+            type="button"
+            class="btn btn-primary"
+            @click="openCreateModal()"
+          >
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.groups.create_group") }}
           </button>
@@ -353,6 +376,14 @@
     </template>
     <template v-slot:body_content>
       <div v-if="currentGroup" class="flex flex-col gap-4">
+        <div v-if="isArchived" class="db-notice">
+          <div class="db-notice-icon" aria-hidden="true">
+            <i class="pi pi-box"></i>
+          </div>
+          <p class="mb-0 flex-1 text-sm">
+            {{ $t("pages.groups.archive.notice") }}
+          </p>
+        </div>
         <p
           v-if="currentGroup.group_description"
           class="mb-0 text-inactive whitespace-pre-line"
@@ -362,14 +393,19 @@
 
         <!-- Что сейчас и дальше по группе. Считаем только уроки расписания:
              разовые запущенные вручную конференции (forced) не в счёт -->
-        <div v-if="groupSchedule.total || groupSchedule.live" class="group-progress">
+        <div
+          v-if="groupSchedule.total || groupSchedule.live"
+          class="group-progress"
+        >
           <p v-if="groupSchedule.live" class="group-progress-line">
             <span class="live-dot" aria-hidden="true"></span>
             <span>
               {{ $t("pages.conference.card_live") }}:
               <b>{{ groupSchedule.live.lesson_name }}</b>
               <span class="text-inactive">
-                · {{ groupSchedule.live.time }}–{{ groupSchedule.live.time_end }}</span
+                · {{ groupSchedule.live.time }}–{{
+                  groupSchedule.live.time_end
+                }}</span
               >
             </span>
           </p>
@@ -379,7 +415,9 @@
             <span v-if="groupSchedule.next">
               {{ $t("pages.groups.next_lesson") }}:
               <b>{{ groupSchedule.next.start_time_formatted }}</b>
-              <span class="text-inactive"> · {{ groupSchedule.next.lesson_name }}</span>
+              <span class="text-inactive">
+                · {{ groupSchedule.next.lesson_name }}</span
+              >
             </span>
             <span v-else>{{ $t("pages.groups.all_lessons_gone") }}</span>
           </p>
@@ -389,7 +427,9 @@
               <div class="group-progress-bar">
                 <div :style="{ width: groupSchedule.percent + '%' }"></div>
               </div>
-              <span class="text-sm font-semibold tabular-nums">{{ groupSchedule.percent }}%</span>
+              <span class="text-sm font-semibold tabular-nums"
+                >{{ groupSchedule.percent }}%</span
+              >
             </div>
             <p class="mb-0 text-xs text-inactive">
               {{
@@ -404,9 +444,7 @@
 
         <dl class="info-list">
           <div>
-            <dt>
-              <i class="pi pi-book"></i> {{ $t("pages.groups.level") }}
-            </dt>
+            <dt><i class="pi pi-book"></i> {{ $t("pages.groups.level") }}</dt>
             <dd>{{ currentGroup.level.level_name }}</dd>
           </div>
           <div v-if="currentGroup.mentor">
@@ -418,7 +456,9 @@
             <dd><userTag :user="currentGroup.operator" class="w-fit" /></dd>
           </div>
           <div v-if="currentGroup.current_price">
-            <dt><i class="pi pi-wallet"></i> {{ $t("pages.lessons.price") }}</dt>
+            <dt>
+              <i class="pi pi-wallet"></i> {{ $t("pages.lessons.price") }}
+            </dt>
             <dd>
               {{ currentGroup.current_price.toLocaleString("ru-RU") }}
               {{ $contacts.bank.currency.symbol }}
@@ -452,7 +492,9 @@
         <div v-if="currentGroup.group_members" class="flex flex-col gap-2">
           <p class="mb-0 font-semibold flex items-center gap-2">
             {{ $t("pages.groups.members") }}
-            <span class="db-count">{{ currentGroup.group_members.length }}</span>
+            <span class="db-count">{{
+              currentGroup.group_members.length
+            }}</span>
           </p>
           <div class="btn-wrap">
             <userTag
@@ -474,7 +516,8 @@
                 showAllMembers
                   ? $t("pages.schedule.members_collapse")
                   : $t("pages.schedule.members_more", {
-                      count: currentGroup.group_members.length - MEMBERS_PREVIEW,
+                      count:
+                        currentGroup.group_members.length - MEMBERS_PREVIEW,
                     })
               }}
             </button>
@@ -485,22 +528,72 @@
           </p>
         </div>
 
-        <div class="btn-wrap pt-2 border-t border-dashed" style="border-top-color: var(--surface-border)">
-          <button type="button" @click="openScheduleModal" class="btn btn-light">
+        <div
+          class="btn-wrap pt-2 border-t border-dashed"
+          style="border-top-color: var(--surface-border)"
+        >
+          <button
+            type="button"
+            @click="openScheduleModal"
+            class="btn btn-light"
+          >
             <i class="pi pi-calendar-clock" aria-hidden="true"></i>
             {{ $t("pages.schedule.show_schedule") }}
           </button>
 
           <roleProvider :roles="[1, 2, 3]">
-            <button type="button" @click="openPaymentsModal" class="btn btn-light">
+            <button
+              type="button"
+              @click="openPaymentsModal"
+              class="btn btn-light"
+            >
               <i class="pi pi-credit-card" aria-hidden="true"></i>
               {{ $t("pages.payment.title") }}
             </button>
 
-            <button type="button" @click="getEditGroup" class="btn btn-light">
-              <i class="pi pi-pencil" aria-hidden="true"></i>
-              {{ $t("edit") }}
-            </button>
+            <!-- Активная группа: правка и «В архив» -->
+            <template v-if="!isArchived">
+              <button type="button" @click="getEditGroup" class="btn btn-light">
+                <i class="pi pi-pencil" aria-hidden="true"></i>
+                {{ $t("edit") }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-light"
+                :class="{ loading: archiveAction === 'archive' }"
+                :disabled="!!archiveAction"
+                @click="archiveGroup"
+              >
+                <i class="pi pi-box" aria-hidden="true"></i>
+                {{ $t("pages.groups.archive.to_archive") }}
+              </button>
+            </template>
+
+            <!-- Группа в архиве: вернуть (админ и выше), удалить (владелец, суперадмин) -->
+            <template v-else>
+              <button
+                type="button"
+                class="btn btn-light"
+                :class="{ loading: archiveAction === 'restore' }"
+                :disabled="!!archiveAction"
+                @click="restoreGroup"
+              >
+                <i class="pi pi-replay" aria-hidden="true"></i>
+                {{ $t("pages.groups.archive.restore") }}
+              </button>
+              <roleProvider :roles="[1, 2]">
+                <button
+                  type="button"
+                  class="btn btn-outline-danger"
+                  :class="{ loading: archiveAction === 'delete' }"
+                  :disabled="!!archiveAction"
+                  @click="deleteGroup"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                  {{ $t("pages.groups.archive.delete") }}
+                </button>
+              </roleProvider>
+            </template>
           </roleProvider>
         </div>
       </div>
@@ -666,15 +759,25 @@
         <div v-if="paymentsSummary.total" class="col-span-12">
           <div class="payments-summary">
             <div>
-              <span class="text-xs text-inactive">{{ $t("pages.groups.summary_paid") }}</span>
-              <b class="text-success">{{ paymentsSummary.paid }} / {{ paymentsSummary.total }}</b>
+              <span class="text-xs text-inactive">{{
+                $t("pages.groups.summary_paid")
+              }}</span>
+              <b class="text-success"
+                >{{ paymentsSummary.paid }} / {{ paymentsSummary.total }}</b
+              >
             </div>
             <div>
-              <span class="text-xs text-inactive">{{ $t("pages.groups.summary_unpaid") }}</span>
-              <b :class="paymentsSummary.unpaid ? 'text-danger' : ''">{{ paymentsSummary.unpaid }}</b>
+              <span class="text-xs text-inactive">{{
+                $t("pages.groups.summary_unpaid")
+              }}</span>
+              <b :class="paymentsSummary.unpaid ? 'text-danger' : ''">{{
+                paymentsSummary.unpaid
+              }}</b>
             </div>
             <div v-if="paymentsSummary.debt">
-              <span class="text-xs text-inactive">{{ $t("pages.groups.summary_debt") }}</span>
+              <span class="text-xs text-inactive">{{
+                $t("pages.groups.summary_debt")
+              }}</span>
               <b>≈ {{ formatMoney(paymentsSummary.debt) }}</b>
             </div>
           </div>
@@ -689,8 +792,15 @@
              закрытии окна с несохранёнными изменениями -->
         <div class="col-span-12">
           <div class="btn-wrap justify-end items-center">
-            <span v-if="newPayments.length" class="text-sm text-inactive mr-auto">
-              {{ $t("pages.groups.payments_changed", { count: newPayments.length }) }}
+            <span
+              v-if="newPayments.length"
+              class="text-sm text-inactive mr-auto"
+            >
+              {{
+                $t("pages.groups.payments_changed", {
+                  count: newPayments.length,
+                })
+              }}
             </span>
             <button
               type="button"
@@ -702,7 +812,9 @@
               <i class="pi pi-check" aria-hidden="true"></i>
               {{
                 newPayments.length
-                  ? $t("pages.groups.save_payments", { count: newPayments.length })
+                  ? $t("pages.groups.save_payments", {
+                      count: newPayments.length,
+                    })
                   : $t("save")
               }}
             </button>
@@ -730,18 +842,24 @@
             {{ $t("save_changes.confirm") }}
           </p>
           <div class="btn-wrap justify-end">
-            <button type="button" class="btn btn-outline-primary" @click="savePayments()">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              @click="savePayments()"
+            >
               <i class="pi pi-save"></i>
               {{ $t("save_changes.save") }}
             </button>
-            <button type="button"
+            <button
+              type="button"
               class="btn btn-light"
               @click="closeModal('unsave_payments')"
             >
               <i class="pi pi-ban"></i>
               {{ $t("save_changes.unsave") }}
             </button>
-            <button type="button"
+            <button
+              type="button"
               class="btn btn-light"
               @click="closeModal('return_to_payments')"
             >
@@ -804,6 +922,7 @@ import tabs from "../../ui/tabs.vue";
 import paymentsGrid from "./components/paymentsGrid.vue";
 import learnerGrade from "../learnerGrade.vue";
 import { useNotify } from "~/composables/useNotify";
+import { useConfirm } from "~/composables/useConfirm";
 
 const router = useRouter();
 const { $axiosPlugin } = useNuxtApp();
@@ -826,6 +945,82 @@ const searchFilter = ref(false);
 const perPage = ref(10);
 const groups = ref([]);
 const currentGroup = ref(null);
+
+// ===== Архив и удаление групп =====
+// В архив / из архива — суперадмин, владелец, администратор;
+// удалить навсегда — суперадмин и владелец, только группу из архива
+const confirm = useConfirm();
+const archiveAction = ref(null); // "archive" | "restore" | "delete" — что сейчас выполняется
+const isArchived = computed(
+  () => Number(currentGroup.value?.is_archived) === 1,
+);
+
+const runGroupAction = async (action, url, successText) => {
+  archiveAction.value = action;
+  try {
+    const response = await $axiosPlugin.post(url);
+    notify("success", successText(response.data));
+    groupModalIsVisible.value = false;
+    getGroups();
+  } catch (err) {
+    notify(
+      "danger",
+      err.response?.data?.message || t("pages.groups.archive.failed"),
+    );
+  } finally {
+    archiveAction.value = null;
+  }
+};
+
+const archiveGroup = async () => {
+  const ok = await confirm({
+    title: t("pages.groups.archive.to_archive"),
+    message: t("pages.groups.archive.archive_confirm", {
+      name: currentGroup.value.group_name,
+    }),
+    confirmText: t("pages.groups.archive.to_archive"),
+  });
+  if (!ok) return;
+  runGroupAction(
+    "archive",
+    "groups/archive/" + currentGroup.value.group_id,
+    (data) =>
+      t("pages.groups.archive.archived_done", {
+        count: data?.removed_lessons ?? 0,
+      }),
+  );
+};
+
+const restoreGroup = async () => {
+  const ok = await confirm({
+    title: t("pages.groups.archive.restore"),
+    message: t("pages.groups.archive.restore_confirm", {
+      name: currentGroup.value.group_name,
+    }),
+    confirmText: t("pages.groups.archive.restore"),
+  });
+  if (!ok) return;
+  runGroupAction(
+    "restore",
+    "groups/restore/" + currentGroup.value.group_id,
+    () => t("pages.groups.archive.restored_done"),
+  );
+};
+
+const deleteGroup = async () => {
+  const ok = await confirm({
+    title: t("pages.groups.archive.delete"),
+    message: t("pages.groups.archive.delete_confirm", {
+      name: currentGroup.value.group_name,
+    }),
+    confirmText: t("pages.groups.archive.delete"),
+    danger: true,
+  });
+  if (!ok) return;
+  runGroupAction("delete", "groups/delete/" + currentGroup.value.group_id, () =>
+    t("pages.groups.archive.deleted_done"),
+  );
+};
 const groupMembers = ref([]);
 const currentMember = ref(null);
 const attributes = ref([]);
@@ -954,12 +1149,32 @@ const daysArray = [
 const selectedDays = ref([]);
 
 const groupsTableHeads = [
-  { title: t("pages.groups.group_name"), keyName: "groups.group_name", sortType: "alpha" },
-  { title: t("pages.courses.course"), keyName: "courses_lang.course_name", sortType: "alpha" },
+  {
+    title: t("pages.groups.group_name"),
+    keyName: "groups.group_name",
+    sortType: "alpha",
+  },
+  {
+    title: t("pages.courses.course"),
+    keyName: "courses_lang.course_name",
+    sortType: "alpha",
+  },
   { title: t("mentor"), keyName: "mentor.last_name", sortType: "alpha" },
-  { title: t("pages.groups.members_count"), keyName: "members_count", sortType: "numeric" },
-  { title: t("pages.schedule.start_date"), keyName: "groups.started_at", sortType: "numeric" },
-  { title: t("status"), keyName: "types_of_status_lang.status_type_name", sortType: "alpha" },
+  {
+    title: t("pages.groups.members_count"),
+    keyName: "members_count",
+    sortType: "numeric",
+  },
+  {
+    title: t("pages.schedule.start_date"),
+    keyName: "groups.started_at",
+    sortType: "numeric",
+  },
+  {
+    title: t("status"),
+    keyName: "types_of_status_lang.status_type_name",
+    sortType: "alpha",
+  },
 ];
 
 const goToStep = (step) => {
@@ -1208,7 +1423,10 @@ const createGroupSubmit = async () => {
       if (res.data.step) {
         currentStep.value = res.data.step + 1;
         if (currentStep.value === 4) {
-          groupData.value = { ...res.data.data, summary: buildSummary(createFormRef.value) };
+          groupData.value = {
+            ...res.data.data,
+            summary: buildSummary(createFormRef.value),
+          };
         }
       } else {
         closeModal("create");
@@ -1254,7 +1472,10 @@ const editGroupSubmit = async () => {
       if (res.data.step) {
         currentStep.value = res.data.step + 1;
         if (currentStep.value === 4) {
-          groupData.value = { ...res.data.data, summary: buildSummary(editFormRef.value) };
+          groupData.value = {
+            ...res.data.data,
+            summary: buildSummary(editFormRef.value),
+          };
         }
       } else {
         const editedId = currentGroup.value.group_id;
