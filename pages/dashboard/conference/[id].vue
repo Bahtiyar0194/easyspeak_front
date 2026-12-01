@@ -1237,12 +1237,13 @@
 
                         <button
                           type="button"
-                          class="btn btn-square btn-light btn-sm"
+                          class="btn btn-light btn-sm"
                           :title="$t('pages.tasks.run.self_short')"
                           :aria-label="$t('pages.tasks.run.self_short')"
                           @click="openTask(taskItem)"
                         >
-                          <i class="pi pi-user" aria-hidden="true"></i>
+                          <i class="pi pi-play" aria-hidden="true"></i>
+                          {{ $t('pages.tasks.run.self_short') }}
                         </button>
                       </div>
                     </div>
