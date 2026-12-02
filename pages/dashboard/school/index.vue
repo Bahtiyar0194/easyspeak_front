@@ -43,7 +43,7 @@
         </div>
         <nuxt-link
           v-if="isOwner"
-          class="btn btn-light w-full sm:w-auto"
+          class="btn btn-light basis-full justify-center sm:basis-auto"
           :to="localePath('/dashboard/school/settings')"
         >
           <i class="pi pi-cog" aria-hidden="true"></i>
@@ -75,7 +75,7 @@
               </span>
               <b :class="subscription.textClass">{{ subscription.label }}</b>
             </div>
-            <!-- Чем меньше осталось, тем короче и краснее полоса (шкала — 30 дней) -->
+            <!-- Чем меньше осталось, тем короче и краснее полоса (шкала — текущий период) -->
             <div class="school-progress" aria-hidden="true">
               <div :style="{ width: subscription.percent + '%' }"></div>
             </div>
@@ -505,7 +505,6 @@ const formatMoney = (value) =>
 // Состояние подписки: активна / скоро закончится (7 дней и меньше) / истекла
 const DAY = 24 * 60 * 60 * 1000;
 const EXPIRING_DAYS = 7;
-const SCALE_DAYS = 30; // полоса: полная при 30 днях и больше
 
 const subscription = computed(() => {
   const end = school.value?.subscription_expiration_at
@@ -531,6 +530,18 @@ const subscription = computed(() => {
     };
   }
 
+  // Полоса — доля оставшихся дней текущего периода. Начало периода не хранится:
+  // оплата продлевает на месяц, пробный период — 14 дней с регистрации.
+  // Поэтому начало — позднее из «регистрация школы» и «окончание минус месяц»
+  const monthBefore = new Date(endDay);
+  monthBefore.setMonth(monthBefore.getMonth() - 1);
+  const created = school.value?.created_at
+    ? new Date(String(school.value.created_at).replace(" ", "T"))
+    : null;
+  if (created && !isNaN(created)) created.setHours(0, 0, 0, 0);
+  const startDay = created && !isNaN(created) && created > monthBefore ? created : monthBefore;
+  const totalDays = Math.max(1, Math.round((endDay - startDay) / DAY));
+
   const expiring = days <= EXPIRING_DAYS;
   return {
     state: expiring ? "expiring" : "active",
@@ -540,7 +551,7 @@ const subscription = computed(() => {
       days === 0
         ? t("pages.subscription.ends_today")
         : t("pages.subscription.days_left", { n: days }),
-    percent: Math.max(4, Math.min(100, (days / SCALE_DAYS) * 100)),
+    percent: Math.max(4, Math.min(100, (days / totalDays) * 100)),
   };
 });
 
