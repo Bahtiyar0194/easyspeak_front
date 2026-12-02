@@ -7913,7 +7913,7 @@ tr.row-highlight > td{
 
 /* ===== Страница «Помощь» (pages/dashboard/help) ===== */
 .help-guide{
-  @apply w-full h-full flex items-start gap-3 text-left rounded-2xl p-4 border bg-active duration-200;
+  @apply w-full h-full flex items-start gap-3 text-left rounded-3xl p-6 border bg-active duration-200;
   border-color: var(--surface-border);
   box-shadow: var(--shadow-soft);
 }
