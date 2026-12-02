@@ -4,34 +4,141 @@
       <div class="min-w-0">
         <nuxt-link :to="localePath('/dashboard/school')" class="text-sm inline-flex items-center gap-1.5 mb-1">
           <i class="pi pi-arrow-left text-xs" aria-hidden="true"></i>
-          {{ $t("pages.school.title") }}
+          {{ $t(schoolStore.isTutor ? "pages.school.tutor_title" : "pages.school.title") }}
         </nuxt-link>
-        <h2 class="page-title">{{ $t("pages.branding.title") }}</h2>
-        <p class="mb-0 text-inactive">{{ $t("pages.branding.subtitle") }}</p>
+        <h2 class="page-title">{{ $t("pages.settings.title") }}</h2>
+        <p class="mb-0 text-inactive">{{ $t("pages.settings.subtitle") }}</p>
       </div>
     </div>
   </div>
 
   <client-only>
-    <!-- Оформление меняет только владелец -->
+    <!-- Настройки меняет только владелец -->
     <div v-if="!isOwner" class="col-span-12">
       <div class="db-notice">
         <i class="pi pi-lock" aria-hidden="true"></i>
-        <span>{{ $t("pages.branding.owner_only") }}</span>
+        <span>{{ $t("pages.settings.owner_only") }}</span>
       </div>
     </div>
 
-    <div v-else-if="loading" class="col-span-12 grid gap-5 lg:grid-cols-12" aria-busy="true">
+    <template v-else>
+      <!-- ===== Курсы EasySpeak: показывать школе или скрыть ===== -->
+      <section
+        v-if="platformLoading"
+        class="col-span-12 lg:col-span-7 school-card"
+        aria-busy="true"
+      >
+        <span class="sr-only">{{ $t("loading") }}</span>
+        <div class="flex items-center gap-3" aria-hidden="true">
+          <div class="skeleton w-9 h-9 !rounded-xl"></div>
+          <div class="skeleton h-5 w-40"></div>
+          <div class="skeleton h-6 w-24 !rounded-full ml-auto"></div>
+        </div>
+        <div class="flex flex-col gap-2" aria-hidden="true">
+          <div class="skeleton h-3 w-full"></div>
+          <div class="skeleton h-3 w-4/5"></div>
+        </div>
+        <div class="skeleton h-10 w-56 !rounded-xl" aria-hidden="true"></div>
+      </section>
+
+      <section v-else-if="platformCourses?.can_change" class="col-span-12 lg:col-span-7 school-card">
+        <div class="school-card-head">
+          <span class="school-card-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
+          <h4 class="mb-0">{{ $t("pages.school.platform_courses.title") }}</h4>
+          <span
+            class="status-pill ml-auto"
+            :class="platformCourses.hidden ? 'text-inactive' : 'text-success'"
+          >
+            {{
+              platformCourses.hidden
+                ? $t("pages.school.platform_courses.state_hidden")
+                : $t("pages.school.platform_courses.state_shown")
+            }}
+          </span>
+        </div>
+
+        <p class="mb-0 text-sm">
+          {{
+            platformCourses.hidden
+              ? $t("pages.school.platform_courses.hidden_desc")
+              : $t("pages.school.platform_courses.shown_desc")
+          }}
+        </p>
+        <p class="mb-0 text-xs text-inactive">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ $t("pages.school.platform_courses.resources_note") }}
+        </p>
+
+        <div
+          v-if="!platformCourses.hidden && platformCourses.active_groups.length"
+          class="flex flex-col gap-1.5"
+        >
+          <p class="mb-0 text-sm text-warning">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            {{
+              $t("pages.school.platform_courses.blocked", {
+                count: platformCourses.active_groups.length,
+              })
+            }}
+          </p>
+          <ul class="mb-0 flex flex-col gap-1 text-sm">
+            <li v-for="group in platformCourses.active_groups.slice(0, 5)" :key="group.group_id">
+              <b>{{ group.group_name }}</b>
+              <span class="text-inactive"> · {{ group.course_name }} · {{ group.level_name }}</span>
+            </li>
+            <li v-if="platformCourses.active_groups.length > 5" class="text-inactive">
+              {{ $t("pages.school.platform_courses.more", { count: platformCourses.active_groups.length - 5 }) }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn"
+            :class="platformCourses.hidden ? 'btn-primary' : 'btn-light'"
+            :disabled="savingPlatform || (!platformCourses.hidden && platformCourses.active_groups.length > 0)"
+            @click="togglePlatformCourses"
+          >
+            <i
+              :class="savingPlatform ? 'pi pi-spin pi-spinner' : platformCourses.hidden ? 'pi pi-eye' : 'pi pi-eye-slash'"
+              aria-hidden="true"
+            ></i>
+            {{
+              platformCourses.hidden
+                ? $t("pages.school.platform_courses.show")
+                : $t("pages.school.platform_courses.hide")
+            }}
+          </button>
+          <nuxt-link
+            v-if="!platformCourses.hidden && platformCourses.active_groups.length"
+            class="btn btn-light"
+            :to="localePath('/dashboard/users-groups')"
+          >
+            {{ $t("pages.school.platform_courses.open_groups") }}
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </nuxt-link>
+        </div>
+      </section>
+
+      <!-- ===== Оформление ===== -->
+      <div class="col-span-12 mt-3">
+        <h3 class="mb-1">{{ $t("pages.branding.title") }}</h3>
+        <p class="mb-0 text-inactive">{{ $t("pages.branding.subtitle") }}</p>
+      </div>
+    </template>
+
+    <div v-if="isOwner && loading" class="col-span-12 grid gap-5 lg:grid-cols-12" aria-busy="true">
       <div class="lg:col-span-7 flex flex-col gap-5">
         <div v-for="n in 3" :key="n" class="skeleton h-48 !rounded-2xl"></div>
       </div>
       <div class="lg:col-span-5 skeleton h-80 !rounded-2xl"></div>
     </div>
 
-    <template v-else-if="form">
+    <template v-else-if="isOwner && form">
       <div class="col-span-12 lg:col-span-7 flex flex-col gap-5">
         <!-- Цвет -->
-        <section class="school-card">
+        <section class="school-card !h-auto shrink-0">
           <div class="school-card-head">
             <span class="school-card-icon"><i class="pi pi-palette" aria-hidden="true"></i></span>
             <h4 class="mb-0">{{ $t("pages.branding.color") }}</h4>
@@ -58,7 +165,7 @@
         </section>
 
         <!-- Шрифты -->
-        <section class="school-card">
+        <section class="school-card !h-auto shrink-0">
           <div class="school-card-head">
             <span class="school-card-icon"><i class="pi pi-pencil" aria-hidden="true"></i></span>
             <h4 class="mb-0">{{ $t("pages.branding.fonts") }}</h4>
@@ -85,7 +192,7 @@
         </section>
 
         <!-- Тема -->
-        <section class="school-card">
+        <section class="school-card !h-auto shrink-0">
           <div class="school-card-head">
             <span class="school-card-icon"><i class="pi pi-sun" aria-hidden="true"></i></span>
             <h4 class="mb-0">{{ $t("pages.branding.theme") }}</h4>
@@ -114,7 +221,7 @@
         </section>
 
         <!-- Логотип: загружается сразу, без кнопки «Сохранить» -->
-        <section class="school-card">
+        <section class="school-card !h-auto shrink-0">
           <div class="school-card-head">
             <span class="school-card-icon"><i class="pi pi-image" aria-hidden="true"></i></span>
             <h4 class="mb-0">{{ $t("pages.branding.logo") }}</h4>
@@ -208,6 +315,7 @@
 <script setup>
 import schoolLogo from "../../../components/ui/schoolLogo.vue";
 import { PALETTE, FONTS, applyBranding, fontHref, loadFont } from "../../../utils/schoolBranding";
+import { useConfirm } from "~/composables/useConfirm";
 
 const { $axiosPlugin } = useNuxtApp();
 const { t } = useI18n();
@@ -216,7 +324,7 @@ const localePath = useLocalePath();
 const schoolStore = useSchoolStore();
 const authUser = useSanctumUser();
 
-useHead({ title: t("pages.branding.title") });
+useHead({ title: t("pages.settings.title") });
 
 definePageMeta({
   layout: "dashboard",
@@ -224,6 +332,60 @@ definePageMeta({
 });
 
 const isOwner = computed(() => Number(authUser.value?.current_role_id) === 2);
+
+// ===== Курсы EasySpeak: показывать школе или скрыть =====
+const confirm = useConfirm();
+const platformCourses = ref(null);
+const platformLoading = ref(true);
+const savingPlatform = ref(false);
+
+const getPlatformCourses = async () => {
+  platformLoading.value = true;
+  try {
+    const response = await $axiosPlugin.get("school/platform_courses");
+    platformCourses.value = response.data;
+  } catch (e) {
+    platformCourses.value = null; // карточка просто не показывается
+  } finally {
+    platformLoading.value = false;
+  }
+};
+
+const togglePlatformCourses = async () => {
+  if (savingPlatform.value || !platformCourses.value) return;
+  const hide = !platformCourses.value.hidden;
+
+  if (hide) {
+    const ok = await confirm({
+      title: t("pages.school.platform_courses.hide"),
+      message: t("pages.school.platform_courses.hide_confirm"),
+      confirmText: t("pages.school.platform_courses.hide"),
+      danger: true,
+    });
+    if (!ok) return;
+  }
+
+  savingPlatform.value = true;
+  try {
+    await $axiosPlugin.post("school/platform_courses", { hidden: hide ? 1 : 0 });
+    platformCourses.value.hidden = hide;
+    notify(
+      "success",
+      hide ? t("pages.school.platform_courses.hidden_done") : t("pages.school.platform_courses.shown_done"),
+    );
+  } catch (err) {
+    if (err.response?.status === 409) {
+      platformCourses.value.active_groups = err.response.data.active_groups || [];
+      notify("warning", t("pages.school.platform_courses.blocked", { count: platformCourses.value.active_groups.length }));
+    } else {
+      notify("danger", t("pages.school.platform_courses.failed"));
+    }
+  } finally {
+    savingPlatform.value = false;
+  }
+};
+
+// ===== Оформление =====
 
 const loading = ref(true);
 const saving = ref(false);
@@ -369,8 +531,13 @@ const deleteLogo = async (variable) => {
 };
 
 onMounted(() => {
-  if (isOwner.value) load();
-  else loading.value = false;
+  if (isOwner.value) {
+    getPlatformCourses();
+    load();
+  } else {
+    loading.value = false;
+    platformLoading.value = false;
+  }
 });
 
 // Ушли без сохранения — возвращаем сохранённое оформление школы

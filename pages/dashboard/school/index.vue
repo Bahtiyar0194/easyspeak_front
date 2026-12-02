@@ -2,7 +2,7 @@
   <client-only>
     <div v-if="school" class="col-span-12 flex flex-col gap-5">
       <!-- Шапка: аватар, название, адрес платформы -->
-      <div class="school-hero">
+      <div class="school-hero flex-wrap">
         <div class="school-avatar" aria-hidden="true">{{ schoolInitials }}</div>
         <div class="min-w-0 flex-1">
           <h2 class="mb-1 leading-tight">{{ decodeEntities(school.full_school_name) }}</h2>
@@ -41,6 +41,14 @@
             </span>
           </div>
         </div>
+        <nuxt-link
+          v-if="isOwner"
+          class="btn btn-light w-full sm:w-auto"
+          :to="localePath('/dashboard/school/settings')"
+        >
+          <i class="pi pi-cog" aria-hidden="true"></i>
+          {{ $t("pages.settings.title") }}
+        </nuxt-link>
       </div>
 
       <div class="custom-grid">
@@ -200,124 +208,6 @@
             </nuxt-link>
           </div>
         </section>
-
-        <!-- Оформление: цвет, шрифты, тема, логотип (только владелец) -->
-        <!-- <section v-if="isOwner" class="col-span-12 lg:col-span-6 school-card">
-          <div class="school-card-head">
-            <span class="school-card-icon"><i class="pi pi-palette" aria-hidden="true"></i></span>
-            <h4 class="mb-0">{{ $t("pages.branding.title") }}</h4>
-          </div>
-          <p class="mb-0 text-sm text-inactive">{{ $t("pages.branding.card_text") }}</p>
-          <div class="mt-auto">
-            <nuxt-link class="btn btn-light" :to="localePath('/dashboard/school/branding')">
-              {{ $t("pages.branding.open") }}
-              <i class="pi pi-arrow-right" aria-hidden="true"></i>
-            </nuxt-link>
-          </div>
-        </section> -->
-
-        <!-- Курсы EasySpeak грузятся отдельно — заглушка той же формы, чтобы
-             карточка не «выпрыгивала» после остальных (видит только владелец) -->
-        <section
-          v-if="platformLoading && isOwner"
-          class="col-span-12 lg:col-span-6 school-card"
-          aria-busy="true"
-        >
-          <span class="sr-only">{{ $t("loading") }}</span>
-          <div class="flex items-center gap-3" aria-hidden="true">
-            <div class="skeleton w-9 h-9 !rounded-xl"></div>
-            <div class="skeleton h-5 w-40"></div>
-            <div class="skeleton h-6 w-24 !rounded-full ml-auto"></div>
-          </div>
-          <div class="flex flex-col gap-2" aria-hidden="true">
-            <div class="skeleton h-3 w-full"></div>
-            <div class="skeleton h-3 w-4/5"></div>
-            <div class="skeleton h-3 w-2/3"></div>
-          </div>
-          <div class="skeleton h-10 w-56 !rounded-xl mt-auto" aria-hidden="true"></div>
-        </section>
-
-        <!-- Курсы EasySpeak: показывать школе или скрыть (настройка владельца) -->
-        <section v-else-if="platformCourses?.can_change" class="col-span-12 lg:col-span-6 school-card">
-          <div class="school-card-head">
-            <span class="school-card-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
-            <h4 class="mb-0">{{ $t("pages.school.platform_courses.title") }}</h4>
-            <span
-              class="status-pill ml-auto"
-              :class="platformCourses.hidden ? 'text-inactive' : 'text-success'"
-            >
-              {{
-                platformCourses.hidden
-                  ? $t("pages.school.platform_courses.state_hidden")
-                  : $t("pages.school.platform_courses.state_shown")
-              }}
-            </span>
-          </div>
-
-          <p class="mb-0 text-sm">
-            {{
-              platformCourses.hidden
-                ? $t("pages.school.platform_courses.hidden_desc")
-                : $t("pages.school.platform_courses.shown_desc")
-            }}
-          </p>
-          <p class="mb-0 text-xs text-inactive">
-            <i class="pi pi-info-circle" aria-hidden="true"></i>
-            {{ $t("pages.school.platform_courses.resources_note") }}
-          </p>
-
-          
-          <div
-            v-if="!platformCourses.hidden && platformCourses.active_groups.length"
-            class="flex flex-col gap-1.5"
-          >
-            <p class="mb-0 text-sm text-warning">
-              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-              {{
-                $t("pages.school.platform_courses.blocked", {
-                  count: platformCourses.active_groups.length,
-                })
-              }}
-            </p>
-            <ul class="mb-0 flex flex-col gap-1 text-sm">
-              <li v-for="group in platformCourses.active_groups.slice(0, 5)" :key="group.group_id">
-                <b>{{ group.group_name }}</b>
-                <span class="text-inactive"> · {{ group.course_name }} · {{ group.level_name }}</span>
-              </li>
-              <li v-if="platformCourses.active_groups.length > 5" class="text-inactive">
-                {{ $t("pages.school.platform_courses.more", { count: platformCourses.active_groups.length - 5 }) }}
-              </li>
-            </ul>
-          </div>
-
-          <div class="mt-auto flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="btn"
-              :class="platformCourses.hidden ? 'btn-primary' : 'btn-light'"
-              :disabled="savingPlatform || (!platformCourses.hidden && platformCourses.active_groups.length > 0)"
-              @click="togglePlatformCourses"
-            >
-              <i
-                :class="savingPlatform ? 'pi pi-spin pi-spinner' : platformCourses.hidden ? 'pi pi-eye' : 'pi pi-eye-slash'"
-                aria-hidden="true"
-              ></i>
-              {{
-                platformCourses.hidden
-                  ? $t("pages.school.platform_courses.show")
-                  : $t("pages.school.platform_courses.hide")
-              }}
-            </button>
-            <nuxt-link
-              v-if="!platformCourses.hidden && platformCourses.active_groups.length"
-              class="btn btn-light"
-              :to="localePath('/dashboard/users-groups')"
-            >
-              {{ $t("pages.school.platform_courses.open_groups") }}
-              <i class="pi pi-arrow-right" aria-hidden="true"></i>
-            </nuxt-link>
-          </div>
-        </section>
       </div>
     </div>
 
@@ -332,8 +222,7 @@
         </div>
       </div>
       <div class="custom-grid" aria-hidden="true">
-        <!-- У владельца на одну карточку больше — «Курсы EasySpeak» -->
-        <div v-for="n in (isOwner ? 6 : 4)" :key="n" class="col-span-12 lg:col-span-6 school-card">
+        <div v-for="n in 4" :key="n" class="col-span-12 lg:col-span-6 school-card">
           <div class="flex items-center gap-3">
             <div class="skeleton w-9 h-9 !rounded-xl"></div>
             <div class="skeleton h-5 w-40"></div>
@@ -502,7 +391,6 @@ import secondStep from "../../../components/payment/school/secondStep.vue";
 import thirdStep from "../../../components/payment/school/thirdStep.vue";
 import modal from "../../../components/ui/modal.vue";
 import { useNotify } from "~/composables/useNotify";
-import { useConfirm } from "~/composables/useConfirm";
 const config = useRuntimeConfig();
 const { $axiosPlugin, $pdfMake, $contacts } = useNuxtApp();
 const schoolStore = useSchoolStore();
@@ -519,65 +407,9 @@ const subscriptionModalIsVisible = ref(false);
 // ===== Данные страницы =====
 const school = computed(() => schoolStore.schoolData);
 
-// ===== Курсы EasySpeak: показывать школе или скрыть =====
-const platformCourses = ref(null);
-const platformLoading = ref(true);
-const savingPlatform = ref(false);
-const confirm = useConfirm();
-
-// Настройку меняет владелец школы — только ему заглушка карточки при загрузке
+// Настройки школы (курсы EasySpeak, оформление) меняет только владелец
 const authUser = useSanctumUser();
 const isOwner = computed(() => Number(authUser.value?.current_role_id) === 2);
-
-const getPlatformCourses = async () => {
-  platformLoading.value = true;
-  try {
-    const response = await $axiosPlugin.get("school/platform_courses");
-    platformCourses.value = response.data;
-  } catch (e) {
-    platformCourses.value = null; // карточка просто не показывается
-  } finally {
-    platformLoading.value = false;
-  }
-};
-
-const togglePlatformCourses = async () => {
-  if (savingPlatform.value || !platformCourses.value) return;
-  const hide = !platformCourses.value.hidden;
-
-  if (hide) {
-    const ok = await confirm({
-      title: t("pages.school.platform_courses.hide"),
-      message: t("pages.school.platform_courses.hide_confirm"),
-      confirmText: t("pages.school.platform_courses.hide"),
-      danger: true,
-    });
-    if (!ok) return;
-  }
-
-  savingPlatform.value = true;
-  try {
-    await $axiosPlugin.post("school/platform_courses", { hidden: hide ? 1 : 0 });
-    platformCourses.value.hidden = hide;
-    notify(
-      "success",
-      hide ? t("pages.school.platform_courses.hidden_done") : t("pages.school.platform_courses.shown_done"),
-    );
-  } catch (err) {
-    if (err.response?.status === 409) {
-      platformCourses.value.active_groups = err.response.data.active_groups || [];
-      notify("warning", t("pages.school.platform_courses.blocked", { count: platformCourses.value.active_groups.length }));
-    } else {
-      notify("danger", t("pages.school.platform_courses.failed"));
-    }
-  } finally {
-    savingPlatform.value = false;
-  }
-};
-
-onMounted(() => {
-  getPlatformCourses();
-});
 
 const schoolInitials = computed(() =>
   decodeEntities(school.value?.school_name || school.value?.full_school_name || "?")
