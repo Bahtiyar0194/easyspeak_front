@@ -1,12 +1,27 @@
+import { applyBranding, forcedThemeOf } from "../utils/schoolBranding";
+
 export const useSchoolStore = defineStore('school', {
     state: () => ({
         schoolData: null,
-        isAiSchoolDomain: false
+        isAiSchoolDomain: false,
+        // Первый ответ school/get получен — до него не показываем ни логотип школы, ни EasySpeak
+        schoolLoaded: false
     }),
 
     getters: {
         // Репетитор — школа из одного человека: без администраторов и учителей
         isTutor: (state) => Number(state.schoolData?.is_tutor) === 1,
+        // Школа закрепила светлую или тёмную тему — переключатель темы не нужен
+        forcedTheme: (state) => forcedThemeOf(state.schoolData?.theme_id),
+        logoUrl: (state) => {
+            const file = state.schoolData?.light_theme_logo;
+            return file ? `${useRuntimeConfig().public.apiBase}/school/get_logo/${file}/light_logo` : null;
+        },
+        darkLogoUrl: (state) => {
+            const file = state.schoolData?.dark_theme_logo || state.schoolData?.light_theme_logo;
+            const variable = state.schoolData?.dark_theme_logo ? "dark_logo" : "light_logo";
+            return file ? `${useRuntimeConfig().public.apiBase}/school/get_logo/${file}/${variable}` : null;
+        },
     },
 
     actions: {
@@ -53,14 +68,12 @@ export const useSchoolStore = defineStore('school', {
                 if (response.data.school_id) {
                     const school = response.data;
                     this.schoolData = school;
+                    this.schoolLoaded = true;
                     // Если это AI школа
                     this.isAiSchoolDomain = school.school_domain === 'ai';
 
-                    document.body.classList.add(
-                        school.title_font_class,
-                        school.body_font_class,
-                        school.color_scheme_class
-                    );
+                    // Цвет, шрифты и тема школы
+                    applyBranding(school);
 
                     const dynamicManifest = {
                         name: school.school_name,
@@ -101,10 +114,13 @@ export const useSchoolStore = defineStore('school', {
 
                 } else {
                     this.schoolData = null;
+                    this.schoolLoaded = true;
+                    applyBranding(null);
                     this.setDefaultIcons();
                 }
 
             } catch (err) {
+                this.schoolLoaded = true;
                 if (err.response) {
                     navigateTo({
                         path: '/error',

@@ -201,6 +201,21 @@
           </div>
         </section>
 
+        <!-- Оформление: цвет, шрифты, тема, логотип (только владелец) -->
+        <!-- <section v-if="isOwner" class="col-span-12 lg:col-span-6 school-card">
+          <div class="school-card-head">
+            <span class="school-card-icon"><i class="pi pi-palette" aria-hidden="true"></i></span>
+            <h4 class="mb-0">{{ $t("pages.branding.title") }}</h4>
+          </div>
+          <p class="mb-0 text-sm text-inactive">{{ $t("pages.branding.card_text") }}</p>
+          <div class="mt-auto">
+            <nuxt-link class="btn btn-light" :to="localePath('/dashboard/school/branding')">
+              {{ $t("pages.branding.open") }}
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </nuxt-link>
+          </div>
+        </section> -->
+
         <!-- Курсы EasySpeak грузятся отдельно — заглушка той же формы, чтобы
              карточка не «выпрыгивала» после остальных (видит только владелец) -->
         <section
@@ -318,7 +333,7 @@
       </div>
       <div class="custom-grid" aria-hidden="true">
         <!-- У владельца на одну карточку больше — «Курсы EasySpeak» -->
-        <div v-for="n in (isOwner ? 5 : 4)" :key="n" class="col-span-12 lg:col-span-6 school-card">
+        <div v-for="n in (isOwner ? 6 : 4)" :key="n" class="col-span-12 lg:col-span-6 school-card">
           <div class="flex items-center gap-3">
             <div class="skeleton w-9 h-9 !rounded-xl"></div>
             <div class="skeleton h-5 w-40"></div>

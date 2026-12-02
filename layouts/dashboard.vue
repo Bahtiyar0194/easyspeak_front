@@ -2,11 +2,8 @@
   <div>
     <div class="db__header">
       <div>
-        <nuxt-link :to="localePath('/dashboard')" aria-label="EasySpeak">
-          <div class="logo">
-            <img class="w-28 logo-light" src="~/public/images/logo-light.svg" alt="EasySpeak" />
-            <img class="w-28 logo-dark" src="~/public/images/logo-dark.svg" alt="EasySpeak" />
-          </div>
+        <nuxt-link :to="localePath('/dashboard')" :aria-label="$t('pages.dashboard.title')">
+          <schoolLogo />
         </nuxt-link>
       </div>
 
@@ -114,6 +111,7 @@
 <script setup>
 import breadcrumb from "../components/ui/breadcrumb.vue";
 import themeSwitcher from "../components/ui/themeSwitcher.vue";
+import schoolLogo from "../components/ui/schoolLogo.vue";
 import selectLocale from "../components/ui/selectLocale.vue";
 import notifications from "../components/ui/notifications.vue";
 import authUserMenu from "../components/auth/authUserMenu.vue";

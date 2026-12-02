@@ -21,7 +21,21 @@ export default defineNuxtConfig({
         {
           children: `
             (function() {
-              const savedTheme = document.cookie.match(new RegExp('(^| )theme=([^;]+)'))?.[2];
+              let savedTheme = document.cookie.match(new RegExp('(^| )theme=([^;]+)'))?.[2];
+              // Оформление школы с прошлого визита (utils/schoolBranding.js):
+              // цвета, шрифты и закреплённая тема — до загрузки приложения, без мигания
+              try {
+                const b = JSON.parse(localStorage.getItem('school_branding') || 'null');
+                if (b) {
+                  for (const k in b.vars) document.documentElement.style.setProperty(k, b.vars[k]);
+                  (b.fonts || []).forEach(function(href) {
+                    const l = document.createElement('link');
+                    l.rel = 'stylesheet'; l.href = href; l.dataset.schoolFont = href;
+                    document.head.appendChild(l);
+                  });
+                  if (b.forced) savedTheme = b.forced;
+                }
+              } catch (e) {}
               if (savedTheme === 'dark') {
                 document.documentElement.classList.add('dark');
               } else {

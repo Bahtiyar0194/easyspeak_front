@@ -173,16 +173,22 @@
 :root {
   /* Запас прокручиваемых областей под эффекты наведения (modal, scroll-fade) */
   --hover-bleed: 8px;
+  /* Цвет и шрифты школы (utils/schoolBranding.js задаёт --brand*, --font-*).
+     Без оформления школы — фирменный синий EasySpeak и Roboto */
+  --corp: var(--brand, 59 130 246);
+  --corp-soft: var(--brand-soft, 191 219 254);
+  --corp-light: var(--brand-light, 96 165 250);
+  --corp-second: var(--brand-second, 139 92 246);
   /* Фон страницы (body::before): базовый цвет, верх и два мягких свечения
      в тонах фирменного градиента синий → фиолетовый */
   --page-bg: #f5f7fb;
   --page-bg-secondary: #eaf1fb;
-  --page-glow-1: rgb(59 130 246 / 0.12);
-  --page-glow-2: rgb(139 92 246 / 0.07);
+  --page-glow-1: rgb(var(--corp) / 0.12);
+  --page-glow-2: rgb(var(--corp-second) / 0.07);
   --shadow-soft: 0 16px 40px -28px rgb(15 23 42 / 0.28);
   --shadow-medium: 0 24px 60px -30px rgb(15 23 42 / 0.32);
   --shadow-strong: 0 36px 90px -36px rgb(15 23 42 / 0.42);
-  --shadow-focus: 0 0 0 4px rgb(59 130 246 / 0.16);
+  --shadow-focus: 0 0 0 4px rgb(var(--corp) / 0.16);
   --surface-glass: rgb(255 255 255 / 0.8);
   --surface-border: rgb(148 163 184 / 0.22);
   /* Рамка ячеек/карточек, которые лежат на белой карточке (календарь и т.п.) */
@@ -191,16 +197,18 @@
 }
 
 .dark {
+  /* В тёмной теме светлым цветам школы нужен более яркий оттенок */
+  --corp: var(--brand-dark, var(--brand, 59 130 246));
   /* Темнее карточек (slate-800 → slate-900), чтобы они «приподнимались»;
      свечение чуть сильнее — на тёмном оно иначе теряется */
   --page-bg: #0a1120;
   --page-bg-secondary: #0e1a2f;
-  --page-glow-1: rgb(59 130 246 / 0.16);
-  --page-glow-2: rgb(139 92 246 / 0.10);
+  --page-glow-1: rgb(var(--corp) / 0.16);
+  --page-glow-2: rgb(var(--corp-second) / 0.10);
   --shadow-soft: 0 20px 42px -28px rgb(2 6 23 / 0.6);
   --shadow-medium: 0 28px 66px -32px rgb(2 6 23 / 0.72);
   --shadow-strong: 0 40px 96px -40px rgb(2 6 23 / 0.82);
-  --shadow-focus: 0 0 0 4px rgb(96 165 250 / 0.22);
+  --shadow-focus: 0 0 0 4px rgb(var(--corp-light) / 0.22);
   --surface-glass: rgb(15 23 42 / 0.78);
   --surface-border: rgb(148 163 184 / 0.18);
   --cell-border: rgb(148 163 184 / 0.18);
@@ -212,19 +220,19 @@
    чтобы менять их в одном месте */
 
 .bg-corp {
-  background-color: theme('colors.corp.DEFAULT');
+  background-color: rgb(var(--corp));
 }
 
 .bg-corp-100{
-  background-color: theme('colors.corp.100');
+  background-color: rgb(var(--corp-soft));
 }
 
 .border-corp {
-  border-color: theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
 }
 
 .text-corp {
-  color: theme('colors.corp.DEFAULT');
+  color: rgb(var(--corp));
 }
 
 /*STYLES*/
@@ -408,7 +416,7 @@
 }
 
 .stroke-corp{
-  stroke: theme('colors.corp.DEFAULT');
+  stroke: rgb(var(--corp));
 }
 
 .stroke-success{
@@ -429,11 +437,11 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(59 130 246 / 0.55) transparent;
+  scrollbar-color: rgb(var(--corp) / 0.55) transparent;
 }
 
 .dark * {
-  scrollbar-color: rgb(96 165 250 / 0.55) transparent;
+  scrollbar-color: rgb(var(--corp-light) / 0.55) transparent;
 }
 
 /* 8px — за полосу можно взять мышью; прозрачная рамка делает видимую
@@ -447,20 +455,20 @@
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 9999px;
-  background: rgb(59 130 246 / 0.55);
+  background: rgb(var(--corp) / 0.55);
   background-clip: padding-box;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgb(96 165 250 / 0.5);
+  background: rgb(var(--corp-light) / 0.5);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(37 99 235 / 0.75);
+  background: rgb(var(--corp) / 0.75);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgb(96 165 250 / 0.72);
+  background: rgb(var(--corp-light) / 0.72);
 }
 
 ::-webkit-scrollbar:horizontal{
@@ -571,17 +579,17 @@ html {
 }
 
 ::selection {
-  background: rgb(59 130 246 / 0.18);
+  background: rgb(var(--corp) / 0.18);
   color: inherit;
 }
 
 .dark ::selection {
-  background: rgb(96 165 250 / 0.24);
+  background: rgb(var(--corp-light) / 0.24);
 }
 
 body {
   @apply text-active font-normal duration-200;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-body, 'Roboto', sans-serif);
   min-height: 100vh;
   line-height: 1.55;
   text-rendering: optimizeLegibility;
@@ -613,7 +621,7 @@ body::before {
 }
 
 h1, h2, h3, h4, h5, h6, .title-font {
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-title, 'Roboto', sans-serif);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -822,11 +830,11 @@ td.th{
 }
 
 .table.selectable table tbody tr:hover{
-  background-color: rgb(59 130 246 / 0.07) !important;
+  background-color: rgb(var(--corp) / 0.07) !important;
 }
 
 .table.selectable table tbody tr:hover > td:first-child{
-  box-shadow: inset 3px 0 0 theme('colors.corp.DEFAULT');
+  box-shadow: inset 3px 0 0 rgb(var(--corp));
 }
 
 .table.selectable.success table tbody tr:hover{
@@ -838,7 +846,7 @@ td.th{
 }
 
 .table.editable table tbody tr td.selected{
-  background-color: rgb(59 130 246 / 0.12);
+  background-color: rgb(var(--corp) / 0.12);
 }
 
 /* Компактная */
@@ -903,7 +911,7 @@ button:focus-visible,
 summary:focus-visible,
 [role="button"]:focus-visible,
 [tabindex]:not([tabindex="-1"]):focus-visible {
-  outline: 2px solid theme('colors.corp.DEFAULT');
+  outline: 2px solid rgb(var(--corp));
   outline-offset: 2px;
 }
 
@@ -920,7 +928,7 @@ textarea:focus-visible {
 .custom-radio > input:focus-visible + span::before,
 .custom-radio-checkbox > input:focus-visible + span::before {
   box-shadow: var(--shadow-focus);
-  outline: 2px solid theme('colors.corp.DEFAULT');
+  outline: 2px solid rgb(var(--corp));
   outline-offset: 2px;
 }
 
@@ -1559,7 +1567,7 @@ input:disabled + .slider {
 
 .btn-primary{
   @apply bg-corp border-corp border text-white;
-  box-shadow: 0 18px 32px -18px rgb(59 130 246 / 0.7);
+  box-shadow: 0 18px 32px -18px rgb(var(--corp) / 0.7);
 }
 
 .btn-outline-primary{
@@ -1636,7 +1644,7 @@ input:disabled + .slider {
 .btn.loading{
   @apply relative pointer-events-none select-none;
   color: transparent !important;
-  --btn-spinner: theme('colors.corp.DEFAULT');
+  --btn-spinner: rgb(var(--corp));
 }
 
 .btn.loading > *{
@@ -1684,7 +1692,7 @@ input:disabled + .slider {
 
 .page-btn:hover:not(:disabled):not(.active){
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .page-btn.active{
@@ -1792,13 +1800,13 @@ input:disabled + .slider {
 /* Иллюстрация/иконка на мягком круглом фоне с лёгким свечением */
 .empty-state-visual{
   @apply relative w-24 h-24 mb-2 rounded-full flex items-center justify-center;
-  background: radial-gradient(circle, rgb(59 130 246 / 0.14) 0%, rgb(59 130 246 / 0.06) 60%, transparent 72%);
+  background: radial-gradient(circle, rgb(var(--corp) / 0.14) 0%, rgb(var(--corp) / 0.06) 60%, transparent 72%);
 }
 
 .empty-state-visual::after{
   content: "";
   @apply absolute inset-2 rounded-full border border-dashed;
-  border-color: rgb(59 130 246 / 0.25);
+  border-color: rgb(var(--corp) / 0.25);
 }
 
 .empty-state-icon{
@@ -2588,12 +2596,12 @@ img.img-loading{
 
 .db__sidebar__menu a:hover{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 .db__sidebar__menu a.active{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.12);
+  background-color: rgb(var(--corp) / 0.12);
 }
 
 .db__sidebar__menu a.active::before{
@@ -2658,8 +2666,8 @@ img.img-loading{
 
 .user-menu-btn:hover,
 .dropdown [aria-expanded="true"] .user-menu-btn{
-  border-color: rgb(59 130 246 / 0.35);
-  background-color: rgb(59 130 246 / 0.06);
+  border-color: rgb(var(--corp) / 0.35);
+  background-color: rgb(var(--corp) / 0.06);
 }
 
 .user-menu-chevron{
@@ -2681,12 +2689,12 @@ img.img-loading{
 
 .user-menu-school{
   @apply flex items-center gap-3 p-2.5 rounded-xl text-active duration-200;
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 .user-menu-school:hover{
   @apply text-active;
-  background-color: rgb(59 130 246 / 0.12);
+  background-color: rgb(var(--corp) / 0.12);
 }
 
 .user-menu-school-icon{
@@ -2707,12 +2715,12 @@ img.img-loading{
 }
 
 .user-menu-role:hover:not(:disabled){
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 .user-menu-role.active{
   @apply text-corp font-semibold;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .user-menu-role:disabled{
@@ -2725,7 +2733,7 @@ img.img-loading{
 
 .user-menu-link:hover{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 .user-menu-link.danger{
@@ -2761,7 +2769,7 @@ img.img-loading{
 }
 
 .dark .conf-toolbar .ctrl:hover:not(:disabled) .ctrl-icon{
-  background-color: rgb(59 130 246 / 0.2);
+  background-color: rgb(var(--corp) / 0.2);
 }
 
 .conf-toolbar .ctrl-label{
@@ -2872,7 +2880,7 @@ img.img-loading{
 
 .conf-state-icon{
   @apply w-16 h-16 rounded-full flex items-center justify-center text-3xl text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .conf-state-icon.success{
@@ -2965,7 +2973,7 @@ img.img-loading{
 .dropdown-menu li > a:focus-visible,
 .dropdown-menu li > button:focus-visible{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.08);
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 .dropdown-menu li > a > i,
@@ -3015,7 +3023,7 @@ img.img-loading{
 }
 
 .multiple-select-menu li:hover{
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 .multiple-select-menu li:empty{
@@ -3678,7 +3686,7 @@ img.img-loading{
 }
 
 .board-color.selected{
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px theme('colors.corp.DEFAULT');
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(var(--corp));
 }
 
 /* Элементы панелей внутри доски — всегда светлые, как сама доска */
@@ -3796,7 +3804,7 @@ img.img-loading{
 }
 
 .dark .db-count{
-  background-color: rgb(59 130 246 / 0.18);
+  background-color: rgb(var(--corp) / 0.18);
 }
 
 /* Пульсирующая точка «идёт сейчас» */
@@ -3818,8 +3826,8 @@ img.img-loading{
 /* Компактное уведомление с действием (неоплаченные занятия) */
 .db-notice{
   @apply flex flex-wrap items-center gap-3 rounded-xl p-4 border;
-  background-color: rgb(59 130 246 / 0.07);
-  border-color: rgb(59 130 246 / 0.25);
+  background-color: rgb(var(--corp) / 0.07);
+  border-color: rgb(var(--corp) / 0.25);
 }
 
 .db-notice-icon{
@@ -3903,13 +3911,13 @@ img.img-loading{
 
 .lesson-card:hover{
   transform: translateY(-2px);
-  border-color: rgb(59 130 246 / 0.35);
+  border-color: rgb(var(--corp) / 0.35);
   box-shadow: 0 18px 34px -22px rgb(15 23 42 / 0.45);
 }
 
 /* Цветная полоска слева: сегодня — синяя, идёт сейчас — зелёная */
 .lesson-card.is-today{
-  border-left: 4px solid theme('colors.corp.DEFAULT');
+  border-left: 4px solid rgb(var(--corp));
 }
 
 .lesson-card.is-live{
@@ -3919,8 +3927,8 @@ img.img-loading{
 /* Календарный листок */
 .lesson-date{
   @apply flex flex-col items-center justify-center shrink-0 w-20 py-4 text-center text-corp;
-  background-color: rgb(59 130 246 / 0.08);
-  border-right: 1px dashed rgb(59 130 246 / 0.3);
+  background-color: rgb(var(--corp) / 0.08);
+  border-right: 1px dashed rgb(var(--corp) / 0.3);
 }
 
 .lesson-card.is-today .lesson-date{
@@ -4087,13 +4095,13 @@ img.img-loading{
 }
 
 .sg-month-card:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
   transform: translateY(-1px);
 }
 
 .sg-month-card.current{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .sg-month-card.empty .sg-month-count b{
@@ -4123,7 +4131,7 @@ img.img-loading{
 }
 
 .sg-day:hover{
-  border-color: rgb(59 130 246 / 0.45);
+  border-color: rgb(var(--corp) / 0.45);
 }
 
 .sg-day.blank{
@@ -4148,8 +4156,8 @@ img.img-loading{
 }
 
 .sg-day.today{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .sg-day.today .sg-day-num,
@@ -4163,12 +4171,12 @@ img.img-loading{
 
 .sg-chip{
   @apply flex items-center gap-1.5 w-full min-w-0 px-1.5 py-0.5 rounded-md text-xs text-left duration-200 text-corp;
-  background-color: rgb(59 130 246 / 0.1);
-  border-left: 3px solid theme('colors.corp.DEFAULT');
+  background-color: rgb(var(--corp) / 0.1);
+  border-left: 3px solid rgb(var(--corp));
 }
 
 .sg-chip:hover{
-  background-color: rgb(59 130 246 / 0.2);
+  background-color: rgb(var(--corp) / 0.2);
 }
 
 .sg-chip.live{
@@ -4218,8 +4226,8 @@ img.img-loading{
 }
 
 .sg-week-col.today{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .sg-week-col.past{
@@ -4235,7 +4243,7 @@ img.img-loading{
 }
 
 .sg-week-head:hover{
-  background-color: rgb(59 130 246 / 0.08);
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 /* Список «метка — значение» (окно урока и т.п.) */
@@ -4362,7 +4370,7 @@ a:focus-visible > .cover-card{
 /* Курс без обложки */
 .cover-card-placeholder{
   @apply flex items-center justify-center text-white/40;
-  background-image: linear-gradient(135deg, #2563eb, #7c3aed);
+  background-image: linear-gradient(135deg, rgb(var(--corp)), rgb(var(--corp-second)));
 }
 
 .cover-card-placeholder i{
@@ -4444,7 +4452,7 @@ a:focus-visible > .cover-card{
 .unit-card:hover{
   @apply text-active;
   transform: translateY(-2px);
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
   box-shadow: 0 18px 34px -24px rgb(15 23 42 / 0.45);
 }
 
@@ -4454,13 +4462,13 @@ a:focus-visible > .cover-card{
 
 /* Следующий к прохождению раздел */
 .unit-card.next{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .unit-num{
   @apply shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .unit-card.next .unit-num{
@@ -4513,7 +4521,7 @@ a:focus-visible > .cover-card{
 .lesson-row:hover{
   @apply text-active;
   transform: translateX(3px);
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
   box-shadow: 0 14px 30px -24px rgb(15 23 42 / 0.45);
 }
 
@@ -4522,8 +4530,8 @@ a:focus-visible > .cover-card{
 }
 
 .lesson-row.next{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .lesson-row.next .unit-num{
@@ -4637,13 +4645,13 @@ a:focus-visible > .cover-card{
 }
 
 .task-row:hover:not(.locked){
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
   box-shadow: 0 14px 30px -24px rgb(15 23 42 / 0.45);
 }
 
 .task-row.next{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .task-row.locked{
@@ -4660,7 +4668,7 @@ a:focus-visible > .cover-card{
 
 .task-icon{
   @apply shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-2xl text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .task-row.done .task-icon{
@@ -4699,12 +4707,12 @@ a:focus-visible > .cover-card{
 }
 
 .dict-cat-head:hover{
-  background-color: rgb(59 130 246 / 0.05);
+  background-color: rgb(var(--corp) / 0.05);
 }
 
 .dict-cat-badge{
   @apply shrink-0 min-w-11 h-11 px-2 rounded-xl flex items-center justify-center font-bold text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .dict-cat.open .dict-cat-badge{
@@ -4791,8 +4799,8 @@ a:focus-visible > .cover-card{
 
 .lesson-badge.primary{
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.4);
-  background-color: rgb(59 130 246 / 0.08);
+  border-color: rgb(var(--corp) / 0.4);
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 .lesson-badge.warning{
@@ -4844,7 +4852,7 @@ a:focus-visible > .cover-card{
 }
 
 .participants-search:focus-within{
-  border-color: rgb(59 130 246 / 0.6);
+  border-color: rgb(var(--corp) / 0.6);
   box-shadow: var(--shadow-focus);
 }
 
@@ -4869,8 +4877,8 @@ a:focus-visible > .cover-card{
 
 /* Вы — лёгкая синяя подложка, чтобы быстро найти себя */
 .participant-row.me{
-  background-color: rgb(59 130 246 / 0.05);
-  border-color: rgb(59 130 246 / 0.25);
+  background-color: rgb(var(--corp) / 0.05);
+  border-color: rgb(var(--corp) / 0.25);
 }
 
 /* Говорит — зелёная рамка, как у плитки видео */
@@ -4912,7 +4920,7 @@ a:focus-visible > .cover-card{
 
 .role-chip.me{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.12);
+  background-color: rgb(var(--corp) / 0.12);
 }
 
 .role-chip.mentor{
@@ -5015,13 +5023,13 @@ a:focus-visible > .cover-card{
 
 .entity-card:active,
 .entity-card:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 /* Карточка-div с role="button" (внутри есть свои кнопки, напр. звук) */
 .entity-card:focus-visible{
   @apply outline-none;
-  border-color: theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
   box-shadow: var(--shadow-focus);
 }
 
@@ -5059,7 +5067,7 @@ a:focus-visible > .cover-card{
 
 .ai-avatar{
   @apply shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg;
-  background-image: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background-image: linear-gradient(135deg, rgb(var(--corp)), rgb(var(--corp-second)));
 }
 
 .ai-avatar.sm{
@@ -5122,7 +5130,7 @@ a:focus-visible > .cover-card{
 .ai-action:hover,
 .ai-action.active{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 /* «Печатает…» */
@@ -5151,8 +5159,8 @@ a:focus-visible > .cover-card{
 
 .ai-chip:hover{
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.4);
-  background-color: rgb(59 130 246 / 0.06);
+  border-color: rgb(var(--corp) / 0.4);
+  background-color: rgb(var(--corp) / 0.06);
 }
 
 /* Поле ввода */
@@ -5163,8 +5171,8 @@ a:focus-visible > .cover-card{
 }
 
 .ai-input:focus-within{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
+  border-color: rgb(var(--corp));
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.15);
 }
 
 .ai-input input{
@@ -5209,7 +5217,7 @@ a:focus-visible > .cover-card{
 
 .header-icon-btn:hover{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.08);
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 .theme-icon-enter-active,
@@ -5392,7 +5400,7 @@ a:focus-visible > .cover-card{
 
 .stepper-item.current .stepper-dot{
   @apply bg-corp text-white border-transparent;
-  box-shadow: 0 0 0 5px rgb(59 130 246 / 0.18);
+  box-shadow: 0 0 0 5px rgb(var(--corp) / 0.18);
 }
 
 .stepper-item.completed .stepper-dot{
@@ -5444,12 +5452,12 @@ a:focus-visible > .cover-card{
 /* Роль пользователя — мягкая «таблетка» без яркой обводки */
 .role-chip{
   @apply inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-corp leading-none;
-  background-color: rgb(59 130 246 / 0.12);
+  background-color: rgb(var(--corp) / 0.12);
 }
 
 .dark .role-chip{
   @apply text-blue-300;
-  background-color: rgb(59 130 246 / 0.18);
+  background-color: rgb(var(--corp) / 0.18);
 }
 
 /* ===== Аватар (components/ui/userAvatar.vue) ===== */
@@ -5599,8 +5607,8 @@ a:focus-visible > .cover-card{
 
 .user-tag.selectable:hover{
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.45);
-  background-color: rgb(59 130 246 / 0.07);
+  border-color: rgb(var(--corp) / 0.45);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 /* С кнопкой удаления — справа место под крестик */
@@ -5623,7 +5631,7 @@ a:focus-visible > .cover-card{
 
 .audio-wave-btn{
   @apply shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-xl text-white bg-corp duration-200;
-  box-shadow: 0 8px 18px -10px rgb(59 130 246 / 0.8);
+  box-shadow: 0 8px 18px -10px rgb(var(--corp) / 0.8);
 }
 
 .audio-wave-btn:hover:not(:disabled){
@@ -5676,8 +5684,8 @@ a:focus-visible > .cover-card{
 }
 
 @keyframes audio-btn-pulse{
-  0% { box-shadow: 0 0 0 0 rgb(59 130 246 / 0.35); }
-  100% { box-shadow: 0 0 0 10px rgb(59 130 246 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(var(--corp) / 0.35); }
+  100% { box-shadow: 0 0 0 10px rgb(var(--corp) / 0); }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -5773,7 +5781,7 @@ a:focus-visible > .cover-card{
 
 .result-comment{
   @apply px-3 py-2 rounded-lg text-sm;
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 /* Значок статуса справа */
@@ -5839,7 +5847,7 @@ a:focus-visible > .cover-card{
 
 .word-chip:hover:not(:disabled){
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.5);
+  border-color: rgb(var(--corp) / 0.5);
   transform: translateY(-1px);
 }
 
@@ -5880,7 +5888,7 @@ a:focus-visible > .cover-card{
 
 .blank-card-num{
   @apply shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold text-corp mt-0.5;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .blank-sentence{
@@ -5889,7 +5897,7 @@ a:focus-visible > .cover-card{
 
 .blank-filled{
   @apply px-2 py-0.5 rounded-lg text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .blank-empty{
@@ -5909,8 +5917,8 @@ a:focus-visible > .cover-card{
 }
 
 .blank-input:focus-within{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
+  border-color: rgb(var(--corp));
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.15);
 }
 
 .blank-input input{
@@ -5973,19 +5981,19 @@ a:focus-visible > .cover-card{
 
 .letter-tile.input{
   @apply bg-active border-2 border-dashed cursor-text duration-200;
-  border-color: rgb(59 130 246 / 0.5);
+  border-color: rgb(var(--corp) / 0.5);
 }
 
 .letter-tile.input:focus-within{
   @apply border-solid;
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
+  border-color: rgb(var(--corp));
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.15);
 }
 
 .letter-tile.input.filled{
   @apply border-solid;
-  border-color: rgb(59 130 246 / 0.5);
-  background-color: rgb(59 130 246 / 0.06);
+  border-color: rgb(var(--corp) / 0.5);
+  background-color: rgb(var(--corp) / 0.06);
 }
 
 .letter-tile.input.error{
@@ -5996,7 +6004,7 @@ a:focus-visible > .cover-card{
 
 .letter-tile input{
   @apply w-full h-full bg-transparent text-center text-corp font-bold outline-none lowercase;
-  caret-color: theme('colors.corp.DEFAULT');
+  caret-color: rgb(var(--corp));
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -6023,14 +6031,14 @@ a:focus-visible > .cover-card{
 }
 
 .letter-tile.slot.next{
-  border-color: theme('colors.corp.DEFAULT');
-  background-color: rgb(59 130 246 / 0.06);
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.06);
   animation: slot-blink 1.2s ease-in-out infinite;
 }
 
 @keyframes slot-blink{
-  0%, 100% { box-shadow: 0 0 0 0 rgb(59 130 246 / 0.25); }
-  50% { box-shadow: 0 0 0 4px rgb(59 130 246 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--corp) / 0.25); }
+  50% { box-shadow: 0 0 0 4px rgb(var(--corp) / 0); }
 }
 
 /* Слово собрано — все клетки зелёные */
@@ -6051,7 +6059,7 @@ a:focus-visible > .cover-card{
 
 .letter-key:hover:not(:disabled){
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.5);
+  border-color: rgb(var(--corp) / 0.5);
   transform: translateY(-1px);
 }
 
@@ -6111,7 +6119,7 @@ a:focus-visible > .cover-card{
 /* Поле номера — поверх картинки/видео в левом верхнем углу */
 .match-number{
   @apply flex items-center justify-center w-12 h-12 rounded-xl border-2 border-dashed bg-active cursor-text shrink-0 duration-200;
-  border-color: rgb(59 130 246 / 0.55);
+  border-color: rgb(var(--corp) / 0.55);
   box-shadow: var(--shadow-soft);
 }
 
@@ -6121,8 +6129,8 @@ a:focus-visible > .cover-card{
 
 .match-number:focus-within{
   @apply border-solid;
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.2);
+  border-color: rgb(var(--corp));
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.2);
 }
 
 .match-number.filled{
@@ -6255,7 +6263,7 @@ a:focus-visible > .cover-card{
 }
 
 .answer-option:hover:not(:disabled){
-  border-color: rgb(59 130 246 / 0.5);
+  border-color: rgb(var(--corp) / 0.5);
   transform: translateY(-1px);
 }
 
@@ -6309,8 +6317,8 @@ a:focus-visible > .cover-card{
 /* Выбранное «лишнее» слово — синее и зачёркнутое (не красное: это ещё не ошибка) */
 .word-chip.extra-pick.picked{
   @apply text-corp;
-  border-color: theme('colors.corp.DEFAULT');
-  background-color: rgb(59 130 246 / 0.08);
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.08);
   box-shadow: none;
 }
 
@@ -6391,7 +6399,7 @@ a:focus-visible > .cover-card{
 
 .syllable:hover:not(.picked){
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.07);
+  background-color: rgb(var(--corp) / 0.07);
 }
 
 /* Выбранный ударный слог: синий фон и знак ударения сверху */
@@ -6422,9 +6430,9 @@ a:focus-visible > .cover-card{
 /* ===== Вариант ответа: выбор до проверки (chooseTheRightAnswer) ===== */
 .answer-option.is-selected{
   @apply text-corp;
-  border-color: theme('colors.corp.DEFAULT');
-  background-color: rgb(59 130 246 / 0.08);
-  box-shadow: 0 3px 0 0 rgb(59 130 246 / 0.35);
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.08);
+  box-shadow: 0 3px 0 0 rgb(var(--corp) / 0.35);
 }
 
 .answer-option.is-selected .answer-option-key{
@@ -6508,8 +6516,8 @@ a:focus-visible > .cover-card{
 
 .answer-textarea textarea:focus{
   @apply bg-active;
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
+  border-color: rgb(var(--corp));
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.15);
 }
 
 .answer-card.missing .answer-textarea textarea{
@@ -6538,7 +6546,7 @@ a:focus-visible > .cover-card{
 }
 
 .material-row:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
   box-shadow: 0 14px 30px -24px rgb(15 23 42 / 0.45);
 }
 
@@ -6615,7 +6623,7 @@ a:focus-visible > .cover-card{
 .chat-divider::after{
   content: "";
   @apply flex-1 h-px;
-  background-color: rgb(59 130 246 / 0.35);
+  background-color: rgb(var(--corp) / 0.35);
 }
 
 .chat-row{
@@ -6714,7 +6722,7 @@ a:focus-visible > .cover-card{
 }
 
 .chat-composer:focus-within{
-  border-color: rgb(59 130 246 / 0.6);
+  border-color: rgb(var(--corp) / 0.6);
   box-shadow: var(--shadow-focus);
 }
 
@@ -6749,14 +6757,14 @@ a:focus-visible > .cover-card{
 
 .school-avatar{
   @apply shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl text-xl font-bold text-white;
-  background-image: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background-image: linear-gradient(135deg, rgb(var(--corp)), rgb(var(--corp-second)));
 }
 
 .school-card{
   @apply relative flex flex-col gap-4 h-full p-5 rounded-2xl border bg-active overflow-hidden;
   border-color: var(--surface-border);
   box-shadow: var(--shadow-soft);
-  --accent: 59 130 246;
+  --accent: var(--corp);
 }
 
 /* Цветная полоска сверху — по состоянию подписки / для счёта */
@@ -6824,7 +6832,7 @@ a:focus-visible > .cover-card{
 
 .copy-btn:hover{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .copy-btn:focus-visible{
@@ -6837,7 +6845,7 @@ a:focus-visible > .cover-card{
 .disk-meter{
   @apply flex items-center gap-2.5 px-3 py-1.5 rounded-xl border bg-active text-inactive;
   border-color: var(--surface-border);
-  --meter: 59 130 246;
+  --meter: var(--corp);
 }
 
 .disk-meter.low{
@@ -6876,7 +6884,7 @@ a:focus-visible > .cover-card{
 
 .type-chip:hover{
   @apply text-active;
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .type-chip.active{
@@ -6951,8 +6959,8 @@ a:focus-visible > .cover-card{
 }
 
 .form-group-file.dragging label{
-  border-color: theme('colors.corp.DEFAULT');
-  background-color: rgb(59 130 246 / 0.08);
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.08);
   box-shadow: var(--shadow-focus);
 }
 
@@ -6986,8 +6994,8 @@ a:focus-visible > .cover-card{
 }
 
 .library-item.selected{
-  border-color: theme('colors.corp.DEFAULT');
-  background-color: rgb(59 130 246 / 0.08);
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 .library-item:focus-visible{
@@ -7190,7 +7198,7 @@ a:focus-visible > .cover-card{
 }
 
 .notif-item.unread{
-  background-color: rgb(59 130 246 / 0.05);
+  background-color: rgb(var(--corp) / 0.05);
 }
 
 .notif-item:focus-visible{
@@ -7233,7 +7241,7 @@ a:focus-visible > .cover-card{
 }
 
 .invoice-stat:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .invoice-stat:focus-visible{
@@ -7242,8 +7250,8 @@ a:focus-visible > .cover-card{
 }
 
 .invoice-stat.active{
-  border-color: theme('colors.corp.DEFAULT');
-  box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+  border-color: rgb(var(--corp));
+  box-shadow: inset 0 0 0 1px rgb(var(--corp));
 }
 
 .invoice-stat.attention .invoice-stat-value{
@@ -7338,8 +7346,8 @@ button.sg-more{
 
 @media (max-width: 767px){
   .sg-day.selected{
-    border-color: theme('colors.corp.DEFAULT');
-    box-shadow: inset 0 0 0 1px theme('colors.corp.DEFAULT');
+    border-color: rgb(var(--corp));
+    box-shadow: inset 0 0 0 1px rgb(var(--corp));
   }
 }
 
@@ -7358,7 +7366,7 @@ button.sg-more{
 .sg-agenda-item{
   @apply w-full flex items-center gap-3 p-2.5 rounded-xl border bg-active text-active text-sm;
   border-color: var(--surface-border);
-  border-left: 3px solid theme('colors.corp.DEFAULT');
+  border-left: 3px solid rgb(var(--corp));
 }
 
 .sg-agenda-item.grp{
@@ -7381,7 +7389,7 @@ button.sg-more{
 /* Перенос урока: «Было → Станет» */
 .move-summary{
   @apply flex flex-col gap-1 px-4 py-3 rounded-xl text-sm;
-  background-color: rgb(59 130 246 / 0.08);
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 .move-summary.danger{
@@ -7399,7 +7407,7 @@ button.sg-more{
 }
 
 a.lesson-pager-item:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .lesson-pager-item.next{
@@ -7485,7 +7493,7 @@ a.lesson-pager-item:hover{
 
 .avatar-cropper-zoom input[type="range"]{
   @apply flex-1;
-  accent-color: theme('colors.corp.DEFAULT');
+  accent-color: rgb(var(--corp));
 }
 
 /* ---------- Группы ---------- */
@@ -7496,7 +7504,7 @@ tr.row-highlight > td{
 }
 
 @keyframes row-highlight{
-  0%, 40%{ background-color: rgb(59 130 246 / 0.16); }
+  0%, 40%{ background-color: rgb(var(--corp) / 0.16); }
   100%{ background-color: transparent; }
 }
 
@@ -7504,14 +7512,14 @@ tr.row-highlight > td{
   .row-highlight,
   tr.row-highlight > td{
     animation: none;
-    background-color: rgb(59 130 246 / 0.12);
+    background-color: rgb(var(--corp) / 0.12);
   }
 }
 
 /* Окно группы: ближайший урок и сколько прошло */
 .group-progress{
   @apply flex items-center gap-3 p-3 rounded-xl;
-  background-color: rgb(59 130 246 / 0.06);
+  background-color: rgb(var(--corp) / 0.06);
 }
 
 /* Оплаты: массовая отметка по ученику */
@@ -7528,17 +7536,17 @@ tr.row-highlight > td{
 }
 
 .choice-card:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .choice-card > input{
   @apply mt-1 shrink-0;
-  accent-color: theme('colors.corp.DEFAULT');
+  accent-color: rgb(var(--corp));
 }
 
 .choice-card.active{
-  border-color: theme('colors.corp.DEFAULT');
-  background-color: rgb(59 130 246 / 0.06);
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.06);
 }
 
 .choice-card.danger.active{
@@ -7563,7 +7571,7 @@ tr.row-highlight > td{
 
 .day-chip:hover{
   @apply text-active;
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .day-chip.active{
@@ -7583,7 +7591,7 @@ tr.row-highlight > td{
 /* ---------- Оплаты: итог и ведомость ---------- */
 .payments-summary{
   @apply flex flex-wrap gap-x-8 gap-y-2 px-4 py-3 rounded-xl;
-  background-color: rgb(59 130 246 / 0.06);
+  background-color: rgb(var(--corp) / 0.06);
 }
 
 .payments-summary > div{
@@ -7646,7 +7654,7 @@ tr.row-highlight > td{
 
 .pm-bulk:hover{
   @apply text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .pm-cell{
@@ -7746,8 +7754,8 @@ tr.row-highlight > td{
 
 .owner-badge.platform{
   color: #1d4ed8;
-  background-color: rgb(59 130 246 / 0.1);
-  border-color: rgb(59 130 246 / 0.3);
+  background-color: rgb(var(--corp) / 0.1);
+  border-color: rgb(var(--corp) / 0.3);
 }
 
 .owner-badge.school{
@@ -7804,7 +7812,7 @@ tr.row-highlight > td{
 }
 
 .ai-lang-select:focus-within{
-  border-color: rgb(59 130 246 / 0.6);
+  border-color: rgb(var(--corp) / 0.6);
 }
 
 /* Чат с ИИ: подгрузка ранних сообщений сверху */
@@ -7819,7 +7827,7 @@ tr.row-highlight > td{
 
 .ai-history-more:hover{
   @apply text-active;
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 /* ===== Чат с ИИ: удобство (aiExplainer.vue) ===== */
@@ -7843,13 +7851,13 @@ tr.row-highlight > td{
 
 .ai-head-btn:hover:not(:disabled){
   @apply text-active;
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .ai-head-btn.active{
   @apply text-corp;
-  border-color: rgb(59 130 246 / 0.5);
-  background-color: rgb(59 130 246 / 0.08);
+  border-color: rgb(var(--corp) / 0.5);
+  background-color: rgb(var(--corp) / 0.08);
 }
 
 .ai-head-btn:disabled{
@@ -7895,7 +7903,7 @@ tr.row-highlight > td{
 }
 
 .ai-lang-select:hover{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .ai-lang-chevron{
@@ -7912,7 +7920,7 @@ tr.row-highlight > td{
 
 .help-guide:hover,
 .help-guide:focus-visible{
-  border-color: rgb(59 130 246 / 0.5);
+  border-color: rgb(var(--corp) / 0.5);
   transform: translateY(-2px);
 }
 
@@ -7954,7 +7962,7 @@ tr.row-highlight > td{
 
 .tour-spotlight{
   @apply fixed rounded-xl pointer-events-none;
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.9), 0 0 0 8px rgb(59 130 246 / 0.25);
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.9), 0 0 0 8px rgb(var(--corp) / 0.25);
 }
 
 .tour-popover{
@@ -8025,7 +8033,7 @@ tr.row-highlight > td{
 
 .account-type-icon{
   @apply w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-lg text-corp duration-200;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 .choice-card.account-type.active .account-type-icon{
@@ -8044,7 +8052,7 @@ tr.row-highlight > td{
 
 .school-picker-item:hover:not(:disabled),
 .school-picker-item:focus-visible{
-  border-color: rgb(59 130 246 / 0.4);
+  border-color: rgb(var(--corp) / 0.4);
 }
 
 .school-picker-item:disabled{
@@ -8053,19 +8061,19 @@ tr.row-highlight > td{
 
 .school-picker-icon{
   @apply w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-corp;
-  background-color: rgb(59 130 246 / 0.1);
+  background-color: rgb(var(--corp) / 0.1);
 }
 
 /* Плашка школы на странице входа (поддомен школы) */
 .school-badge{
   @apply flex items-center gap-3 p-3 mb-5 rounded-2xl border;
-  border-color: rgb(59 130 246 / 0.2);
-  background: linear-gradient(135deg, rgb(59 130 246 / 0.08), rgb(59 130 246 / 0.02));
+  border-color: rgb(var(--corp) / 0.2);
+  background: linear-gradient(135deg, rgb(var(--corp) / 0.08), rgb(var(--corp) / 0.02));
 }
 
 .school-badge-mark{
   @apply w-12 h-12 shrink-0 rounded-xl flex items-center justify-center text-xl text-white bg-corp;
-  box-shadow: 0 6px 16px -6px rgb(59 130 246 / 0.6);
+  box-shadow: 0 6px 16px -6px rgb(var(--corp) / 0.6);
 }
 
 /* Логотип бывает широким: не обрезаем, а вписываем */
@@ -8084,4 +8092,146 @@ tr.row-highlight > td{
 
 .school-badge-name{
   @apply mb-0 font-semibold text-active leading-snug break-words;
+}
+
+/* Логотип школы в шапке кабинета (components/ui/schoolLogo.vue) */
+.school-logo > img{
+  @apply h-9 w-auto object-contain;
+  max-width: 180px;
+}
+
+.school-logo-placeholder{
+  @apply h-9 w-28;
+}
+
+.school-logo-text{
+  @apply flex items-center gap-2.5 min-w-0;
+}
+
+.school-logo-mark{
+  @apply w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm font-semibold text-white bg-corp;
+  background-image: linear-gradient(135deg, rgb(var(--corp)), rgb(var(--corp-second)));
+}
+
+.school-logo-name{
+  @apply font-semibold text-active truncate leading-tight;
+  max-width: 12rem;
+}
+
+@media (max-width: 480px){
+  .school-logo-name{
+    max-width: 7rem;
+  }
+}
+
+/* ===== Оформление школы (pages/dashboard/school/branding.vue) ===== */
+.brand-swatches{
+  @apply grid gap-2;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+}
+
+.brand-swatch{
+  @apply flex flex-col items-center gap-1.5 p-2 rounded-xl border border-transparent duration-200;
+}
+
+.brand-swatch:hover,
+.brand-swatch:focus-visible{
+  border-color: var(--surface-border);
+}
+
+.brand-swatch-dot{
+  @apply w-10 h-10 rounded-full flex items-center justify-center text-white text-sm duration-200;
+  background-color: var(--swatch);
+  box-shadow: 0 6px 14px -6px var(--swatch);
+}
+
+.brand-swatch.active .brand-swatch-dot{
+  box-shadow: 0 0 0 3px var(--page-bg), 0 0 0 5px var(--swatch);
+}
+
+.brand-swatch-name{
+  @apply text-xs text-inactive text-center leading-tight;
+}
+
+.brand-swatch.active .brand-swatch-name{
+  @apply text-active font-semibold;
+}
+
+.brand-fonts{
+  @apply grid gap-2;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
+.brand-font{
+  @apply flex flex-col items-start gap-0.5 p-3 rounded-xl border text-left duration-200;
+  border-color: var(--surface-border);
+}
+
+.brand-font:hover,
+.brand-font:focus-visible{
+  border-color: rgb(var(--corp) / 0.4);
+}
+
+.brand-font.active{
+  border-color: rgb(var(--corp));
+  background-color: rgb(var(--corp) / 0.06);
+}
+
+.brand-font-sample{
+  @apply text-xl font-semibold text-active leading-tight;
+}
+
+.brand-font-name{
+  @apply text-xs text-inactive;
+}
+
+.brand-logo-slot{
+  @apply flex flex-col gap-2;
+}
+
+.brand-logo-label{
+  @apply mb-0 text-sm font-semibold;
+}
+
+/* Светлый логотип — на светлом фоне, тёмный — на тёмном, независимо от темы */
+.brand-logo-preview{
+  @apply h-24 rounded-xl border flex items-center justify-center p-3;
+  border-color: var(--surface-border);
+}
+
+.brand-logo-slot.light_logo .brand-logo-preview{
+  @apply bg-white text-slate-500;
+}
+
+.brand-logo-slot.dark_logo .brand-logo-preview{
+  @apply bg-slate-900 text-slate-400;
+}
+
+.brand-logo-preview img{
+  @apply max-h-full max-w-full object-contain;
+}
+
+.brand-preview-wrap{
+  @apply flex flex-col gap-4 lg:sticky;
+  top: 5.5rem;
+}
+
+.brand-preview{
+  @apply h-auto;
+}
+
+.brand-preview-progress{
+  @apply h-2 rounded-full overflow-hidden;
+  background-color: rgb(var(--corp) / 0.15);
+}
+
+.brand-preview-progress > span{
+  @apply block h-full w-3/5 rounded-full;
+  background-image: linear-gradient(90deg, rgb(var(--corp)), rgb(var(--corp-second)));
+}
+
+.brand-actions{
+  @apply flex flex-col gap-3 p-4 rounded-2xl border bg-active;
+  border-color: var(--surface-border);
+  box-shadow: var(--shadow-soft);
 }

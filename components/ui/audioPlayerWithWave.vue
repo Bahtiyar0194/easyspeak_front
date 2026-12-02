@@ -99,7 +99,8 @@ const themeColors = () => {
   const dark = document.documentElement.classList.contains("dark");
   return {
     waveColor: dark ? "#475569" : "#cbd5e1", // slate-600 / slate-300
-    progressColor: "#3b82f6",
+    // Цвет школы (--corp: "R G B")
+    progressColor: `rgb(${(getComputedStyle(document.documentElement).getPropertyValue("--corp").trim() || "59 130 246").split(/\s+/).join(",")})`,
     cursorColor: dark ? "#94a3b8" : "#64748b",
   };
 };

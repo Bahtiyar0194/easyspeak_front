@@ -1,5 +1,7 @@
 <template>
+  <!-- Школа закрепила одну тему — переключать нечего -->
   <button
+    v-if="!schoolStore.forcedTheme"
     type="button"
     class="header-icon-btn"
     @click="toggleTheme"
@@ -18,9 +20,12 @@
 </template>
 
 <script setup>
+import { applyTheme } from "../../utils/schoolBranding";
+
 const { t } = useI18n();
 const theme = ref("light");
 const savedTheme = useCookie("theme", { maxAge: 60 * 60 * 24 * 365 });
+const schoolStore = useSchoolStore();
 
 const label = computed(() =>
   theme.value === "dark"
@@ -30,7 +35,8 @@ const label = computed(() =>
 
 onMounted(() => {
   theme.value = savedTheme.value || "light";
-  document.documentElement.classList.toggle("dark", theme.value === "dark");
+  // Закреплённая школой тема важнее сохранённой пользователем
+  applyTheme(schoolStore.forcedTheme);
 });
 
 const toggleTheme = () => {

@@ -5,7 +5,8 @@ import colors from 'tailwindcss/colors'
 // берут значения отсюда через theme(), а Tailwind дополнительно даёт
 // модификаторы: hover:bg-corp, bg-corp/10, ring-corp, dark:text-success...
 const brand = {
-  corp: { DEFAULT: colors.blue[500], 100: colors.blue[200] },
+  // Цвет школы: CSS-переменные из main.css (utils/schoolBranding.js), по умолчанию синий
+  corp: { DEFAULT: "rgb(var(--corp) / <alpha-value>)", 100: "rgb(var(--corp-soft) / <alpha-value>)" },
   info: { DEFAULT: colors.blue[500], 100: colors.blue[200] },
   success: { DEFAULT: colors.green[500], 100: colors.green[200] },
   danger: { DEFAULT: colors.red[500], 100: colors.red[100] },
