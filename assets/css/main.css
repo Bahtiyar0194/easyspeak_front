@@ -7957,12 +7957,12 @@ tr.row-highlight > td{
    сам элемент остаётся доступным */
 .tour-shade{
   @apply fixed pointer-events-auto;
-  background-color: rgb(15 23 42 / 0.55);
+  background-color: rgb(15 23 42 / 0.75);
 }
 
+/* Окно над подсвеченным элементом — без рамки, его выделяет только затемнение вокруг */
 .tour-spotlight{
   @apply fixed rounded-xl pointer-events-none;
-  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.9), 0 0 0 8px rgb(var(--corp) / 0.25);
 }
 
 .tour-popover{
