@@ -45,30 +45,10 @@
           </div>
           <!-- Школа известна (поддомен или выбрана раньше) — показываем её.
                Иначе школу найдём по email и паролю -->
+          <!-- На поддомене показываем, чья это страница. На главном домене
+               школу не выбираем: сервер найдёт аккаунты во всех школах -->
           <client-only>
-            <div
-              v-if="schoolStore.schoolData"
-              class="border-inactive p-4 mb-5 rounded-xl"
-            >
-              <p class="mb-1">
-                {{ $t("form.school_name") }}:
-                <b>{{ schoolStore.schoolData.school_name }}</b>
-              </p>
-              <p class="mb-0">
-                {{ $t("form.school_domain") }}:
-                <b>{{ schoolStore.schoolData.school_domain }}</b>
-              </p>
-
-              <div v-if="!isSubdomain()" class="btn-wrap justify-end mt-4">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-light"
-                  @click="resetSchool()"
-                >
-                  {{ $t("form.reset_school") }}
-                </button>
-              </div>
-            </div>
+            <schoolBadge v-if="onSubdomain && schoolStore.schoolData" :school="schoolStore.schoolData" />
           </client-only>
           <div class="form-group-border active mb-5">
             <i class="pi pi-at"></i>
@@ -169,6 +149,7 @@
 
 <script setup>
 import authCard from "../../components/auth/authCard.vue";
+import schoolBadge from "../../components/auth/schoolBadge.vue";
 import schoolPicker from "../../components/auth/schoolPicker.vue";
 import { useCookie, useRoute, useRouter } from "nuxt/app";
 import { useRuntimeConfig } from "nuxt/app";
@@ -194,6 +175,8 @@ const pickingId = ref(null);
 const loginMethod = ref("email");
 
 const schoolStore = useSchoolStore();
+// Поддомен школы: вход только в неё. Определяем в браузере
+const onSubdomain = ref(false);
 
 const formRef = ref(null);
 
@@ -208,6 +191,7 @@ definePageMeta({
 });
 
 onMounted(() => {
+  onSubdomain.value = isSubdomain();
   pending.value = false;
   gtm.value = window.dataLayer;
 
@@ -258,8 +242,8 @@ async function signIn() {
   const formData = new FormData(formRef.value);
   formData.append("lang", localeProperties.value.code);
 
-  // Школа известна — входим в неё. Нет — сервер найдёт школы по email и паролю
-  if (schoolStore.schoolData) {
+  // На поддомене входим в его школу. На главном домене сервер найдёт школы по email и паролю
+  if (onSubdomain.value && schoolStore.schoolData) {
     formData.append("school_domain", schoolStore.schoolData.school_domain);
   }
 
@@ -328,7 +312,7 @@ const signBy = async (method) => {
   const lang = localeProperties.value.code;
 
   // Школа не выбрана: сервер найдёт аккаунты по Google/Telegram во всех школах
-  if (!schoolStore.schoolData) {
+  if (!onSubdomain.value || !schoolStore.schoolData) {
     window.location.href = `${config.public.apiBase}/auth/${method}/redirect?return_url=${currentOrigin}&lang_tag=${lang}`;
     return;
   }
@@ -366,7 +350,4 @@ const otCodeHandle = async () => {
     });
 };
 
-async function resetSchool() {
-  await schoolStore.resetSchool();
-}
 </script>

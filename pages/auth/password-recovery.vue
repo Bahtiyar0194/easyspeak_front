@@ -28,30 +28,10 @@
             }}</span>
           </div>
 
+          <!-- На поддомене показываем, чья это страница. На главном домене
+               школу не выбираем: сервер найдёт аккаунты во всех школах -->
           <client-only>
-            <div
-              v-if="schoolStore.schoolData"
-              class="border-inactive p-4 mb-5 rounded-xl"
-            >
-              <p class="mb-1">
-                {{ $t("form.school_name") }}:
-                <b>{{ schoolStore.schoolData.school_name }}</b>
-              </p>
-              <p class="mb-0">
-                {{ $t("form.school_domain") }}:
-                <b>{{ schoolStore.schoolData.school_domain }}</b>
-              </p>
-
-              <div v-if="!isSubdomain()" class="btn-wrap justify-end mt-4">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-light"
-                  @click="resetSchool()"
-                >
-                  {{ $t("form.reset_school") }}
-                </button>
-              </div>
-            </div>
+            <schoolBadge v-if="onSubdomain && schoolStore.schoolData" :school="schoolStore.schoolData" />
           </client-only>
 
           <div class="form-group-border active mb-5">
@@ -92,6 +72,7 @@
 </template>
 <script setup>
 import authCard from "../../components/auth/authCard.vue";
+import schoolBadge from "../../components/auth/schoolBadge.vue";
 import { isSubdomain } from "../../utils/isSubdomain";
 
 const { t, localeProperties } = useI18n();
@@ -104,6 +85,11 @@ const sentWithSchool = ref(false);
 const errors = ref([]);
 
 const schoolStore = useSchoolStore();
+// Поддомен школы: вход только в неё. Определяем в браузере
+const onSubdomain = ref(false);
+onMounted(() => {
+  onSubdomain.value = isSubdomain();
+});
 
 const formRef = ref(null);
 
@@ -123,7 +109,7 @@ async function passwordRecovery() {
   const formData = new FormData(formRef.value);
   formData.append("lang", localeProperties.value.code);
 
-  if (schoolStore.schoolData) {
+  if (onSubdomain.value && schoolStore.schoolData) {
     formData.append("school_domain", schoolStore.schoolData.school_domain);
   }
 
@@ -131,7 +117,7 @@ async function passwordRecovery() {
     .post("/auth/password_recovery", formData)
     .then((res) => {
       errors.value = [];
-      sentWithSchool.value = Boolean(schoolStore.schoolData);
+      sentWithSchool.value = Boolean(onSubdomain.value && schoolStore.schoolData);
       success.value = true;
       pending.value = false;
     })
@@ -142,7 +128,4 @@ async function passwordRecovery() {
     });
 }
 
-async function resetSchool() {
-  await schoolStore.resetSchool();
-}
 </script>

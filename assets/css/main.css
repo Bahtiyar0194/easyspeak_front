@@ -8055,3 +8055,33 @@ tr.row-highlight > td{
   @apply w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-corp;
   background-color: rgb(59 130 246 / 0.1);
 }
+
+/* Плашка школы на странице входа (поддомен школы) */
+.school-badge{
+  @apply flex items-center gap-3 p-3 mb-5 rounded-2xl border;
+  border-color: rgb(59 130 246 / 0.2);
+  background: linear-gradient(135deg, rgb(59 130 246 / 0.08), rgb(59 130 246 / 0.02));
+}
+
+.school-badge-mark{
+  @apply w-12 h-12 shrink-0 rounded-xl flex items-center justify-center text-xl text-white bg-corp;
+  box-shadow: 0 6px 16px -6px rgb(59 130 246 / 0.6);
+}
+
+/* Логотип бывает широким: не обрезаем, а вписываем */
+.school-badge-mark.has-logo{
+  @apply w-auto max-w-[8rem] p-0 bg-transparent;
+  box-shadow: none;
+}
+
+.school-badge-mark.has-logo img{
+  @apply h-12 w-auto max-w-[8rem] object-contain;
+}
+
+.school-badge-caption{
+  @apply mb-0 text-xs text-inactive uppercase tracking-wide;
+}
+
+.school-badge-name{
+  @apply mb-0 font-semibold text-active leading-snug break-words;
+}
