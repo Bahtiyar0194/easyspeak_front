@@ -23,9 +23,11 @@ export default defineNuxtConfig({
             (function() {
               let savedTheme = document.cookie.match(new RegExp('(^| )theme=([^;]+)'))?.[2];
               // Оформление школы с прошлого визита (utils/schoolBranding.js):
-              // цвета, шрифты и закреплённая тема — до загрузки приложения, без мигания
+              // цвета, шрифты и закреплённая тема — до загрузки приложения, без мигания.
+              // Только в кабинете и на страницах входа (isBrandedPath)
               try {
-                const b = JSON.parse(localStorage.getItem('school_branding') || 'null');
+                const b = /^\\/(dashboard|auth)(\\/|$)/.test(location.pathname)
+                  && JSON.parse(localStorage.getItem('school_branding') || 'null');
                 if (b) {
                   for (const k in b.vars) document.documentElement.style.setProperty(k, b.vars[k]);
                   (b.fonts || []).forEach(function(href) {

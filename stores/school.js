@@ -1,18 +1,21 @@
-import { applyBranding, forcedThemeOf } from "../utils/schoolBranding";
+import { applyBranding, forcedThemeOf, isBrandedPath } from "../utils/schoolBranding";
 
 export const useSchoolStore = defineStore('school', {
     state: () => ({
         schoolData: null,
         isAiSchoolDomain: false,
         // Первый ответ school/get получен — до него не показываем ни логотип школы, ни EasySpeak
-        schoolLoaded: false
+        schoolLoaded: false,
+        // Открыта страница кабинета или входа — там действует оформление школы
+        brandingOn: false
     }),
 
     getters: {
         // Репетитор — школа из одного человека: без администраторов и учителей
         isTutor: (state) => Number(state.schoolData?.is_tutor) === 1,
         // Школа закрепила светлую или тёмную тему — переключатель темы не нужен
-        forcedTheme: (state) => forcedThemeOf(state.schoolData?.theme_id),
+        // (только в кабинете и на страницах входа)
+        forcedTheme: (state) => state.brandingOn ? forcedThemeOf(state.schoolData?.theme_id) : null,
         logoUrl: (state) => {
             const file = state.schoolData?.light_theme_logo;
             return file ? `${useRuntimeConfig().public.apiBase}/school/get_logo/${file}/light_logo` : null;
@@ -25,6 +28,16 @@ export const useSchoolStore = defineStore('school', {
     },
 
     actions: {
+        // Вызывается при каждом переходе (plugins/initSchool.client.js)
+        syncBranding(path) {
+            const on = isBrandedPath(path);
+            if (on === this.brandingOn) return;
+            this.brandingOn = on;
+            if (this.schoolLoaded) {
+                applyBranding(this.schoolData, { persist: false, show: on });
+            }
+        },
+
         setDefaultIcons() {
             const defaultIcons = [
                 { size: 36, rel: "android-touch-icon", icon_name: "android-icon" },
@@ -73,7 +86,8 @@ export const useSchoolStore = defineStore('school', {
                     this.isAiSchoolDomain = school.school_domain === 'ai';
 
                     // Цвет, шрифты и тема школы
-                    applyBranding(school);
+                    this.brandingOn = isBrandedPath(window.location.pathname);
+                    applyBranding(school, { show: this.brandingOn });
 
                     const dynamicManifest = {
                         name: school.school_name,

@@ -41,6 +41,11 @@ export const forcedThemeOf = (themeId) =>
 
 const STORAGE_KEY = "school_branding";
 
+// Оформление школы действует только в кабинете и на страницах входа.
+// Главная и прочие страницы EasySpeak остаются в стандартном виде.
+// Тот же шаблон — в скрипте nuxt.config.js
+export const isBrandedPath = (path) => /^\/(dashboard|auth)(\/|$)/.test(path || "");
+
 // "montserrat_title" → "montserrat"
 const fontKey = (cls) => String(cls || "").replace(/_(title|body)$/, "");
 
@@ -70,8 +75,9 @@ export const applyTheme = (forced) => {
 
 // branding: { color_scheme_class, title_font_class, body_font_class, theme_id }.
 // Без аргумента — оформление по умолчанию. persist: false — предпросмотр,
-// в localStorage не сохраняем
-export const applyBranding = (branding = null, { persist = true } = {}) => {
+// в localStorage не сохраняем. show: false — запомнить, но не применять
+// (страница вне кабинета)
+export const applyBranding = (branding = null, { persist = true, show = true } = {}) => {
   const root = document.documentElement;
   const p = PALETTE[branding?.color_scheme_class] || PALETTE.accent;
   const title = fontKey(branding?.title_font_class);
@@ -89,11 +95,16 @@ export const applyBranding = (branding = null, { persist = true } = {}) => {
   const fonts = [fontHref(title), fontHref(body)].filter(Boolean);
   const forced = forcedThemeOf(branding?.theme_id);
 
-  for (const [name, value] of Object.entries(vars)) {
-    root.style.setProperty(name, value);
+  if (show) {
+    for (const [name, value] of Object.entries(vars)) {
+      root.style.setProperty(name, value);
+    }
+    fonts.forEach(loadFont);
+    applyTheme(forced);
+  } else {
+    for (const name of Object.keys(vars)) root.style.removeProperty(name);
+    applyTheme(null);
   }
-  fonts.forEach(loadFont);
-  applyTheme(forced);
 
   // Запоминаем, чтобы при следующей загрузке применить до ответа сервера
   // (скрипт в nuxt.config.js) — без мигания стандартного синего
