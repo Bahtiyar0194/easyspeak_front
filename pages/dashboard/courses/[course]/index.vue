@@ -22,6 +22,7 @@
           class="btn btn-success"
           :class="{ loading: publishing }"
           :disabled="publishing"
+          data-tour="publish-course"
           @click="publishCourse"
         >
           <i class="pi pi-send" aria-hidden="true"></i>
@@ -31,7 +32,12 @@
           <i class="pi pi-pencil" aria-hidden="true"></i>
           {{ $t("pages.courses.manage.edit") }}
         </button>
-        <button type="button" class="btn btn-primary" @click="openLevelModal">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-tour="add-level"
+          @click="openLevelModal"
+        >
           <i class="pi pi-plus" aria-hidden="true"></i>
           {{ $t("pages.courses.manage.add_level") }}
         </button>

@@ -13,7 +13,7 @@
             <span v-if="school.school_domain" class="inline-flex items-center gap-1.5">
               <i class="pi pi-globe" aria-hidden="true"></i>
               <a :href="schoolUrl" target="_blank" rel="noopener noreferrer" class="font-medium">{{
-                school.school_domain
+                schoolHost(school.school_domain)
               }}</a>
               <button
                 type="button"
@@ -23,6 +23,16 @@
                 @click="copy(schoolUrl)"
               >
                 <i :class="copiedValue === schoolUrl ? 'pi pi-check text-success' : 'pi pi-copy'" aria-hidden="true"></i>
+              </button>
+              <button
+                v-if="isOwner"
+                type="button"
+                class="copy-btn"
+                :title="$t('pages.school.domain.change')"
+                :aria-label="$t('pages.school.domain.change')"
+                @click="openDomainModal()"
+              >
+                <i class="pi pi-pencil" aria-hidden="true"></i>
               </button>
             </span>
             <span v-if="school.created_at" class="inline-flex items-center gap-1.5">
@@ -120,19 +130,26 @@
           </div>
         </section>
 
-        <!-- Реквизиты -->
+        <!-- Реквизиты (у репетитора — «Мои данные») -->
         <section class="col-span-12 lg:col-span-6 school-card">
           <div class="school-card-head">
-            <span class="school-card-icon"><i class="pi pi-building-columns" aria-hidden="true"></i></span>
-            <h4 class="mb-0">{{ $t("pages.school.details") }}</h4>
+            <span class="school-card-icon">
+              <i :class="schoolStore.isTutor ? 'pi pi-user' : 'pi pi-building-columns'" aria-hidden="true"></i>
+            </span>
+            <h4 class="mb-0">
+              {{ $t(schoolStore.isTutor ? "pages.school.tutor_details" : "pages.school.details") }}
+            </h4>
           </div>
 
           <dl class="school-dl">
-            <dt>{{ $t("form.school_name") }}</dt>
+            <dt>{{ $t(schoolStore.isTutor ? "pages.school.tutor_name" : "form.school_name") }}</dt>
             <dd>{{ decodeEntities(school.school_name) }}</dd>
 
-            <dt>{{ $t("form.full_school_name") }}</dt>
-            <dd>{{ decodeEntities(school.full_school_name) }}</dd>
+            <!-- У репетитора полное название совпадает с именем — не дублируем -->
+            <template v-if="school.full_school_name !== school.school_name">
+              <dt>{{ $t("form.full_school_name") }}</dt>
+              <dd>{{ decodeEntities(school.full_school_name) }}</dd>
+            </template>
 
             <template v-if="school.bin">
               <dt>{{ $t("form.bin") }}</dt>
@@ -156,9 +173,9 @@
             </template>
 
             <template v-if="school.school_domain">
-              <dt>{{ $t("pages.school.site") }}</dt>
+              <dt>{{ $t(schoolStore.isTutor ? "pages.school.domain.title" : "pages.school.site") }}</dt>
               <dd>
-                <a :href="schoolUrl" target="_blank" rel="noopener noreferrer">{{ school.school_domain }}</a>
+                <a :href="schoolUrl" target="_blank" rel="noopener noreferrer">{{ schoolHost(school.school_domain) }}</a>
               </dd>
             </template>
           </dl>
@@ -313,6 +330,73 @@
       </div>
     </div>
 
+    <!-- Смена доменного имени -->
+    <modal
+      :show="domainModalIsVisible"
+      :onClose="() => (domainModalIsVisible = false)"
+      :className="'modal-lg'"
+      :showLoader="savingDomain"
+      :closeOnClickSelf="!savingDomain"
+    >
+      <template v-slot:header_content>
+        <h4>{{ $t("pages.school.domain.title") }}</h4>
+      </template>
+      <template v-slot:body_content>
+        <form class="flex flex-col gap-4 mt-2" @submit.prevent="saveDomain">
+          <div class="flex items-center">
+            <div class="form-group-border !rounded-r-none !border-r-0 active !w-full">
+              <i class="pi pi-globe"></i>
+              <input
+                v-model="newDomain"
+                type="text"
+                autocomplete="off"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                maxlength="20"
+                placeholder=" "
+              />
+              <label :class="{ 'label-error': domainErrors.school_domain }">
+                {{
+                  domainErrors.school_domain
+                    ? domainErrors.school_domain[0]
+                    : $t("pages.school.domain.label")
+                }}
+              </label>
+            </div>
+            <div class="form-group-border active !rounded-l-none">
+              <input
+                class="!pl-2"
+                type="text"
+                readonly
+                tabindex="-1"
+                aria-hidden="true"
+                :value="'.' + baseHost"
+              />
+            </div>
+          </div>
+          <p class="mb-0 text-xs text-inactive">{{ $t("pages.school.domain.rules") }}</p>
+
+          <div class="db-notice danger">
+            <div class="db-notice-icon" aria-hidden="true">
+              <i class="pi pi-exclamation-triangle"></i>
+            </div>
+            <p class="mb-0 flex-1 text-sm">{{ $t("pages.school.domain.warning") }}</p>
+          </div>
+
+          <div class="btn-wrap justify-end">
+            <button type="button" class="btn btn-light" @click="domainModalIsVisible = false">
+              {{ $t("cancel") }}
+            </button>
+            <button type="submit" class="btn btn-primary" :class="{ loading: savingDomain }" :disabled="savingDomain">
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ $t("pages.school.domain.save") }}
+            </button>
+          </div>
+        </form>
+      </template>
+    </modal>
+
     <modal
       :show="subscriptionModalIsVisible"
       :onClose="() => closeSubscriptionModal()"
@@ -397,6 +481,7 @@ import steps from "../../../components/ui/steps.vue";
 import { formatAmountToWords } from "../../../utils/amountToWords";
 import { formatToInvoiceNumber } from "../../../utils/formatToInvoiceNumber";
 import { decodeEntities } from "../../../utils/decodeEntities";
+import { isSubdomain } from "../../../utils/isSubdomain";
 import firstStep from "../../../components/payment/school/firstStep.vue";
 import secondStep from "../../../components/payment/school/secondStep.vue";
 import thirdStep from "../../../components/payment/school/thirdStep.vue";
@@ -488,11 +573,70 @@ const schoolInitials = computed(() =>
     .join(""),
 );
 
+// Основной адрес платформы: easyspeak.kz (локально localhost:3000).
+// На поддомене (school.easyspeak.kz, school.localhost:3000) отрезаем первую часть.
+// Не по домену школы: после его смены адрес в строке браузера ещё старый
+const baseHost = computed(() => {
+  if (typeof window === "undefined") return "";
+  const host = window.location.host.replace(/^www\./, "");
+  return isSubdomain() ? host.split(".").slice(1).join(".") : host;
+});
+
+const schoolHost = (domain) => (domain ? `${domain}.${baseHost.value}` : "");
+
 const schoolUrl = computed(() => {
   const domain = school.value?.school_domain;
   if (!domain) return "";
-  return /^https?:\/\//.test(domain) ? domain : `https://${domain}`;
+  return `${window.location.protocol}//${schoolHost(domain)}`;
 });
+
+// ===== Смена доменного имени (только владелец) =====
+const domainModalIsVisible = ref(false);
+const newDomain = ref("");
+const domainErrors = ref({});
+const savingDomain = ref(false);
+
+const openDomainModal = () => {
+  newDomain.value = school.value?.school_domain || "";
+  domainErrors.value = {};
+  domainModalIsVisible.value = true;
+};
+
+const saveDomain = async () => {
+  if (savingDomain.value) return;
+  const value = newDomain.value.trim().toLowerCase();
+  if (value === school.value?.school_domain) {
+    domainModalIsVisible.value = false;
+    return;
+  }
+  savingDomain.value = true;
+  domainErrors.value = {};
+  try {
+    const response = await $axiosPlugin.post("school/update_domain", { school_domain: value });
+    const domain = response.data.school_domain;
+    notify("success", t("pages.school.domain.changed", { address: schoolHost(domain) }));
+
+    // Школа определяется по поддомену, а при входе ещё и запоминается в
+    // localStorage (subdomain) — обновляем. На поддомене школы переходим на
+    // новый и входим заново; на основном адресе достаточно перезагрузить
+    setTimeout(() => {
+      try {
+        localStorage.setItem("subdomain", domain);
+      } catch (e) {
+        // без хранилища школа определится по новому поддомену
+      }
+      if (isSubdomain()) {
+        window.location.replace(`${window.location.protocol}//${schoolHost(domain)}/auth/login`);
+      } else {
+        window.location.reload();
+      }
+    }, 1500);
+  } catch (err) {
+    savingDomain.value = false;
+    if (err.response?.status === 422) domainErrors.value = err.response.data;
+    else notify("danger", t("an_error_occurred"));
+  }
+};
 
 // Адрес без пустых частей («Алматы, , » / «undefined»)
 const address = computed(() =>

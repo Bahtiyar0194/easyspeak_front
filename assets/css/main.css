@@ -7902,3 +7902,156 @@ tr.row-highlight > td{
   @apply absolute right-2.5 pointer-events-none;
   font-size: 0.6rem !important;
 }
+
+/* ===== Страница «Помощь» (pages/dashboard/help) ===== */
+.help-guide{
+  @apply w-full h-full flex items-start gap-3 text-left rounded-2xl p-4 border bg-active duration-200;
+  border-color: var(--surface-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.help-guide:hover,
+.help-guide:focus-visible{
+  border-color: rgb(59 130 246 / 0.5);
+  transform: translateY(-2px);
+}
+
+.help-guide-icon{
+  @apply w-11 h-11 shrink-0 rounded-xl flex items-center justify-center bg-corp text-white text-lg;
+}
+
+.help-guide-title{
+  @apply text-base;
+}
+
+.help-guide-text{
+  @apply text-sm text-inactive;
+}
+
+.help-guide-foot{
+  @apply flex items-center gap-3 mt-1 text-sm;
+}
+
+.help-guide-done{
+  @apply inline-flex items-center gap-1 text-success font-medium;
+}
+
+.help-guide-start{
+  @apply inline-flex items-center gap-1.5 ml-auto text-corp font-semibold;
+}
+
+/* ===== Пошаговые инструкции (components/ui/onboardingTour.vue) ===== */
+.tour-layer{
+  @apply fixed inset-0 z-[60] pointer-events-none;
+}
+
+/* Затемнение: панели вокруг подсвеченного элемента перехватывают клики,
+   сам элемент остаётся доступным */
+.tour-shade{
+  @apply fixed pointer-events-auto;
+  background-color: rgb(15 23 42 / 0.55);
+}
+
+.tour-spotlight{
+  @apply fixed rounded-xl pointer-events-none;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.9), 0 0 0 8px rgb(59 130 246 / 0.25);
+}
+
+.tour-popover{
+  @apply fixed flex flex-col gap-2 rounded-2xl p-4 bg-active border pointer-events-auto;
+  border-color: var(--surface-border);
+  box-shadow: var(--shadow-strong);
+  animation: tour-in 0.2s ease;
+}
+
+.tour-popover.centered{
+  top: 50%;
+  left: 50%;
+  width: min(380px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  animation: none;
+}
+
+@keyframes tour-in{
+  from{ opacity: 0; transform: translateY(6px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.tour-title{
+  @apply flex-1 text-base mb-0;
+}
+
+.tour-close{
+  @apply w-7 h-7 -mt-1 -mr-1 shrink-0 rounded-full flex items-center justify-center text-inactive text-sm duration-200;
+}
+
+.tour-close:hover{
+  @apply bg-inactive text-active;
+}
+
+.tour-text{
+  @apply text-sm text-inactive mb-1 whitespace-pre-line;
+}
+
+.tour-footer{
+  @apply flex items-center gap-2;
+}
+
+.tour-counter{
+  @apply text-xs text-inactive whitespace-nowrap;
+}
+
+.tour-hint{
+  @apply inline-flex items-center gap-1.5 text-sm font-medium text-corp;
+}
+
+/* Инструкция ждёт действия пользователя — плашка внизу экрана */
+.tour-waiting{
+  @apply fixed z-[60] left-1/2 bottom-4 flex items-center gap-3 rounded-2xl py-2 pl-4 pr-2 bg-active border text-sm;
+  width: min(440px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  border-color: var(--surface-border);
+  box-shadow: var(--shadow-strong);
+}
+
+.tour-waiting-dot{
+  @apply w-2.5 h-2.5 shrink-0 rounded-full bg-corp animate-pulse;
+}
+
+/* ===== Регистрация: «Школа / Репетитор» (pages/auth/register.vue) ===== */
+.choice-card.account-type{
+  @apply relative items-center;
+}
+
+.account-type-icon{
+  @apply w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-lg text-corp duration-200;
+  background-color: rgb(59 130 246 / 0.1);
+}
+
+.choice-card.account-type.active .account-type-icon{
+  @apply bg-corp text-white;
+}
+
+/* Выбор школы при входе и смене школы */
+.school-picker{
+  @apply flex flex-col gap-2 list-none p-0 m-0;
+}
+
+.school-picker-item{
+  @apply w-full flex items-center gap-3 p-3 rounded-xl border text-active duration-200;
+  border-color: var(--surface-border);
+}
+
+.school-picker-item:hover:not(:disabled),
+.school-picker-item:focus-visible{
+  border-color: rgb(59 130 246 / 0.4);
+}
+
+.school-picker-item:disabled{
+  @apply opacity-70 cursor-default;
+}
+
+.school-picker-icon{
+  @apply w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-corp;
+  background-color: rgb(59 130 246 / 0.1);
+}

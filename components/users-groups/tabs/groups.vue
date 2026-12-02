@@ -100,7 +100,7 @@
                 />
               </div>
 
-              <div class="col-span-12">
+              <div v-if="!schoolStore.isTutor" class="col-span-12">
                 <multipleSelect
                   :className="'form-group-border select active label-active'"
                   :icon="'pi pi-user'"
@@ -114,7 +114,7 @@
                 />
               </div>
 
-              <div class="col-span-12">
+              <div v-if="!schoolStore.isTutor" class="col-span-12">
                 <multipleSelect
                   :className="'form-group-border select active label-active'"
                   :icon="'pi pi-user'"

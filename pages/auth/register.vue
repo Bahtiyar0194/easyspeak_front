@@ -11,7 +11,57 @@
               <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>
               <span>{{ errors.message }}</span>
             </div>
-            <template v-if="schoolStore.schoolData === null">
+            <!-- Кто регистрируется: школа (два шага) или репетитор (один шаг,
+                 доменное имя создаётся само) -->
+            <div
+              v-if="schoolStore.schoolData === null"
+              class="grid sm:grid-cols-2 gap-2 mb-4"
+              role="radiogroup"
+              :aria-label="$t('pages.register.account_type')"
+            >
+              <label
+                v-for="type in accountTypes"
+                :key="type.value"
+                class="choice-card account-type"
+                :class="{ active: accountType === type.value }"
+              >
+                <input
+                  type="radio"
+                  class="sr-only"
+                  :value="type.value"
+                  :checked="accountType === type.value"
+                  @change="setAccountType(type.value)"
+                />
+                <span class="flex items-center gap-3">
+                  <span class="account-type-icon" aria-hidden="true">
+                    <i :class="type.icon"></i>
+                  </span>
+                  <span class="flex flex-col gap-0.5">
+                    <b>{{ $t(`pages.register.types.${type.value}.title`) }}</b>
+                    <span class="text-xs text-inactive">{{
+                      $t(`pages.register.types.${type.value}.text`)
+                    }}</span>
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <template v-if="schoolStore.schoolData === null && accountType === 'tutor'">
+              <input type="hidden" name="account_type" value="tutor" />
+              <div class="custom-grid mb-4">
+                <locationSelect
+                  :locations="locations"
+                  :errors="errors"
+                  colClass="col-span-12 md:col-span-6"
+                />
+              </div>
+              <secondStep :errors="errors" />
+              <p class="mt-3 mb-0 text-sm text-inactive">
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                {{ $t("pages.register.tutor_domain_note") }}
+              </p>
+            </template>
+            <template v-else-if="schoolStore.schoolData === null">
               <steps :currentStep="currentStep" :steps="registerSteps">
                 <div
                   v-for="(step, index) in registerSteps"
@@ -47,7 +97,17 @@
               </label>
             </div>
 
-            <template v-if="schoolStore.schoolData === null">
+            <button
+              v-if="schoolStore.schoolData === null && accountType === 'tutor'"
+              class="btn btn-primary"
+              :class="{ loading: pending }"
+              :disabled="!accept || pending"
+              type="submit"
+            >
+              <i class="pi pi-check"></i>
+              {{ $t("pages.register.submit") }}
+            </button>
+            <template v-else-if="schoolStore.schoolData === null">
               <div class="btn-wrap">
                 <button
                   v-if="currentStep > 1"
@@ -126,6 +186,7 @@ import { useRoute, useRouter } from "vue-router";
 import steps from "../../components/ui/steps.vue";
 import firstStep from "../../components/auth/register/firstStep.vue";
 import secondStep from "../../components/auth/register/secondStep.vue";
+import locationSelect from "../../components/auth/register/locationSelect.vue";
 import content from "../../components/privacy-policy/content.vue";
 
 const { t, localeProperties } = useI18n();
@@ -165,6 +226,20 @@ const backToStep = (step) => {
   currentStep.value = step;
 };
 
+// Школа или репетитор. Ссылка ?type=tutor сразу открывает форму репетитора
+const accountTypes = [
+  { value: "school", icon: "pi pi-building-columns" },
+  { value: "tutor", icon: "pi pi-user" },
+];
+const accountType = ref(route.query.type === "tutor" ? "tutor" : "school");
+
+const setAccountType = (value) => {
+  if (accountType.value === value) return;
+  accountType.value = value;
+  currentStep.value = 1;
+  errors.value = [];
+};
+
 useHead({
   title: t("pages.register.title"),
   meta: [{ name: "description", content: t("pages.home.description") }],
@@ -199,7 +274,11 @@ const register = async () => {
       } else {
         gtm.value?.push({
           event: "sign_up",
-          user_type: schoolStore.schoolData ? "student" : "school_owner",
+          user_type: schoolStore.schoolData
+            ? "student"
+            : accountType.value === "tutor"
+              ? "tutor"
+              : "school_owner",
         });
 
         if (schoolStore.schoolData) {

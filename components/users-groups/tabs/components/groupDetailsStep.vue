@@ -75,7 +75,14 @@
       </div>
     </div>
 
-    <div class="col-span-12">
+    <!-- Репетитор ведёт свои группы сам: учитель не выбирается -->
+    <input
+      v-if="schoolStore.isTutor"
+      type="hidden"
+      name="mentor_id"
+      :value="form.mentor_id || authUser?.user_id"
+    />
+    <div v-else class="col-span-12">
       <div class="form-group-border select active label-active">
         <i class="pi pi-user"></i>
         <select name="mentor_id" v-model="form.mentor_id">
@@ -167,6 +174,8 @@ const errs = computed(() => unref(props.errors) || {});
 const attrs = computed(() => unref(props.attributes) || {});
 const { $contacts } = useNuxtApp();
 const { locale } = useI18n();
+const schoolStore = useSchoolStore();
+const authUser = useSanctumUser();
 
 const group = computed(() => unref(props.currentGroup) || null);
 const isEdit = computed(() => Boolean(group.value?.group_id));

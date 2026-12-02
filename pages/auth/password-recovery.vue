@@ -8,6 +8,9 @@
         <div v-if="success === true" class="text-center" role="status">
           <i class="bi bi-envelope-check text-5xl text-success" aria-hidden="true"></i>
           <p class="mt-2">{{ $t("pages.password-recovery.send") }}</p>
+          <p v-if="!sentWithSchool" class="text-sm text-inactive">
+            {{ $t("pages.password-recovery.many_note") }}
+          </p>
           <nuxt-link class="btn btn-light full" :to="localePath('/auth/login')">
             <i class="pi pi-arrow-left" aria-hidden="true"></i>
             {{ $t("pages.login.back_to_login") }}
@@ -27,29 +30,9 @@
 
           <client-only>
             <div
-              v-if="schoolStore.schoolData === null"
-              class="form-group-border active mb-5"
+              v-if="schoolStore.schoolData"
+              class="border-inactive p-4 mb-5 rounded-xl"
             >
-              <i class="pi pi-graduation-cap"></i>
-              <input
-                type="text"
-                name="school_domain"
-                autocomplete="off"
-                autocapitalize="none"
-                autocorrect="off"
-                spellcheck="false"
-                placeholder=" "
-              />
-              <label :class="{ 'label-error': errors.school_domain }">
-                {{
-                  errors.school_domain
-                    ? errors.school_domain[0]
-                    : $t("form.school_domain")
-                }}
-              </label>
-            </div>
-
-            <div v-else class="border-inactive p-4 mb-5 rounded-xl">
               <p class="mb-1">
                 {{ $t("form.school_name") }}:
                 <b>{{ schoolStore.schoolData.school_name }}</b>
@@ -116,6 +99,8 @@ const { $axiosPlugin } = useNuxtApp();
 
 const pending = ref(false);
 const success = ref(false);
+// Письмо ушло без выбранной школы — в нём может быть несколько ссылок
+const sentWithSchool = ref(false);
 const errors = ref([]);
 
 const schoolStore = useSchoolStore();
@@ -146,6 +131,7 @@ async function passwordRecovery() {
     .post("/auth/password_recovery", formData)
     .then((res) => {
       errors.value = [];
+      sentWithSchool.value = Boolean(schoolStore.schoolData);
       success.value = true;
       pending.value = false;
     })

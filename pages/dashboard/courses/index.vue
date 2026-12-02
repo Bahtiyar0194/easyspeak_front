@@ -9,7 +9,12 @@
         }}</span>
       </h2>
       <roleProvider :roles="[1, 2, 7]" :redirect="false">
-        <button type="button" class="btn btn-primary" @click="createModalIsVisible = true">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-tour="create-course"
+          @click="createModalIsVisible = true"
+        >
           <i class="pi pi-plus" aria-hidden="true"></i>
           {{ $t("pages.courses.manage.create") }}
         </button>

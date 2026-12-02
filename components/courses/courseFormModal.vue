@@ -16,23 +16,26 @@
     </template>
     <template v-slot:body_content>
       <form class="mt-2 flex flex-col gap-4" ref="formRef" @submit.prevent="submit">
-        <div class="form-group-border active">
-          <i class="pi pi-book"></i>
-          <input v-model="form.course_name_ru" autocomplete="off" type="text" placeholder=" " maxlength="100" />
-          <label :class="{ 'label-error': errors.course_name_ru }">
-            {{ errors.course_name_ru ? errors.course_name_ru[0] : $t("pages.courses.manage.name_ru") }}
-          </label>
+        <!-- data-tour — цели пошаговой инструкции «Как создать курс» (страница «Помощь») -->
+        <div class="flex flex-col gap-4" data-tour="course-form-name">
+          <div class="form-group-border active">
+            <i class="pi pi-book"></i>
+            <input v-model="form.course_name_ru" autocomplete="off" type="text" placeholder=" " maxlength="100" />
+            <label :class="{ 'label-error': errors.course_name_ru }">
+              {{ errors.course_name_ru ? errors.course_name_ru[0] : $t("pages.courses.manage.name_ru") }}
+            </label>
+          </div>
+
+          <div class="form-group-border active">
+            <i class="pi pi-book"></i>
+            <input v-model="form.course_name_kk" autocomplete="off" type="text" placeholder=" " maxlength="100" />
+            <label :class="{ 'label-error': errors.course_name_kk }">
+              {{ errors.course_name_kk ? errors.course_name_kk[0] : $t("pages.courses.manage.name_kk") }}
+            </label>
+          </div>
         </div>
 
-        <div class="form-group-border active">
-          <i class="pi pi-book"></i>
-          <input v-model="form.course_name_kk" autocomplete="off" type="text" placeholder=" " maxlength="100" />
-          <label :class="{ 'label-error': errors.course_name_kk }">
-            {{ errors.course_name_kk ? errors.course_name_kk[0] : $t("pages.courses.manage.name_kk") }}
-          </label>
-        </div>
-
-        <div class="form-group-border select active label-active">
+        <div class="form-group-border select active label-active" data-tour="course-form-lang">
           <i class="pi pi-globe"></i>
           <!-- Без значения по умолчанию: язык нужно выбрать явно -->
           <select v-model="form.target_lang" required>
@@ -89,14 +92,16 @@
         </div>
 
         <template v-else>
-          <fileUploadButton
-            :id="'course_poster_' + (props.courseSlug || 'new')"
-            :name="'poster'"
-            :accept="'image/jpeg,image/png,image/webp'"
-            :error="errors.poster"
-            :icon="'pi pi-image'"
-            :label="$t('pages.courses.manage.poster_hint')"
-          />
+          <div data-tour="course-form-poster">
+            <fileUploadButton
+              :id="'course_poster_' + (props.courseSlug || 'new')"
+              :name="'poster'"
+              :accept="'image/jpeg,image/png,image/webp'"
+              :error="errors.poster"
+              :icon="'pi pi-image'"
+              :label="$t('pages.courses.manage.poster_hint')"
+            />
+          </div>
           <button
             v-if="currentPoster"
             type="button"
@@ -127,6 +132,7 @@
             :class="{ loading: saving }"
             :disabled="saving || loading || deleting"
             type="submit"
+            data-tour="course-form-submit"
           >
             <i :class="isEdit ? 'pi pi-check' : 'pi pi-plus'" aria-hidden="true"></i>
             {{ isEdit ? $t("save") : $t("create") }}

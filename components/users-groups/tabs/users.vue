@@ -370,7 +370,12 @@
           </div>
         </div>
 
-        <div class="mt-2">
+        <!-- Репетитор приглашает только учеников: роль не выбирается -->
+        <p v-if="schoolStore.isTutor" class="mt-2 mb-0 text-sm text-inactive">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ $t("pages.users.tutor_invites_learner") }}
+        </p>
+        <div v-else class="mt-2">
           <label class="label-focus" :class="errors.roles_count && 'danger'">{{
             errors.roles_count
               ? errors.roles_count[0]
@@ -566,7 +571,7 @@
           </div>
         </div>
 
-        <div class="mt-2">
+        <div v-show="!schoolStore.isTutor" class="mt-2">
           <label class="label-focus" :class="errors.roles_count && 'danger'">{{
             errors.roles_count
               ? errors.roles_count[0]
@@ -865,6 +870,12 @@ const inviteUserSubmit = async () => {
   document.querySelectorAll(".invite_role_input:checked").forEach((role) => {
     roles.push(parseInt(role.value));
   });
+
+  // Репетитор — роль «Ученик» (5) без выбора
+  if (schoolStore.isTutor) {
+    roles = [5];
+    formData.append("roles[]", 5);
+  }
 
   formData.append("roles_count", roles.length);
   formData.append("operation_type_id", 1);

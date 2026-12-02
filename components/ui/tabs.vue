@@ -59,5 +59,21 @@ const props = defineProps({
   },
 });
 
-const active_tab = ref(props.tabs[props.activeTabIndex].name);
+const route = useRoute();
+
+// Вкладку можно открыть ссылкой: ?tab=<name> (например, из «Первых шагов»)
+const tabFromQuery = () => {
+  const name = route.query.tab;
+  return props.tabs.some((tab) => tab.name === name) ? name : null;
+};
+
+const active_tab = ref(tabFromQuery() || props.tabs[props.activeTabIndex].name);
+
+watch(
+  () => route.query.tab,
+  () => {
+    const name = tabFromQuery();
+    if (name) active_tab.value = name;
+  },
+);
 </script>

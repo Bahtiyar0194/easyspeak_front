@@ -2,46 +2,54 @@
   <div class="col-span-10 md:col-span-6 md:col-start-3 lg:col-span-4 lg:col-start-4">
     <authCard :pending="pending">
       <template v-slot:header_content>
-        <h3>{{ $t("pages.login.title") }}</h3>
+        <h3>{{ $t(choice ? "pages.login.choose_school" : "pages.login.title") }}</h3>
       </template>
       <template v-slot:body_content>
-        <form @submit.prevent="signIn" ref="formRef" novalidate>
+        <!-- Аккаунт есть в нескольких школах: выбираем, куда войти -->
+        <div v-if="choice">
+          <p class="text-inactive">{{ $t("pages.login.choose_school_text") }}</p>
+          <schoolPicker
+            :schools="choice.schools"
+            :disabled="pending"
+            :loadingId="pickingId"
+            @pick="pickSchool"
+          />
+          <button
+            type="button"
+            class="btn btn-light full mt-4"
+            :disabled="pending"
+            @click="choice = null"
+          >
+            <i class="pi pi-arrow-left" aria-hidden="true"></i>
+            {{ $t("pages.login.back_to_login") }}
+          </button>
+        </div>
+
+        <form v-else @submit.prevent="signIn" ref="formRef" novalidate>
           <div
             v-if="errors.auth_failed || errors.message"
             class="form-error"
             role="alert"
           >
             <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>
-            <span>{{
-              errors.auth_failed ? errors.auth_failed[0] : errors.message
-            }}</span>
+            <span>
+              {{ errors.auth_failed ? errors.auth_failed[0] : errors.message }}
+              <nuxt-link
+                v-if="socialNotFound"
+                :to="localePath('/auth/register')"
+                class="block mt-1 font-semibold"
+              >
+                {{ $t("pages.login.create_school") }}
+              </nuxt-link>
+            </span>
           </div>
+          <!-- Школа известна (поддомен или выбрана раньше) — показываем её.
+               Иначе школу найдём по email и паролю -->
           <client-only>
             <div
-              v-if="schoolStore.schoolData === null"
-              class="form-group-border active mb-5"
+              v-if="schoolStore.schoolData"
+              class="border-inactive p-4 mb-5 rounded-xl"
             >
-              <i class="pi pi-graduation-cap"></i>
-              <input
-                type="text"
-                name="school_domain"
-                v-model="schoolDomain"
-                autocomplete="off"
-                autocapitalize="none"
-                autocorrect="off"
-                spellcheck="false"
-                placeholder=" "
-              />
-              <label :class="{ 'label-error': errors.school_domain }">
-                {{
-                  errors.school_domain
-                    ? errors.school_domain[0]
-                    : $t("form.school_domain")
-                }}
-              </label>
-            </div>
-
-            <div v-else class="border-inactive p-4 mb-5 rounded-xl">
               <p class="mb-1">
                 {{ $t("form.school_name") }}:
                 <b>{{ schoolStore.schoolData.school_name }}</b>
@@ -161,13 +169,13 @@
 
 <script setup>
 import authCard from "../../components/auth/authCard.vue";
+import schoolPicker from "../../components/auth/schoolPicker.vue";
 import { useCookie, useRoute, useRouter } from "nuxt/app";
 import { useRuntimeConfig } from "nuxt/app";
 import { isSubdomain } from "../../utils/isSubdomain";
 
 const { t, localeProperties } = useI18n();
 const { $axiosPlugin } = useNuxtApp();
-const { login } = useSanctumAuth();
 const route = useRoute();
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -177,8 +185,14 @@ const gtm = ref(null);
 const pending = ref(true);
 const errors = ref([]);
 const showPassword = ref(false);
+const socialNotFound = ref(false);
 
-const schoolDomain = ref("");
+// Выбор школы: { ticket, schools } — когда аккаунт есть в нескольких школах
+const choice = ref(null);
+const pickingId = ref(null);
+// Каким способом входили — для аналитики после выбора школы
+const loginMethod = ref("email");
+
 const schoolStore = useSchoolStore();
 
 const formRef = ref(null);
@@ -199,6 +213,11 @@ onMounted(() => {
 
   if (route.query.otc) {
     otCodeHandle();
+  } else if (route.query.pick) {
+    loadChoice(route.query.pick);
+  } else if (route.query.social_error === "not_found") {
+    socialNotFound.value = true;
+    errors.value = { message: t("pages.login.social_not_found") };
   }
 
   if (!document.getElementById("telegram-widget-script")) {
@@ -210,84 +229,122 @@ onMounted(() => {
   }
 });
 
+const showError = (err) => {
+  errors.value = err.response?.data || { message: t("an_error_occurred") };
+};
+
+// Вход выполнен: запоминаем школу и токен, открываем кабинет
+const finishLogin = (data, method) => {
+  localStorage.setItem("subdomain", data.school_domain);
+
+  const sanctumToken = useCookie("sanctum.token.cookie");
+  sanctumToken.value = data.token;
+
+  gtm.value?.push({
+    event: "sign_in",
+    method: method,
+    user_type: "student",
+  });
+
+  window.location.href = route.query.redirect || "/dashboard";
+};
+
 async function signIn() {
   // Повторный Enter во время входа не отправляет форму второй раз.
   if (pending.value) return;
   pending.value = true;
+  socialNotFound.value = false;
 
   const formData = new FormData(formRef.value);
   formData.append("lang", localeProperties.value.code);
 
+  // Школа известна — входим в неё. Нет — сервер найдёт школы по email и паролю
   if (schoolStore.schoolData) {
     formData.append("school_domain", schoolStore.schoolData.school_domain);
   }
 
-  try {
-    await login(formData).then(() => {
-      localStorage.setItem(
-        "subdomain",
-        schoolStore.schoolData
-          ? schoolStore.schoolData.school_domain
-          : formRef.value.school_domain.value,
-      );
-
-      schoolStore.getSchool();
-
-      const sanctumToken = useCookie("sanctum.token.cookie");
-
-      if (sanctumToken.value) {
-        $axiosPlugin.defaults.headers.common["Authorization"] =
-          "Bearer " + sanctumToken.value;
+  await $axiosPlugin
+    .post("/auth/login", formData)
+    .then((res) => {
+      errors.value = [];
+      if (res.data.choose_school) {
+        loginMethod.value = "email";
+        choice.value = { ticket: res.data.ticket, schools: res.data.schools };
+        pending.value = false;
+      } else {
+        finishLogin(res.data, "email");
       }
-
-      gtm.value?.push({
-        event: "sign_in",
-        method: "email",
-        user_type: "student",
-      });
-
-      // ✅ Перенаправление обратно на сохранённый путь или на /dashboard
-      const redirectPath = route.query.redirect || "/dashboard";
-      router.push(redirectPath);
+    })
+    .catch((err) => {
+      showError(err);
+      pending.value = false;
     });
-  } catch (err) {
-    if (err.response?.status) {
-      errors.value = err.response._data;
-    } else {
-      // Нет ответа сервера (нет сети и т.п.) — раньше ошибка терялась молча.
-      errors.value = { message: t("an_error_occurred") };
-    }
-  } finally {
-    pending.value = false;
-  }
 }
+
+// Список школ по билету — после входа через Google/Telegram
+const loadChoice = async (ticket) => {
+  pending.value = true;
+  loginMethod.value = "gmail";
+
+  await $axiosPlugin
+    .post("/auth/pick_school/list", { ticket })
+    .then((res) => {
+      choice.value = { ticket, schools: res.data.schools };
+    })
+    .catch(showError)
+    .finally(() => {
+      pending.value = false;
+      router.replace({ query: {} });
+    });
+};
+
+const pickSchool = async (school) => {
+  if (pending.value) return;
+  pending.value = true;
+  pickingId.value = school.user_id;
+
+  await $axiosPlugin
+    .post("/auth/pick_school", {
+      ticket: choice.value.ticket,
+      user_id: school.user_id,
+      lang: localeProperties.value.code,
+    })
+    .then((res) => {
+      finishLogin(res.data, loginMethod.value);
+    })
+    .catch((err) => {
+      // Билет истёк — возвращаемся к форме входа
+      showError(err);
+      choice.value = null;
+      pending.value = false;
+      pickingId.value = null;
+    });
+};
 
 const signBy = async (method) => {
   pending.value = true;
 
-  await schoolStore.getSchool();
+  const currentOrigin = encodeURIComponent(window.location.origin);
+  const lang = localeProperties.value.code;
+
+  // Школа не выбрана: сервер найдёт аккаунты по Google/Telegram во всех школах
+  if (!schoolStore.schoolData) {
+    window.location.href = `${config.public.apiBase}/auth/${method}/redirect?return_url=${currentOrigin}&lang_tag=${lang}`;
+    return;
+  }
 
   await $axiosPlugin
     .post("/school/get_school_by_domain", {
-      school_domain: schoolStore.schoolData
-        ? schoolStore.schoolData.school_domain
-        : schoolDomain.value,
-      lang: localeProperties.value.code,
+      school_domain: schoolStore.schoolData.school_domain,
+      lang: lang,
     })
     .then((res) => {
       errors.value = [];
-
-      const currentOrigin = window.location.origin;
-
-      const backendUrl = `${config.public.apiBase}/auth/${method}/redirect?return_url=${encodeURIComponent(currentOrigin)}&school_id=${res.data.school_id}&lang_tag=${localeProperties.value.code}`;
-
-      window.location.href = backendUrl;
-
+      window.location.href = `${config.public.apiBase}/auth/${method}/redirect?return_url=${currentOrigin}&school_id=${res.data.school_id}&lang_tag=${lang}`;
     })
     .catch((err) => {
-      errors.value = err.response?.data || { message: t("an_error_occurred") };
+      showError(err);
       pending.value = false;
-      return;
     });
 };
 
@@ -301,82 +358,11 @@ const otCodeHandle = async () => {
     })
     .then((res) => {
       errors.value = [];
-
-      localStorage.setItem(
-        "subdomain",
-        schoolStore.schoolData
-          ? schoolStore.schoolData.school_domain
-          : res.data.school_domain,
-      );
-
-      schoolStore.getSchool();
-
-      const sanctumToken = useCookie("sanctum.token.cookie");
-
-      sanctumToken.value = res.data.token;
-
-      if (sanctumToken.value) {
-        $axiosPlugin.defaults.headers.common["Authorization"] =
-          "Bearer " + sanctumToken.value;
-      }
-
-      gtm.value?.push({
-        event: "sign_in",
-        method: "gmail",
-        user_type: "student",
-      });
-
-      window.location.href = "/dashboard";
+      finishLogin(res.data, "gmail");
     })
     .catch((err) => {
-      errors.value = err.response?.data || { message: t("an_error_occurred") };
+      showError(err);
       pending.value = false;
-      return;
-    });
-};
-
-const handleTelegramData = async (data, school_id) => {
-  pending.value = true;
-
-  await $axiosPlugin
-    .post("/auth/telegram/callback", {
-      data: data,
-      school_id: school_id,
-      lang: localeProperties.value.code,
-    })
-    .then((res) => {
-      errors.value = [];
-
-      localStorage.setItem(
-        "subdomain",
-        schoolStore.schoolData
-          ? schoolStore.schoolData.school_domain
-          : res.data.school_domain,
-      );
-
-      schoolStore.getSchool();
-
-      const sanctumToken = useCookie("sanctum.token.cookie");
-
-      sanctumToken.value = res.data.token;
-
-      if (sanctumToken.value) {
-        $axiosPlugin.defaults.headers.common["Authorization"] =
-          "Bearer " + sanctumToken.value;
-      }
-
-      gtm.value?.push({
-        event: "sign_in",
-        method: "telegram",
-        user_type: "student",
-      });
-
-      window.location.href = "/dashboard";
-    })
-    .catch((err) => {
-      errors.value = err.response?.data || { message: t("an_error_occurred") };
-      pending.value = false;
-      return;
     });
 };
 

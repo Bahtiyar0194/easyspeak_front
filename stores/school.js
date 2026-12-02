@@ -4,6 +4,11 @@ export const useSchoolStore = defineStore('school', {
         isAiSchoolDomain: false
     }),
 
+    getters: {
+        // Репетитор — школа из одного человека: без администраторов и учителей
+        isTutor: (state) => Number(state.schoolData?.is_tutor) === 1,
+    },
+
     actions: {
         setDefaultIcons() {
             const defaultIcons = [

@@ -112,6 +112,16 @@
               </div>
             </div>
 
+            <button
+              v-if="otherSchools.length"
+              type="button"
+              class="user-menu-link w-full"
+              @click="switchModalIsVisible = true"
+            >
+              <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
+              {{ $t("pages.login.switch_school") }}
+            </button>
+
             <nuxt-link
               :to="localePath('/dashboard/profile')"
               class="user-menu-link"
@@ -137,6 +147,13 @@
         </div>
       </template>
     </dropdownMenu>
+
+    <switchSchoolModal
+      v-if="otherSchools.length"
+      :show="switchModalIsVisible"
+      :onClose="() => (switchModalIsVisible = false)"
+      :schools="otherSchools"
+    />
   </template>
   <template v-else>
     <nuxt-link class="btn btn-primary !px-3" :to="localePath('/auth/login')">
@@ -150,6 +167,7 @@ import { useRouter } from "nuxt/app";
 import dropdownMenu from "../ui/dropdownMenu.vue";
 import userAvatar from "../ui/userAvatar.vue";
 import roleProvider from "../ui/roleProvider.vue";
+import switchSchoolModal from "./switchSchoolModal.vue";
 import { decodeEntities } from "../../utils/decodeEntities";
 
 const { $axiosPlugin } = useNuxtApp();
@@ -164,6 +182,20 @@ const props = defineProps({
     required: false,
     default: true,
   },
+});
+
+// Аккаунты с тем же email в других школах — для пункта «Сменить школу»
+const otherSchools = ref([]);
+const switchModalIsVisible = ref(false);
+
+onMounted(async () => {
+  if (!authUser.value?.email || props.showAuthMenu !== true) return;
+  await $axiosPlugin
+    .get("auth/my_schools")
+    .then((res) => {
+      otherSchools.value = res.data.schools || [];
+    })
+    .catch(() => {});
 });
 
 // Смена роли: пока запрос идёт, кнопки ролей неактивны, у выбранной — спиннер.

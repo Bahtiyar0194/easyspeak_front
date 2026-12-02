@@ -105,6 +105,8 @@
     </div>
     <client-only>
       <confirmDialog />
+      <!-- Пошаговые инструкции со страницы «Помощь» -->
+      <onboardingTour />
     </client-only>
   </div>
 </template>
@@ -117,6 +119,7 @@ import notifications from "../components/ui/notifications.vue";
 import authUserMenu from "../components/auth/authUserMenu.vue";
 import roleProvider from "../components/ui/roleProvider.vue";
 import confirmDialog from "../components/ui/confirmDialog.vue";
+import onboardingTour from "../components/ui/onboardingTour.vue";
 import { useRoute } from "nuxt/app";
 import { watch } from "vue";
 import {
@@ -235,8 +238,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => schoolStore.isAiSchoolDomain,
-  (newVal) => {
+  // Пересобираем и для репетитора: у него свои названия пунктов
+  () => [schoolStore.isAiSchoolDomain, schoolStore.isTutor],
+  () => {
     dashboardMenu.value = [
       {
         title: "pages.dashboard.title",
@@ -248,7 +252,9 @@ watch(
       {
         title: schoolStore.isAiSchoolDomain
           ? "pages.users.title"
-          : "pages.users-groups.title",
+          : schoolStore.isTutor
+            ? "pages.users-groups.tutor_title"
+            : "pages.users-groups.title",
         icon: "pi pi-users",
         link: "/dashboard/users-groups",
         is_show: true,
@@ -303,11 +309,20 @@ watch(
         roles: [1, 2, 7],
       },
       {
-        title: "pages.school.title",
+        title: schoolStore.isTutor ? "pages.school.tutor_title" : "pages.school.title",
         icon: "pi pi-building-columns",
         link: "/dashboard/school",
         is_show: schoolStore.isAiSchoolDomain === false,
         roles: [1, 2, 3],
+      },
+      // Пошаговые инструкции. Пока есть только «Как создать курс» — для тех,
+      // кто создаёт курсы (суперадмин, владелец, методист)
+      {
+        title: "pages.help.title",
+        icon: "pi pi-question-circle",
+        link: "/dashboard/help",
+        is_show: schoolStore.isAiSchoolDomain === false,
+        roles: [1, 2, 7],
       },
 
       {
