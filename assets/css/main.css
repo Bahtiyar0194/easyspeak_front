@@ -5407,6 +5407,10 @@ a:focus-visible > .cover-card{
 .stepper-item.current .stepper-dot{
   @apply text-white border-transparent;
   background-image: linear-gradient(135deg, rgb(var(--corp)), rgb(var(--corp-second)));
+  /* Градиент на весь кружок, включая прозрачную рамку: иначе он повторяется
+     под рамкой и внутри круга виден квадратный стык */
+  background-origin: border-box;
+  background-repeat: no-repeat;
   box-shadow: 0 0 0 4px rgb(var(--corp) / 0.16), 0 8px 18px -6px rgb(var(--corp) / 0.6);
   transform: scale(1.06);
 }
