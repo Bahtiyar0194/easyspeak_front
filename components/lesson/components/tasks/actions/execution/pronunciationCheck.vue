@@ -16,6 +16,7 @@
       :progressPercentage="progressPercentage"
       :reStudyItems="reStudySentences"
       :taskResult="taskResult"
+      :translationLang="taskData.translation_lang"
     >
       <template v-slot:task_content>
         <div class="col-span-12">

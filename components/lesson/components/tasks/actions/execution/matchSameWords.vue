@@ -16,6 +16,7 @@
       :progressPercentage="progressPercentage"
       :reStudyItems="reStudySections"
       :taskResult="taskResult"
+      :translationLang="taskData.translation_lang"
     >
       <template v-slot:task_content>
         <!-- Статус: сколько осталось + таймер -->

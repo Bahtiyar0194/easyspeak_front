@@ -22,7 +22,14 @@
     <div v-if="props.isFinished === false" class="col-span-12">
       <div class="custom-grid">
         <div class="col-span-12">
-          <p class="mb-0 text-corp font-medium">{{ props.task.task_name }}</p>
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p class="mb-0 text-corp font-medium">{{ props.task.task_name }}</p>
+            <!-- Перевод не на языке сайта (курс того же языка, что и сайт) -->
+            <p v-if="otherTranslationLang" class="mb-0 text-inactive text-sm flex items-center gap-1.5">
+              <i class="pi pi-language" aria-hidden="true"></i>
+              {{ $t("pages.tasks.translate.learner_label", { lang: $t("pages.tasks.translate.langs." + props.translationLang) }) }}
+            </p>
+          </div>
         </div>
 
         <textViewer
@@ -212,7 +219,18 @@ const props = defineProps({
     type: Object,
     required: false,
   },
+  // Язык перевода слов и фраз (translation_lang из ответа сервера)
+  translationLang: {
+    type: String,
+    required: false,
+    default: "",
+  },
 });
+
+const { locale } = useI18n();
+const otherTranslationLang = computed(
+  () => !!props.translationLang && props.translationLang !== locale.value,
+);
 
 const tasks = inject("tasks");
 const completedTasksCount = inject("completedTasksCount");
