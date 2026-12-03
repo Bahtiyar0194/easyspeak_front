@@ -4680,10 +4680,11 @@ a:focus-visible > .cover-card{
   @apply bg-corp text-white;
 }
 
-/* Кнопки «вверх» у первого и «вниз» у последнего задания не нужны */
+/* Кнопки «вверх» у первого и «вниз» у последнего задания не нужны —
+   убираем совсем, чтобы не занимали место */
 .task-list > li:first-child .btn-up,
 .task-list > li:last-child .btn-down{
-  @apply invisible;
+  @apply hidden;
 }
 
 /* Материалы: текстовые блоки/таблицы — фиолетовая плитка, файлы — синяя */
