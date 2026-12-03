@@ -313,14 +313,14 @@ watch(
         is_show: schoolStore.isAiSchoolDomain === false,
         roles: [1, 2, 3],
       },
-      // Пошаговые инструкции. Пока есть только «Как создать курс» — для тех,
-      // кто создаёт курсы (суперадмин, владелец, методист)
+      // Пошаговые инструкции: курсы (суперадмин, владелец, методист),
+      // пользователи и группы (суперадмин, владелец, администратор)
       {
         title: "pages.help.title",
         icon: "pi pi-question-circle",
         link: "/dashboard/help",
         is_show: schoolStore.isAiSchoolDomain === false,
-        roles: [1, 2, 7],
+        roles: [1, 2, 3, 7],
       },
 
       {

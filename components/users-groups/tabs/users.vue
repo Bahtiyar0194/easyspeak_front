@@ -22,6 +22,7 @@
           <button
             type="button"
             class="btn btn-primary ml-auto"
+            data-tour="invite-user"
             @click="inviteModalIsVisible = true"
           >
             <i class="pi pi-user-plus" aria-hidden="true"></i>
@@ -300,7 +301,8 @@
         @submit.prevent="inviteUserSubmit"
         ref="inviteFormRef"
       >
-        <div class="custom-grid">
+        <!-- data-tour — цели инструкции «Как пригласить пользователя» (страница «Помощь») -->
+        <div class="custom-grid" data-tour="invite-form-contacts">
           <div class="col-span-12">
             <div class="form-group-border active">
               <i class="pi pi-user"></i>
@@ -371,11 +373,11 @@
         </div>
 
         <!-- Репетитор приглашает только учеников: роль не выбирается -->
-        <p v-if="schoolStore.isTutor" class="mt-2 mb-0 text-sm text-inactive">
+        <p v-if="schoolStore.isTutor" class="mt-2 mb-0 text-sm text-inactive" data-tour="invite-form-roles">
           <i class="pi pi-info-circle" aria-hidden="true"></i>
           {{ $t("pages.users.tutor_invites_learner") }}
         </p>
-        <div v-else class="mt-2">
+        <div v-else class="mt-2" data-tour="invite-form-roles">
           <label class="label-focus" :class="errors.roles_count && 'danger'">{{
             errors.roles_count
               ? errors.roles_count[0]
@@ -402,6 +404,7 @@
 
         <button
           class="btn btn-primary mt-4"
+          data-tour="invite-form-submit"
           :class="{ loading: pendingInvite }"
           :disabled="pendingInvite"
           type="submit"

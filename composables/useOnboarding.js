@@ -27,6 +27,33 @@ export const ONBOARDING_TOURS = {
       { key: "level", target: "add-level" },
     ],
   },
+  invite_user: {
+    route: "/dashboard/users-groups?tab=users",
+    scope: "/dashboard/users-groups",
+    steps: [
+      { key: "start", target: "invite-user", click: true },
+      { key: "contacts", target: "invite-form-contacts", wait: true },
+      { key: "roles", target: "invite-form-roles" },
+      { key: "save", target: "invite-form-submit", click: true },
+    ],
+  },
+  // Мастер из 4 шагов: каждый «Продолжить» проверяется сервером — следующий
+  // шаг инструкции ждёт, пока откроется следующий шаг мастера
+  create_group: {
+    route: "/dashboard/users-groups?tab=groups",
+    scope: "/dashboard/users-groups",
+    steps: [
+      { key: "start", target: "create-group", click: true },
+      { key: "details", target: "group-form-step-1", wait: true },
+      { key: "next", target: "group-form-submit", click: true },
+      { key: "schedule", target: "group-form-step-2", wait: true },
+      { key: "next", target: "group-form-submit", click: true },
+      { key: "members", target: "group-form-step-3", wait: true },
+      { key: "next", target: "group-form-submit", click: true },
+      { key: "summary", target: "group-form-step-4", wait: true },
+      { key: "save", target: "group-form-submit", click: true },
+    ],
+  },
 };
 
 // Разделы страницы «Помощь» и инструкции в них (roles — кому показывать)
@@ -36,6 +63,14 @@ export const HELP_SECTIONS = [
     icon: "pi pi-book",
     guides: [
       { tour: "create_course", icon: "pi pi-plus-circle", roles: [1, 2, 7] },
+    ],
+  },
+  {
+    key: "users_groups",
+    icon: "pi pi-users",
+    guides: [
+      { tour: "invite_user", icon: "pi pi-user-plus", roles: [1, 2, 3] },
+      { tour: "create_group", icon: "pi pi-users", roles: [1, 2, 3] },
     ],
   },
 ];

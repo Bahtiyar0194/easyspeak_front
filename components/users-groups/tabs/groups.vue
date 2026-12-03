@@ -28,6 +28,7 @@
             type="button"
             @click="openCreateModal()"
             class="btn btn-primary ml-auto"
+            data-tour="create-group"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.groups.create_group") }}
@@ -623,10 +624,13 @@
           class="mt-2"
           ref="createFormRef"
         >
+          <!-- data-tour — цели инструкции «Как создать группу» (страница «Помощь»):
+               шаг мастера виден только текущий, инструкция ждёт следующий -->
           <div
             v-for="(step, index) in newGroupSteps"
             :key="index"
             :class="currentStep === index + 1 ? 'block' : 'hidden'"
+            :data-tour="'group-form-step-' + (index + 1)"
           >
             <component
               v-if="step.component"
@@ -646,7 +650,7 @@
               {{ $t("back") }}
             </button>
 
-            <button class="btn btn-primary" type="submit">
+            <button class="btn btn-primary" type="submit" data-tour="group-form-submit">
               <template v-if="currentStep !== newGroupSteps.length">
                 <i class="pi pi-arrow-right"></i>
                 {{ $t("continue") }}
