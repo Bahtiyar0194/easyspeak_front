@@ -5363,8 +5363,11 @@ a:focus-visible > .cover-card{
 }
 
 /* ===== Шаги мастера (components/ui/steps.vue) ===== */
+/* Мягкая подложка, кружки шагов и линия прогресса в цвете школы */
 .stepper{
-  @apply mb-5 mt-2;
+  @apply mb-5 mt-1 px-3 py-4 sm:px-5 rounded-2xl border;
+  border-color: var(--surface-border);
+  background-color: var(--cell-tint);
 }
 
 .stepper-list{
@@ -5372,20 +5375,22 @@ a:focus-visible > .cover-card{
 }
 
 .stepper-item{
-  @apply relative flex-1 flex flex-col items-center gap-2 text-center min-w-0;
+  @apply relative flex-1 flex flex-col items-center gap-2.5 text-center min-w-0;
 }
 
-/* Соединительная линия от центра текущего кружка к центру следующего */
+/* Линия от кружка к следующему: серая дорожка, пройденная часть — градиент */
 .stepper-line{
-  @apply absolute top-[18px] h-0.5 rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden;
-  left: calc(50% + 24px);
-  right: calc(-50% + 24px);
+  @apply absolute top-[18px] h-1 rounded-full overflow-hidden;
+  left: calc(50% + 28px);
+  right: calc(-50% + 28px);
+  background-color: rgb(148 163 184 / 0.25);
 }
 
 .stepper-line::after{
   content: "";
-  @apply absolute inset-0 bg-success origin-left scale-x-0;
-  transition: transform 0.4s ease;
+  @apply absolute inset-0 rounded-full origin-left scale-x-0;
+  background-image: linear-gradient(90deg, rgb(var(--corp)), rgb(var(--corp-second)));
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .stepper-item.completed .stepper-line::after{
@@ -5393,22 +5398,28 @@ a:focus-visible > .cover-card{
 }
 
 .stepper-dot{
-  @apply relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold border-2 bg-active text-inactive;
-  border-color: var(--surface-border);
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  @apply relative z-10 w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold border-2 bg-active text-inactive;
+  border-color: rgb(148 163 184 / 0.35);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
+/* Текущий шаг: заливка градиентом, мягкое свечение */
 .stepper-item.current .stepper-dot{
-  @apply bg-corp text-white border-transparent;
-  box-shadow: 0 0 0 5px rgb(var(--corp) / 0.18);
+  @apply text-white border-transparent;
+  background-image: linear-gradient(135deg, rgb(var(--corp)), rgb(var(--corp-second)));
+  box-shadow: 0 0 0 4px rgb(var(--corp) / 0.16), 0 8px 18px -6px rgb(var(--corp) / 0.6);
+  transform: scale(1.06);
 }
 
+/* Пройденный шаг: светлая заливка и галочка в цвете школы */
 .stepper-item.completed .stepper-dot{
-  @apply bg-success text-white border-transparent;
+  @apply text-corp border-transparent;
+  background-color: rgb(var(--corp) / 0.14);
 }
 
 .stepper-label{
   @apply text-xs md:text-sm font-medium text-inactive leading-snug px-1 max-w-[12rem];
+  transition: color 0.3s ease;
 }
 
 .stepper-item.current .stepper-label{
@@ -5421,7 +5432,12 @@ a:focus-visible > .cover-card{
 
 /* Подпись текущего шага — только на телефоне */
 .stepper-current{
-  @apply hidden mb-0 mt-3 text-sm text-inactive text-center;
+  @apply hidden mb-0 mt-3 pt-3 text-sm text-inactive text-center border-t;
+  border-color: var(--surface-border);
+}
+
+.stepper-current b{
+  @apply text-active;
 }
 
 @media (max-width: 639px) {
@@ -5436,17 +5452,24 @@ a:focus-visible > .cover-card{
 
 /* Много шагов — компактнее и на компьютере */
 .stepper.compact .stepper-dot{
-  @apply w-8 h-8 text-xs;
+  @apply w-9 h-9 text-xs;
 }
 
 .stepper.compact .stepper-line{
   @apply top-4;
-  left: calc(50% + 22px);
-  right: calc(-50% + 22px);
+  left: calc(50% + 24px);
+  right: calc(-50% + 24px);
 }
 
 .stepper.compact .stepper-label{
   @apply text-xs;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepper-line::after,
+  .stepper-dot{
+    transition: none;
+  }
 }
 
 /* Роль пользователя — мягкая «таблетка» без яркой обводки */
