@@ -327,6 +327,9 @@
             $t("pages.tasks.translate.from_the_current_lang_to_the_main_lang")
           }}</span>
         </label>
+        <p class="text-inactive text-sm mb-0">
+          {{ $t("pages.tasks.translate.note") }}
+        </p>
       </div>
     </div>
     <div v-if="props.showMissingWordsOptions" class="col-span-12">

@@ -112,6 +112,12 @@
             <p v-if="taskData?.options.show_transcription" class="mb-0 text-inactive">
               [{{ currentWord?.transcription }}]
             </p>
+
+            <!-- Перевод не на языке сайта (курс того же языка, что и сайт) -->
+            <p v-if="otherTranslationLang" class="mb-0 text-inactive text-sm flex items-center gap-1.5">
+              <i class="pi pi-language" aria-hidden="true"></i>
+              {{ $t("pages.tasks.translate.learner_label", { lang: $t("pages.tasks.translate.langs." + taskData.translation_lang) }) }}
+            </p>
           </div>
         </div>
 
@@ -207,6 +213,11 @@ const errors = ref([]);
 
 const showTaskTimer = ref(false);
 const taskData = ref(null);
+const { locale } = useI18n();
+// Язык перевода отличается от языка сайта — подсказать ученику, почему
+const otherTranslationLang = computed(
+  () => !!taskData.value?.translation_lang && taskData.value.translation_lang !== locale.value
+);
 const materials = ref([]);
 const showMaterialsOption = ref("");
 const showMaterialsBeforeTask = ref(false);
