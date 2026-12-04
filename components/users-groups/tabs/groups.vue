@@ -542,6 +542,14 @@
             {{ $t("pages.schedule.show_schedule") }}
           </button>
 
+          <!-- Сводка успеваемости: учитель группы и администрация -->
+          <roleProvider :roles="[1, 2, 3, 4]">
+            <button type="button" class="btn btn-light" @click="openSummaryModal">
+              <i class="pi pi-chart-bar" aria-hidden="true"></i>
+              {{ $t("pages.groups.performance.title") }}
+            </button>
+          </roleProvider>
+
           <roleProvider :roles="[1, 2, 3]">
             <button
               type="button"
@@ -877,6 +885,28 @@
   </modal>
 
   <modal
+    :show="summaryModalIsVisible"
+    :onClose="() => closeModal('summary')"
+    :className="'modal-6xl'"
+    :showLoader="pendingSummary"
+    :showPendingText="true"
+    :closeOnClickSelf="true"
+  >
+    <template v-slot:header_content>
+      <h4>
+        {{ currentGroup?.group_name }} — {{ $t("pages.groups.performance.title") }}
+      </h4>
+    </template>
+    <template v-if="currentGroup" v-slot:body_content>
+      <groupSummary
+        :groupId="currentGroup.group_id"
+        @pending="(value) => (pendingSummary = value)"
+        @openLearner="openLearnerFromSummary"
+      />
+    </template>
+  </modal>
+
+  <modal
     :show="gradeModalIsVisible"
     :onClose="() => closeModal('grade')"
     :className="gradeModalClass"
@@ -905,6 +935,7 @@
 <script setup>
 import { useRouter } from "nuxt/app";
 import modal from "../../ui/modal.vue";
+import groupSummary from "../groupSummary.vue";
 import subscription from "../../ui/subscription.vue";
 import scheduleGrid from "../../schedule/scheduleGrid.vue";
 import listSkeleton from "../../ui/listSkeleton.vue";
@@ -1512,6 +1543,23 @@ const editGroupSubmit = async () => {
     });
 };
 
+const summaryModalIsVisible = ref(false);
+const pendingSummary = ref(false);
+
+const openSummaryModal = () => {
+  groupModalIsVisible.value = false;
+  summaryModalIsVisible.value = true;
+};
+
+// Строка сводки — успеваемость ученика по урокам (то же окно, что по клику
+// на ученика в карточке группы)
+const gradeFromSummary = ref(false);
+const openLearnerFromSummary = (learner) => {
+  summaryModalIsVisible.value = false;
+  gradeFromSummary.value = true;
+  getGrade(learner);
+};
+
 const openScheduleModal = () => {
   groupModalIsVisible.value = false;
   scheduleModalIsVisible.value = true;
@@ -1658,6 +1706,9 @@ const closeModal = (action) => {
   } else if (action === "schedule") {
     scheduleModalIsVisible.value = false;
     groupModalIsVisible.value = true;
+  } else if (action === "summary") {
+    summaryModalIsVisible.value = false;
+    groupModalIsVisible.value = true;
   } else if (action === "payments") {
     paymentsModalIsVisible.value = false;
     if (newPayments.value.length > 0) {
@@ -1681,8 +1732,11 @@ const closeModal = (action) => {
     currentMember.value = null;
     pendingGrade.value = false;
     userGrade.value = null;
-    // Успеваемость ничего не меняет — группу не перезагружаем
-    groupModalIsVisible.value = true;
+    // Успеваемость ничего не меняет — группу не перезагружаем.
+    // Открыли из сводки — туда и возвращаемся
+    if (gradeFromSummary.value) summaryModalIsVisible.value = true;
+    else groupModalIsVisible.value = true;
+    gradeFromSummary.value = false;
   } else {
     groupModalIsVisible.value = false;
     groupData.value = [];
