@@ -101,22 +101,23 @@
       </div>
     </div>
 
-    <!-- Форма оплаты: от неё зависит, кто отмечает оплаты -->
+    <!-- Форма оплаты: от неё зависит, кто отмечает оплаты.
+         Первой — «Наличными»: так работает большинство школ -->
     <div class="col-span-12">
       <p class="mb-2 font-medium">{{ $t("pages.payment.choose_a_payment_form") }}</p>
       <div class="grid sm:grid-cols-2 gap-2">
-        <label class="choice-card" :class="{ active: form.is_legal === '0' }">
-          <input v-model="form.is_legal" type="radio" value="0" name="is_legal" />
-          <span class="flex flex-col gap-0.5">
-            <b>{{ $t("pages.payment.forms.natural_person") }}</b>
-            <span class="text-xs text-inactive">{{ $t("pages.groups.natural_person_hint") }}</span>
-          </span>
-        </label>
         <label class="choice-card" :class="{ active: form.is_legal === '1' }">
           <input v-model="form.is_legal" type="radio" value="1" name="is_legal" />
           <span class="flex flex-col gap-0.5">
             <b>{{ $t("pages.payment.forms.legal_entity") }}</b>
             <span class="text-xs text-inactive">{{ $t("pages.groups.legal_entity_hint") }}</span>
+          </span>
+        </label>
+        <label class="choice-card" :class="{ active: form.is_legal === '0' }">
+          <input v-model="form.is_legal" type="radio" value="0" name="is_legal" />
+          <span class="flex flex-col gap-0.5">
+            <b>{{ $t("pages.payment.forms.natural_person") }}</b>
+            <span class="text-xs text-inactive">{{ $t("pages.groups.natural_person_hint") }}</span>
           </span>
         </label>
       </div>
@@ -186,7 +187,8 @@ const form = reactive({
   course_id: "",
   level_id: "",
   mentor_id: "",
-  is_legal: "0",
+  // Новая группа — «Оплата наличными» (оплаты отмечает администратор)
+  is_legal: "1",
   lesson_price: "",
   first_lesson_free: true,
 });
