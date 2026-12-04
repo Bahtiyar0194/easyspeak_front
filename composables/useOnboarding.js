@@ -12,6 +12,11 @@
 //     wait   — элемент появится после действия пользователя (сохранение,
 //              переход на другую страницу): ждём сколько нужно, а пока —
 //              только маленькая плашка, страница доступна целиком
+//     optional — кнопки может не быть (зависит от роли): тогда шаг пропускаем
+//
+// Инструкция без route запускается на своей странице (startTourHere), а не со
+// страницы «Помощь». auto — показывается сама при первом входе; закрыли её
+// раньше времени — тоже считается просмотренной, чтобы не показывать снова
 
 export const ONBOARDING_TOURS = {
   create_course: {
@@ -52,6 +57,26 @@ export const ONBOARDING_TOURS = {
       { key: "next", target: "group-form-submit", click: true },
       { key: "summary", target: "group-form-step-4", wait: true },
       { key: "save", target: "group-form-submit", click: true },
+    ],
+  },
+  // Видеоконференция: при первом входе и по кнопке «?» в шапке.
+  // На странице «Помощь» её нет — запускается только в самой конференции
+  conference: {
+    scope: "/dashboard/conference/",
+    auto: true,
+    steps: [
+      { key: "welcome" },
+      { key: "modes", target: "conf-modes" },
+      { key: "mic", target: "conf-mic" },
+      { key: "video", target: "conf-video" },
+      { key: "demo", target: "conf-demo", optional: true },
+      { key: "participants", target: "conf-participants" },
+      { key: "chat", target: "conf-chat" },
+      { key: "board", target: "conf-board" },
+      { key: "materials", target: "conf-materials" },
+      { key: "tasks", target: "conf-tasks", optional: true },
+      { key: "leave", target: "conf-leave" },
+      { key: "help", target: "conf-help" },
     ],
   },
 };
@@ -111,11 +136,33 @@ export const useOnboarding = () => {
     activeTour.value = { name, step: 0 };
   };
 
+  // Запустить на текущей странице. Шаги optional без кнопки на экране —
+  // пропускаем (их нет у этой роли)
+  const startTourHere = (name) => {
+    const tour = ONBOARDING_TOURS[name];
+    if (!tour) return;
+    const steps = tour.steps.filter(
+      (step) =>
+        !step.optional ||
+        [...document.querySelectorAll(`[data-tour="${step.target}"]`)].some(
+          (el) => el.getClientRects().length,
+        ),
+    );
+    activeTour.value = { name, step: 0, steps };
+  };
+
+  // Показать при первом входе: только если ещё не видел
+  const autoStartTour = async (name) => {
+    await load();
+    if (doneTours.value.includes(name) || activeTour.value) return;
+    startTourHere(name);
+  };
+
   const finishTour = async (completed) => {
     const name = activeTour.value?.name;
     activeTour.value = null;
-    if (completed && name) await mark(name);
+    if (name && (completed || ONBOARDING_TOURS[name]?.auto)) await mark(name);
   };
 
-  return { doneTours, activeTour, load, startTour, finishTour };
+  return { doneTours, activeTour, load, startTour, startTourHere, autoStartTour, finishTour };
 };

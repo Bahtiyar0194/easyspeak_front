@@ -2873,6 +2873,17 @@ img.img-loading{
   box-shadow: 0 0 0 1px var(--cell-border), 0 1px 3px rgb(15 23 42 / 0.12);
 }
 
+/* Кнопка инструкции рядом с переключателем: та же высота (рамка 1 + отступ 4 +
+   кнопка 28 + 4 + 1 = 42px) и та же подложка, только круглая */
+.conf-help{
+  @apply inline-flex items-center justify-center shrink-0 w-[40px] h-[40px] rounded-full text-lg duration-200;
+  border: 1px solid var(--cell-border);
+}
+
+.conf-help:hover{
+  @apply text-corp;
+}
+
 /* Экраны состояний: ожидание, завершена, ошибка, запрос доступа */
 .conf-state{
   @apply flex flex-col items-center justify-center gap-4 text-center px-6 py-12;
@@ -7989,8 +8000,28 @@ tr.row-highlight > td{
 }
 
 /* Окно над подсвеченным элементом — без рамки, его выделяет только затемнение вокруг */
+/* Подсвеченный элемент: тонкий контур в цвете школы и волна, которая
+   расходится от него и тает */
 .tour-spotlight{
   @apply fixed rounded-xl pointer-events-none;
+  box-shadow: 0 0 0 1.5px rgb(var(--corp) / 0.9);
+}
+
+.tour-spotlight::after{
+  content: "";
+  @apply absolute inset-0 rounded-[inherit];
+  animation: tour-wave 1.8s ease-out infinite;
+}
+
+@keyframes tour-wave{
+  0%{ box-shadow: 0 0 0 0 rgb(var(--corp) / 0.55); }
+  100%{ box-shadow: 0 0 0 14px rgb(var(--corp) / 0); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .tour-spotlight::after{
+    animation: none;
+  }
 }
 
 .tour-popover{

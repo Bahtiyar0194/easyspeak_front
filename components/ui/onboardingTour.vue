@@ -107,9 +107,11 @@ const viewport = ref({ w: 0, h: 0 });
 const tour = computed(() =>
   activeTour.value ? ONBOARDING_TOURS[activeTour.value.name] : null,
 );
+// Шаги этого запуска: без optional-шагов, кнопок которых нет на экране
+const steps = computed(() => activeTour.value?.steps || tour.value?.steps || []);
 const stepIndex = computed(() => activeTour.value?.step ?? 0);
-const total = computed(() => tour.value?.steps.length ?? 0);
-const current = computed(() => tour.value?.steps[stepIndex.value] ?? null);
+const total = computed(() => steps.value.length);
+const current = computed(() => steps.value[stepIndex.value] ?? null);
 const isLast = computed(() => stepIndex.value === total.value - 1);
 const textKey = computed(
   () => `guide.${activeTour.value?.name}.${current.value?.key}`,
@@ -121,7 +123,7 @@ const canGoBack = computed(
   () =>
     stepIndex.value > 0 &&
     !current.value?.wait &&
-    !tour.value?.steps[stepIndex.value - 1]?.click,
+    !steps.value[stepIndex.value - 1]?.click,
 );
 
 const shade = computed(() => {

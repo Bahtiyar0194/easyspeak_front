@@ -69,7 +69,8 @@
               }}</span>
             </h4>
           </div>
-          <div class="conf-modes" role="group">
+          <div class="flex items-center gap-2 shrink-0">
+          <div class="conf-modes" role="group" data-tour="conf-modes">
             <button
               v-for="(mode, modeIndex) in confModes"
               :key="modeIndex"
@@ -85,6 +86,19 @@
                 $t("pages.conference.mode." + mode.name)
               }}</span>
             </button>
+          </div>
+          <!-- Инструкция по конференции: в любой момент -->
+          <button
+            v-if="authUser"
+            type="button"
+            class="conf-help"
+            data-tour="conf-help"
+            :title="$t('guide.open')"
+            :aria-label="$t('guide.open')"
+            @click="startTourHere('conference')"
+          >
+            <i class="bi bi-question-lg" aria-hidden="true"></i>
+          </button>
           </div>
         </div>
       </div>
@@ -125,7 +139,7 @@
 
       <div v-if="authUser" class="db__footer__menu conf-toolbar">
         <!-- Микрофон: нажатие — вкл/выкл, стрелка — выбор устройства -->
-        <div class="ctrl-group">
+        <div class="ctrl-group" data-tour="conf-mic">
           <button
             type="button"
             class="ctrl"
@@ -192,7 +206,7 @@
         </div>
 
         <!-- Камера: нажатие — вкл/выкл, стрелка — эффекты и отражение -->
-        <div class="ctrl-group">
+        <div class="ctrl-group" data-tour="conf-video">
           <button
             type="button"
             class="ctrl"
@@ -316,6 +330,7 @@
           type="button"
           v-if="authUser.user_id === conference.mentor_id"
           class="ctrl"
+          data-tour="conf-demo"
           :class="{ on: isScreenSharing }"
           :aria-pressed="isScreenSharing"
           :title="
@@ -340,6 +355,7 @@
           type="button"
           class="ctrl"
           :title="$t('pages.conference.participants')"
+          data-tour="conf-participants"
           @click="participantsModalIsVisible = true"
         >
           <span class="ctrl-icon">
@@ -353,6 +369,7 @@
           type="button"
           class="ctrl"
           :title="$t('pages.conference.chat')"
+          data-tour="conf-chat"
           @click="messagesModalIsVisible = true"
         >
           <span class="ctrl-icon">
@@ -368,6 +385,7 @@
           type="button"
           class="ctrl"
           :title="$t('pages.conference.board')"
+          data-tour="conf-board"
           @click="drawingBoardModalIsVisible = true"
         >
           <span class="ctrl-icon"><i class="bi bi-easel2"></i></span>
@@ -379,6 +397,7 @@
           type="button"
           class="ctrl"
           :title="$t('materials.title')"
+          data-tour="conf-materials"
           @click="materialsModalIsVisible = true"
         >
           <span class="ctrl-icon">
@@ -395,6 +414,7 @@
           v-if="tasks.length > 0 || schoolStore.isAiSchoolDomain"
           class="ctrl"
           :title="$t('pages.tasks.title')"
+          data-tour="conf-tasks"
           @click="tasksModalIsVisible = true"
         >
           <span class="ctrl-icon">
@@ -412,6 +432,7 @@
           type="button"
           class="ctrl danger"
           :title="$t('pages.conference.leave.title')"
+          data-tour="conf-leave"
           @click="requestLeave()"
         >
           <span class="ctrl-icon"><i class="pi pi-sign-out"></i></span>
@@ -1985,6 +2006,7 @@ import materialViewer from "~/components/lesson/components/materialViewer.vue";
 import stickyBox from "~/components/ui/stickyBox.vue";
 import dropdownMenu from "~/components/ui/dropdownMenu.vue";
 import alert from "~/components/ui/alert.vue";
+import { useOnboarding } from "~/composables/useOnboarding";
 import levelCard from "~/components/levels/levelCard.vue";
 
 const { setCrumbLabels } = useCrumbLabels();
@@ -2151,6 +2173,20 @@ const canvasRef = ref(null);
 const bgImageRef = ref(null);
 
 const localStream = ref(null);
+
+// Инструкция по конференции: сама при первом входе (когда появилась панель
+// кнопок), потом — по кнопке «?» в шапке
+const { startTourHere, autoStartTour } = useOnboarding();
+let tourTimer = null;
+watch(
+  () => !!localStream.value && !!authUser.value,
+  (ready) => {
+    clearTimeout(tourTimer);
+    // Пауза — чтобы появились кнопки, зависящие от загрузки (задания)
+    if (ready) tourTimer = setTimeout(() => autoStartTour("conference"), 1500);
+  },
+);
+onBeforeUnmount(() => clearTimeout(tourTimer));
 const myStream = ref(null);
 const rawStream = ref(null);
 const screenStream = ref(null);
