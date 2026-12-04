@@ -2876,7 +2876,7 @@ img.img-loading{
 /* Кнопка инструкции рядом с переключателем: та же высота (рамка 1 + отступ 4 +
    кнопка 28 + 4 + 1 = 42px) и та же подложка, только круглая */
 .conf-help{
-  @apply inline-flex items-center justify-center shrink-0 w-[40px] h-[40px] rounded-full text-lg duration-200;
+  @apply inline-flex items-center justify-center shrink-0 w-[40px] h-[40px] rounded-full bg-active text-inactive text-lg duration-200;
   border: 1px solid var(--cell-border);
 }
 
@@ -7999,11 +7999,16 @@ tr.row-highlight > td{
   background-color: rgb(15 23 42 / 0.75);
 }
 
-/* Окно над подсвеченным элементом — без рамки, его выделяет только затемнение вокруг */
 /* Подсвеченный элемент: тонкий контур в цвете школы и волна, которая
-   расходится от него и тает */
+   расходится от него и тает. Без скругления — вырез в затемнении
+   прямоугольный, иначе в углах видны светлые квадраты */
 .tour-spotlight{
-  @apply fixed rounded-xl pointer-events-none;
+  @apply fixed pointer-events-none;
+  box-shadow: 0 0 0 1.5px rgb(var(--corp) / 0.45);
+}
+
+/* В тёмной теме бледный контур теряется — ярче */
+.dark .tour-spotlight{
   box-shadow: 0 0 0 1.5px rgb(var(--corp) / 0.9);
 }
 
