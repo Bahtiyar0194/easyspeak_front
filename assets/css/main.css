@@ -7851,6 +7851,32 @@ tr.row-highlight > td{
 .jr-result.bad{ @apply bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400; }
 .jr-result.none{ @apply text-inactive font-normal; }
 
+/* Итоговая строка: сводка и журнал — жирнее, на подложке шапки, с чертой сверху */
+.table table tfoot tr.perf-total td{
+  @apply px-3 py-2.5 text-sm font-semibold align-middle;
+  background-color: rgb(248 250 252);
+  border-top: 2px solid var(--surface-border);
+}
+
+.dark .table table tfoot tr.perf-total td{
+  background-color: rgb(15 23 42 / 0.6);
+}
+
+.payments-matrix tfoot tr.jr-total td{
+  @apply sticky bottom-0 font-semibold;
+  background-color: rgb(248 250 252);
+  border-top: 2px solid var(--surface-border);
+}
+
+.dark .payments-matrix tfoot tr.jr-total td{
+  background-color: rgb(15 23 42);
+}
+
+/* Ячейка с именем в итоговой строке журнала — поверх уроков при прокрутке */
+.payments-matrix tfoot tr.jr-total td.pm-name{
+  @apply z-20;
+}
+
 /* Есть задания, которые ждут проверки учителя */
 .jr-pending{
   @apply absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500;

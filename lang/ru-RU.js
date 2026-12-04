@@ -1268,6 +1268,11 @@ export default {
                 no_lessons: 'За этот период уроков не было.',
                 before_join: 'Урок был до вступления в группу',
                 cell_tasks: 'задания: {done} из {total}',
+                total: {
+                    row: 'Итого по группе',
+                    at_risk: '2+ подряд: {n}',
+                    active: 'активны: {n} из {total}'
+                },
                 excel: {
                     attended: 'Был на уроках',
                     held: 'Уроков проведено',

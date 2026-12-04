@@ -110,6 +110,26 @@
                 </td>
               </tr>
             </tbody>
+            <!-- Итог по уроку: сколько учеников было и средний результат -->
+            <tfoot>
+              <tr class="jr-total">
+                <td class="pm-name">{{ $t("pages.groups.performance.total.row") }}</td>
+                <td v-for="lesson in data.lessons" :key="lesson.conference_id">
+                  <template v-if="lessonTotals[lesson.conference_id].eligible">
+                    <span class="block text-xs font-semibold tabular-nums whitespace-nowrap">
+                      {{ lessonTotals[lesson.conference_id].present }} / {{ lessonTotals[lesson.conference_id].eligible }}
+                    </span>
+                    <span
+                      v-if="lessonTotals[lesson.conference_id].avg !== null"
+                      class="jr-result"
+                      :class="level(lessonTotals[lesson.conference_id].avg, 70, 50)"
+                      >{{ lessonTotals[lesson.conference_id].avg }}%</span
+                    >
+                  </template>
+                  <span v-else class="text-inactive">—</span>
+                </td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </template>
@@ -223,6 +243,53 @@
               </td>
             </tr>
           </tbody>
+          <!-- Итог по группе -->
+          <tfoot>
+            <tr class="perf-total">
+              <td>{{ $t("pages.groups.performance.total.row") }}</td>
+              <td>
+                <template v-if="totals.attendance !== null">
+                  <span class="perf-chip" :class="level(totals.attendance, 80, 60)">{{ totals.attendance }}%</span>
+                  <span class="perf-sub">{{ totals.attended }} / {{ totals.held }}</span>
+                </template>
+                <span v-else class="text-inactive">—</span>
+              </td>
+              <td>
+                <span class="perf-sub !mt-0" :class="{ 'text-danger font-semibold': totals.atRisk }">
+                  {{ $t("pages.groups.performance.total.at_risk", { n: totals.atRisk }) }}
+                </span>
+              </td>
+              <td>
+                <span class="whitespace-nowrap">{{ totals.tasksDone }} / {{ totals.tasksTotal }}</span>
+                <span v-if="totals.tasksPending" class="perf-sub">
+                  {{ $t("pages.groups.performance.pending", { n: totals.tasksPending }) }}
+                </span>
+              </td>
+              <td>
+                <span
+                  v-if="totals.avgResult !== null"
+                  class="perf-chip"
+                  :class="level(totals.avgResult, 70, 50)"
+                  >{{ totals.avgResult }}%</span
+                >
+                <span v-else class="text-inactive">—</span>
+              </td>
+              <td>
+                <div class="flex items-center gap-2 min-w-[7rem]">
+                  <div class="perf-bar">
+                    <div :style="{ width: totals.program + '%' }"></div>
+                  </div>
+                  <span class="text-xs tabular-nums">{{ totals.program }}%</span>
+                </div>
+              </td>
+              <td class="whitespace-nowrap">
+                <span class="perf-sub !mt-0">
+                  {{ $t("pages.groups.performance.total.active", { n: totals.active, total: totals.learners }) }}
+                </span>
+              </td>
+              <td v-if="data.show_payments" class="tabular-nums">{{ totals.paidAhead }}</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
 
@@ -302,6 +369,51 @@ const sorted = computed(() => {
     if (typeof x === "string") return x.localeCompare(y, locale.value) * dir;
     return (x - y) * dir;
   });
+});
+
+// ---------- Итог по группе ----------
+const avg = (values) => {
+  const list = values.filter((v) => v !== null && v !== undefined);
+  return list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length) : null;
+};
+
+// Сводка: посещаемость — по всем визитам (а не среднее процентов), результат и
+// программа — среднее по ученикам, «в зоне риска» — 2+ пропуска подряд
+const totals = computed(() => {
+  const learners = data.value?.learners || [];
+  const sum = (key) => learners.reduce((acc, l) => acc + (l[key] || 0), 0);
+  const held = sum("held");
+  const attended = sum("attended");
+  return {
+    learners: learners.length,
+    held,
+    attended,
+    attendance: held ? Math.round((attended / held) * 100) : null,
+    atRisk: learners.filter((l) => l.held && l.missed_in_row >= 2).length,
+    tasksDone: sum("tasks_done"),
+    tasksTotal: sum("tasks_total"),
+    tasksPending: sum("tasks_pending"),
+    avgResult: avg(learners.map((l) => l.avg_result)),
+    program: avg(learners.map((l) => l.program_percent)) ?? 0,
+    active: learners.filter((l) => l.last_activity && daysAgo(l.last_activity) <= STALE_DAYS).length,
+    paidAhead: sum("paid_ahead"),
+  };
+});
+
+// Журнал: по каждому уроку — сколько было из тех, кто уже был в группе,
+// и средний результат тех, кто сдавал задания
+const lessonTotals = computed(() => {
+  const out = {};
+  const learners = data.value?.learners || [];
+  for (const lesson of data.value?.lessons || []) {
+    const cells = learners.map((l) => l.cells[lesson.conference_id]).filter(Boolean);
+    out[lesson.conference_id] = {
+      eligible: cells.length,
+      present: cells.filter((c) => c.attended).length,
+      avg: avg(cells.map((c) => c.avg_result)),
+    };
+  }
+  return out;
 });
 
 // Хорошо / внимание / плохо по порогам
@@ -394,6 +506,17 @@ const paint = (cell, tone) => {
 };
 
 // Шапка листа: название группы, период, строка заголовков таблицы
+// Итоговая строка листа: жирная, на подложке шапки, черта сверху
+const styleTotal = (row) => {
+  row.font = { bold: true };
+  row.eachCell({ includeEmpty: true }, (cell) => {
+    if (!cell.fill) {
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: XL.head } };
+    }
+    cell.border = { top: { style: "medium", color: { argb: XL.border } } };
+  });
+};
+
 const sheetHead = (sheet, columns, titles) => {
   sheet.addRow([titles[0]]).font = { bold: true, size: 14 };
   sheet.addRow([titles[1]]).font = { color: { argb: XL.muted } };
@@ -475,6 +598,28 @@ const exportExcel = async () => {
       }
     });
 
+    // Итог по группе
+    const tt = totals.value;
+    const totalValues = [
+      p("total.row"),
+      percent(tt.attendance),
+      tt.attended,
+      tt.held,
+      p("total.at_risk", { n: tt.atRisk }),
+      tt.tasksDone,
+      tt.tasksTotal,
+      tt.tasksPending,
+      percent(tt.avgResult),
+      percent(tt.program),
+      p("total.active", { n: tt.active, total: tt.learners }),
+    ];
+    if (data.value.show_payments) totalValues.push(tt.paidAhead);
+    const totalRow = summary.addRow(totalValues);
+    [2, 9, 10].forEach((col) => (totalRow.getCell(col).numFmt = "0%"));
+    if (tt.attendance !== null) paint(totalRow.getCell(2), level(tt.attendance, 80, 60));
+    if (tt.avgResult !== null) paint(totalRow.getCell(9), level(tt.avgResult, 70, 50));
+    styleTotal(totalRow);
+
     // ----- Лист «Журнал»: ученики × уроки -----
     const journal = book.addWorksheet(p("views.journal"));
     sheetHead(
@@ -509,6 +654,23 @@ const exportExcel = async () => {
         }
       });
     });
+
+    // Итог по уроку: «8 / 10 · 75%»
+    const journalTotal = journal.addRow([
+      p("total.row"),
+      ...data.value.lessons.map((lesson) => {
+        const lt = lessonTotals.value[lesson.conference_id];
+        if (!lt.eligible) return "—";
+        return `${lt.present} / ${lt.eligible}` + (lt.avg !== null ? ` · ${lt.avg}%` : "");
+      }),
+    ]);
+    data.value.lessons.forEach((lesson, i) => {
+      const lt = lessonTotals.value[lesson.conference_id];
+      const cell = journalTotal.getCell(i + 2);
+      cell.alignment = { horizontal: "center" };
+      if (lt.avg !== null) paint(cell, level(lt.avg, 70, 50));
+    });
+    styleTotal(journalTotal);
 
     journal.addRow([]);
     journal.addRow([p("excel.journal_legend")]).font = { color: { argb: XL.muted }, italic: true };
