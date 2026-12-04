@@ -2397,7 +2397,7 @@ img.img-loading{
 }
 
 .modal{
-  @apply bg-active p-6 shadow-md rounded-xl duration-200 w-full relative overflow-hidden;
+  @apply bg-active p-6 shadow-md rounded-xl duration-200 w-full relative overflow-hidden min-h-40;
   transform: translateY(-1.25rem) scale(0.985);
   border: 1px solid var(--surface-border);
   box-shadow: var(--shadow-strong);
