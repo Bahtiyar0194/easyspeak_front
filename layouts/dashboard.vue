@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="db__header">
+    <div class="db__header" :class="{ 'is-scrolled': contentScrolled }">
       <div>
         <nuxt-link :to="localePath('/dashboard')" :aria-label="$t('pages.dashboard.title')">
           <schoolLogo />
@@ -76,7 +76,7 @@
           </div>
         </template>
       </client-only>
-      <div class="db__content">
+      <div class="db__content" @scroll.passive="onContentScroll">
         <div v-if="hasAccess" class="custom-grid">
           <div class="col-span-12">
             <breadcrumb />
@@ -128,6 +128,12 @@ import {
 const authUser = useSanctumUser();
 const schoolStore = useSchoolStore();
 const menuWrapper = ref(null);
+
+// Тень под шапкой, когда контент прокручен
+const contentScrolled = ref(false);
+const onContentScroll = (event) => {
+  contentScrolled.value = event.target.scrollTop > 8;
+};
 const showMenu = ref(false);
 const route = useRoute();
 

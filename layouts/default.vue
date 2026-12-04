@@ -277,6 +277,27 @@ const footerDocuments = [
   background: rgb(15 23 42 / 0.72);
 }
 
+/* Без размытия (старый браузер или «уменьшить прозрачность») — сплошной фон */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: #fff;
+  }
+  :global(.dark .site-header) {
+    background: #1e293b;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  :global(.dark .site-header) {
+    background: #1e293b;
+  }
+}
+
 .site-header.is-scrolled,
 .site-header.menu-open {
   border-bottom-color: var(--surface-border);
@@ -369,7 +390,7 @@ const footerDocuments = [
   height: var(--hh);
   padding-top: 0;
   padding-bottom: 0;
-  padding-left: 3px;
+  padding-left: 4px;
   border-radius: 0.8rem;
 }
 
