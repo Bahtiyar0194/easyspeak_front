@@ -899,6 +899,7 @@
     </template>
     <template v-if="currentGroup" v-slot:body_content>
       <groupSummary
+        :key="summaryKey"
         :groupId="currentGroup.group_id"
         :groupName="currentGroup.group_name"
         @pending="(value) => (pendingSummary = value)"
@@ -1548,7 +1549,12 @@ const editGroupSubmit = async () => {
 const summaryModalIsVisible = ref(false);
 const pendingSummary = ref(false);
 
+// Каждое открытие из карточки группы — свежие данные. Возврат из окна
+// ученика ключ не меняет: вкладка, период и сортировка остаются
+const summaryKey = ref(0);
+
 const openSummaryModal = () => {
+  summaryKey.value++;
   groupModalIsVisible.value = false;
   summaryModalIsVisible.value = true;
 };

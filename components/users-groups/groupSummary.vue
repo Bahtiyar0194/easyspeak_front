@@ -695,19 +695,35 @@ const exportExcel = async () => {
   }
 };
 
+// Номер запроса: ответ по прошлой группе, пришедший позже, не перезапишет текущую
+let requestId = 0;
+
 const load = async () => {
+  const id = ++requestId;
   pending.value = true;
   try {
     const response = await $axiosPlugin.get("groups/summary/" + props.groupId, {
       params: periodRange(),
     });
+    if (id !== requestId) return;
     data.value = response.data;
   } catch (e) {
+    if (id !== requestId) return;
     data.value = data.value || { held: 0, show_payments: false, learners: [] };
   } finally {
-    pending.value = false;
+    if (id === requestId) pending.value = false;
   }
 };
 
 onMounted(load);
+
+// Окно не уничтожает содержимое при закрытии — компонент живёт дальше.
+// Открыли другую группу: сбрасываем данные прошлой и грузим заново
+watch(
+  () => props.groupId,
+  () => {
+    data.value = null;
+    load();
+  },
+);
 </script>
