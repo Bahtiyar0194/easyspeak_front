@@ -412,6 +412,8 @@ const props = defineProps({
   courses: { type: Array, default: () => [] },
   level: { type: Object, default: null },
   userId: { type: [Number, String], required: true },
+  // Открыть сразу задания этого урока (клетка журнала группы)
+  startLessonId: { type: [Number, String], default: null },
 });
 
 // size — класс ширины окна для текущего шага, pending — показать загрузку
@@ -520,6 +522,21 @@ const goToTasks = () => {
   emit("size", WIDE);
   activeTask.value = null;
 };
+
+// Журнал группы: сразу раздел и урок, если урок есть в уровне
+onMounted(() => {
+  if (!props.startLessonId || !activeLevel.value?.sections) return;
+  for (const section of activeLevel.value.sections) {
+    const lesson = (section.lessons || []).find(
+      (item) => Number(item.lesson_id) === Number(props.startLessonId),
+    );
+    if (lesson) {
+      activeSection.value = section;
+      selectLesson(lesson);
+      return;
+    }
+  }
+});
 
 // Состояние задания: done | review (ждёт проверки учителя) | not_completed
 const taskState = (taskItem) => {

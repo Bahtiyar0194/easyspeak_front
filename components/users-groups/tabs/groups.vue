@@ -926,6 +926,7 @@
         mode="level"
         :level="{ ...userGrade, level_name: currentGroup.level.level_name }"
         :userId="currentMember.user_id"
+        :startLessonId="gradeStartLessonId"
         @size="(size) => (gradeModalClass = size)"
         @pending="(value) => (pendingGrade = value)"
       />
@@ -1554,9 +1555,12 @@ const openSummaryModal = () => {
 // Строка сводки — успеваемость ученика по урокам (то же окно, что по клику
 // на ученика в карточке группы)
 const gradeFromSummary = ref(false);
-const openLearnerFromSummary = (learner) => {
+// Клетка журнала — сразу задания этого урока
+const gradeStartLessonId = ref(null);
+const openLearnerFromSummary = (learner, lessonId = null) => {
   summaryModalIsVisible.value = false;
   gradeFromSummary.value = true;
+  gradeStartLessonId.value = lessonId;
   getGrade(learner);
 };
 
@@ -1737,6 +1741,7 @@ const closeModal = (action) => {
     if (gradeFromSummary.value) summaryModalIsVisible.value = true;
     else groupModalIsVisible.value = true;
     gradeFromSummary.value = false;
+    gradeStartLessonId.value = null;
   } else {
     groupModalIsVisible.value = false;
     groupData.value = [];
