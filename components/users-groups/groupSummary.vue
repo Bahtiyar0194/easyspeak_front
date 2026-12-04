@@ -23,6 +23,19 @@
         {{ $t("pages.groups.performance.held", { n: data.held }) }}
       </p>
 
+      <!-- Обе таблицы одним файлом: лист «Сводка» и лист «Журнал» -->
+      <button
+        v-if="data?.learners.length"
+        type="button"
+        class="btn btn-light btn-sm"
+        :class="{ loading: exporting }"
+        :disabled="exporting"
+        @click="exportExcel()"
+      >
+        <i class="bi bi-file-earmark-excel text-success" aria-hidden="true"></i>
+        {{ $t("export_to_xlsx") }}
+      </button>
+
       <div
         class="form-group-border select active label-active w-full sm:w-64"
         :class="{ 'sm:ml-auto': !data }"
@@ -71,31 +84,29 @@
                   </div>
                 </td>
                 <td v-for="lesson in data.lessons" :key="lesson.conference_id">
-                  <template v-for="cell in [learner.cells[lesson.conference_id]]" :key="lesson.conference_id">
-                    <!-- Урок до вступления в группу -->
-                    <span v-if="!cell" class="text-inactive" :title="$t('pages.groups.performance.before_join')">—</span>
-                    <button
-                      v-else
-                      type="button"
-                      class="jr-cell"
-                      :class="cell.attended ? 'present' : 'absent'"
-                      :title="cellTitle(cell)"
-                      @click="emit('openLearner', learner, lesson.lesson_id)"
+                  <!-- Урок до вступления в группу -->
+                  <span v-if="!learner.cells[lesson.conference_id]" class="text-inactive" :title="$t('pages.groups.performance.before_join')">—</span>
+                  <button
+                    v-else
+                    type="button"
+                    class="jr-cell"
+                    :class="learner.cells[lesson.conference_id].attended ? 'present' : 'absent'"
+                    :title="cellTitle(learner.cells[lesson.conference_id])"
+                    @click="emit('openLearner', learner, lesson.lesson_id)"
+                  >
+                    <i
+                      :class="learner.cells[lesson.conference_id].attended ? 'pi pi-check' : 'pi pi-times'"
+                      aria-hidden="true"
+                    ></i>
+                    <span
+                      v-if="learner.cells[lesson.conference_id].avg_result !== null"
+                      class="jr-result"
+                      :class="level(learner.cells[lesson.conference_id].avg_result, 70, 50)"
+                      >{{ learner.cells[lesson.conference_id].avg_result }}%</span
                     >
-                      <i
-                        :class="cell.attended ? 'pi pi-check' : 'pi pi-times'"
-                        aria-hidden="true"
-                      ></i>
-                      <span
-                        v-if="cell.avg_result !== null"
-                        class="jr-result"
-                        :class="level(cell.avg_result, 70, 50)"
-                        >{{ cell.avg_result }}%</span
-                      >
-                      <span v-else-if="cell.tasks_total" class="jr-result none">0/{{ cell.tasks_total }}</span>
-                      <span v-if="cell.tasks_pending" class="jr-pending" aria-hidden="true"></span>
-                    </button>
-                  </template>
+                    <span v-else-if="learner.cells[lesson.conference_id].tasks_total" class="jr-result none">0/{{ learner.cells[lesson.conference_id].tasks_total }}</span>
+                    <span v-if="learner.cells[lesson.conference_id].tasks_pending" class="jr-pending" aria-hidden="true"></span>
+                  </button>
                 </td>
               </tr>
             </tbody>
@@ -238,6 +249,8 @@ import sortTableHead from "../ui/sortTableHead.vue";
 
 const props = defineProps({
   groupId: { type: [Number, String], required: true },
+  // Для заголовка и имени файла выгрузки
+  groupName: { type: String, default: "" },
 });
 // pending — окно показывает свой индикатор загрузки
 const emit = defineEmits(["openLearner", "pending"]);
@@ -302,6 +315,15 @@ const dateLocale = () => (locale.value === "kk" ? "kk-KZ" : "ru-RU");
 const formatDate = (value) =>
   parseDate(value).toLocaleDateString(dateLocale(), { day: "2-digit", month: "2-digit" });
 
+const formatDateTime = (value) =>
+  parseDate(value).toLocaleString(dateLocale(), {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 // Подсказка клетки: был ли, задания, проверка, результат
 const cellTitle = (cell) => {
   const parts = [
@@ -341,6 +363,175 @@ const periodRange = () => {
 };
 
 watch(pending, (value) => emit("pending", value));
+
+// ---------- Выгрузка в Excel ----------
+const exporting = ref(false);
+
+// Текст клетки журнала: «✓ 92%», «✗ 0/4», «—» (до вступления в группу)
+const journalText = (cell) => {
+  if (!cell) return "—";
+  let text = cell.attended ? "✓" : "✗";
+  if (cell.avg_result !== null) text += ` ${cell.avg_result}%`;
+  else if (cell.tasks_total) text += ` 0/${cell.tasks_total}`;
+  if (cell.tasks_pending) text += " *";
+  return text;
+};
+
+// Цвета Excel — те же, что на экране (зелёный / жёлтый / красный)
+const XL = {
+  good: { fill: "FFDCFCE7", font: "FF15803D" },
+  warn: { fill: "FFFEF3C7", font: "FFB45309" },
+  bad: { fill: "FFFEE2E2", font: "FFB91C1C" },
+  head: "FFF1F5F9",
+  border: "FFE2E8F0",
+  muted: "FF94A3B8",
+};
+
+const paint = (cell, tone) => {
+  if (!tone) return;
+  cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: XL[tone].fill } };
+  cell.font = { ...(cell.font || {}), color: { argb: XL[tone].font }, bold: true };
+};
+
+// Шапка листа: название группы, период, строка заголовков таблицы
+const sheetHead = (sheet, columns, titles) => {
+  sheet.addRow([titles[0]]).font = { bold: true, size: 14 };
+  sheet.addRow([titles[1]]).font = { color: { argb: XL.muted } };
+  sheet.addRow([]);
+  const row = sheet.addRow(columns);
+  row.font = { bold: true };
+  row.alignment = { vertical: "middle", wrapText: true };
+  row.eachCell((cell) => {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: XL.head } };
+    cell.border = { bottom: { style: "thin", color: { argb: XL.border } } };
+  });
+  // Имена и заголовки остаются на месте при прокрутке
+  sheet.views = [{ state: "frozen", xSplit: 1, ySplit: 4 }];
+};
+
+const exportExcel = async () => {
+  if (!data.value) return;
+  exporting.value = true;
+  try {
+    // Библиотека большая — грузим только при выгрузке
+    const ExcelJS = (await import("exceljs")).default;
+    const p = (key, params) => t("pages.groups.performance." + key, params);
+    const titles = [
+      props.groupName,
+      p("period.title") + ": " + p("period." + period.value) + " · " + p("held", { n: data.value.held }),
+    ];
+    const learners = sorted.value;
+    const percent = (value) => (value === null || value === undefined ? null : value / 100);
+    const book = new ExcelJS.Workbook();
+
+    // ----- Лист «Сводка»: числа — числами, проценты — в формате 0% -----
+    const summary = book.addWorksheet(p("views.summary"));
+    const columns = [
+      p("cols.learner"),
+      p("cols.attendance"),
+      p("excel.attended"),
+      p("excel.held"),
+      p("cols.missed"),
+      p("excel.tasks_done"),
+      p("excel.tasks_total"),
+      p("excel.tasks_pending"),
+      p("cols.avg"),
+      p("cols.program"),
+      p("cols.last"),
+    ];
+    if (data.value.show_payments) columns.push(p("cols.paid"));
+    sheetHead(summary, columns, titles);
+    summary.columns = columns.map((_, i) => ({ width: i === 0 ? 30 : i === 10 ? 20 : 14 }));
+
+    learners.forEach((l) => {
+      const values = [
+        `${l.last_name} ${l.first_name}`,
+        l.held ? percent(l.attendance_percent) : null,
+        l.attended,
+        l.held,
+        l.held ? l.missed_in_row : null,
+        l.tasks_done,
+        l.tasks_total,
+        l.tasks_pending,
+        percent(l.avg_result),
+        percent(l.program_percent),
+        // Текстом «04.12.2026, 11:40» — без сдвига часового пояса
+        l.last_activity ? formatDateTime(l.last_activity) : p("never"),
+      ];
+      if (data.value.show_payments) values.push(l.paid_ahead);
+      const row = summary.addRow(values);
+
+      [2, 9, 10].forEach((col) => (row.getCell(col).numFmt = "0%"));
+      if (l.held) {
+        paint(row.getCell(2), level(l.attendance_percent, 80, 60));
+        paint(row.getCell(5), l.missed_in_row >= 2 ? "bad" : l.missed_in_row === 1 ? "warn" : "good");
+      }
+      if (l.avg_result !== null) paint(row.getCell(9), level(l.avg_result, 70, 50));
+      if (!l.last_activity || daysAgo(l.last_activity) > STALE_DAYS) {
+        row.getCell(11).font = { color: { argb: XL.bad.font } };
+      }
+      if (data.value.show_payments && l.paid_ahead === 0) {
+        row.getCell(12).font = { color: { argb: XL.bad.font }, bold: true };
+      }
+    });
+
+    // ----- Лист «Журнал»: ученики × уроки -----
+    const journal = book.addWorksheet(p("views.journal"));
+    sheetHead(
+      journal,
+      [
+        p("cols.learner"),
+        ...data.value.lessons.map((lesson) => `${formatDate(lesson.start_time)}\n${lesson.lesson_name}`),
+      ],
+      titles,
+    );
+    journal.getRow(4).height = 32;
+    journal.columns = [{ width: 30 }, ...data.value.lessons.map(() => ({ width: 14 }))];
+
+    learners.forEach((l) => {
+      const row = journal.addRow([
+        `${l.last_name} ${l.first_name}`,
+        ...data.value.lessons.map((lesson) => journalText(l.cells[lesson.conference_id])),
+      ]);
+      data.value.lessons.forEach((lesson, i) => {
+        const cell = row.getCell(i + 2);
+        const value = l.cells[lesson.conference_id];
+        cell.alignment = { horizontal: "center" };
+        if (!value) {
+          cell.font = { color: { argb: XL.muted } };
+        } else if (value.avg_result !== null) {
+          // Есть результат — цвет по результату, как на экране
+          paint(cell, level(value.avg_result, 70, 50));
+        } else if (!value.attended) {
+          paint(cell, "bad");
+        } else {
+          cell.font = { color: { argb: XL.good.font }, bold: true };
+        }
+      });
+    });
+
+    journal.addRow([]);
+    journal.addRow([p("excel.journal_legend")]).font = { color: { argb: XL.muted }, italic: true };
+
+    const today = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    // Символы, которых не бывает в именах файлов
+    const name = `${props.groupName} — ${p("title")} — ${stamp}`.replace(/[\\/:*?"<>|]+/g, " ").trim();
+
+    const buffer = await book.xlsx.writeBuffer();
+    const url = URL.createObjectURL(
+      new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name + ".xlsx";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } finally {
+    exporting.value = false;
+  }
+};
 
 const load = async () => {
   pending.value = true;

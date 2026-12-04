@@ -900,6 +900,7 @@
     <template v-if="currentGroup" v-slot:body_content>
       <groupSummary
         :groupId="currentGroup.group_id"
+        :groupName="currentGroup.group_name"
         @pending="(value) => (pendingSummary = value)"
         @openLearner="openLearnerFromSummary"
       />
