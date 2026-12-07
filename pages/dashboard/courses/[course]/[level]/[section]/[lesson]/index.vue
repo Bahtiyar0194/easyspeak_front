@@ -210,6 +210,9 @@ const copyLessonModalIsVisible = ref(false);
 // Изучаемый язык курса — ИИ-объяснению материалов (распознавание речи)
 const courseTargetLang = ref("");
 provide("courseTargetLang", courseTargetLang);
+// Курс урока — по умолчанию для быстрого добавления слов и фраз из заданий
+const lessonCourseId = ref(null);
+provide("lessonCourseId", lessonCourseId);
 
 const tabs_data = computed(() => [
   {
@@ -285,6 +288,7 @@ const getLesson = async () => {
       lessonData.value = response.data.lesson;
       canEdit.value = response.data.course?.can_edit === true;
       courseTargetLang.value = response.data.course?.target_lang || "";
+      lessonCourseId.value = response.data.course?.course_id || null;
       courseIsAvailable.value =
         response.data.level.available_status.is_available;
       lessonIsAvailable.value =

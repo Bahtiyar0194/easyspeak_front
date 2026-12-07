@@ -1,18 +1,41 @@
 <template>
   <div class="custom-grid">
     <div class="col-span-12">
-      <button
-        type="button"
-        @click="showHideWordSearchFilter"
-        class="btn btn-light"
-      >
-        <i class="pi pi-search"></i>
-        {{
-          searchFilter === true
-            ? $t("hide_search_filter")
-            : $t("show_search_filter")
-        }}
-      </button>
+      <div class="btn-wrap">
+        <button
+          type="button"
+          @click="showHideWordSearchFilter"
+          class="btn btn-light"
+        >
+          <i class="pi pi-search"></i>
+          {{
+            searchFilter === true
+              ? $t("hide_search_filter")
+              : $t("show_search_filter")
+          }}
+        </button>
+        <!-- Нужного слова нет — добавить в словарь, не уходя из задания -->
+        <button
+          v-if="attributes.editable_courses?.length && !quickAddOpen"
+          type="button"
+          class="btn btn-outline-primary"
+          @click="quickAddOpen = true"
+        >
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          {{ $t("quick_add.open_word") }}
+        </button>
+      </div>
+    </div>
+
+    <div v-if="quickAddOpen" class="col-span-12">
+      <quickAdd
+        kind="word"
+        :courses="attributes.editable_courses"
+        :filterForm="searchFormRef"
+        :requireImage="props.selectOnlyWordsWithImage"
+        @added="onQuickAdded"
+        @close="quickAddOpen = false"
+      />
     </div>
 
     <div
@@ -251,6 +274,7 @@ import { debounceHandler } from "../../../../utils/debounceHandler";
 import multipleSelect from "../../../ui/multipleSelect.vue";
 import sortTableHead from "../../../ui/sortTableHead.vue";
 import tag from "../../../ui/tag.vue";
+import quickAdd from "./quickAdd.vue";
 
 const emit = defineEmits();
 
@@ -421,6 +445,33 @@ const addToWordsGroup = (word) => {
       );
     }
   }
+};
+
+// Быстрое добавление: новое или найденное слово сразу выбирается в задание
+const quickAddOpen = ref(false);
+const debounceRefresh = debounceHandler(() => getWords(), 600);
+// Слова сохраняются по несколько сразу — выбираем их одним обновлением,
+// иначе в разделе следующее событие затёрло бы предыдущее (props ещё старые)
+let quickBuffer = [];
+const flushQuickAdded = () => {
+  const current = props.selectWordsForSection ? props.selectedWords : selectedWords.value;
+  const fresh = quickBuffer.filter(
+    (word, i) =>
+      !current.some((w) => w.word_id === word.word_id) &&
+      quickBuffer.findIndex((x) => x.word_id === word.word_id) === i,
+  );
+  quickBuffer = [];
+  if (!fresh.length) return;
+  if (props.selectWordsForSection) {
+    emit("update:selectedWords", [...props.selectedWords, ...fresh]);
+  } else {
+    selectedWords.value = [...JSON.parse(JSON.stringify(selectedWords.value)), ...fresh];
+  }
+};
+const onQuickAdded = (word) => {
+  if (!quickBuffer.length) nextTick(flushQuickAdded);
+  quickBuffer.push(word);
+  debounceRefresh();
 };
 
 const deleteFromGroup = (word_id) => {

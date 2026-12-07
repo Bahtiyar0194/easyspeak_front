@@ -22,7 +22,7 @@
           <button
             type="button"
             class="btn btn-primary ml-auto"
-            @click="addModalIsVisible = true"
+            @click="openAddModal()"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.dictionary.add_word") }}
@@ -317,7 +317,7 @@
           <button
             type="button"
             class="btn btn-primary"
-            @click="addModalIsVisible = true"
+            @click="openAddModal()"
           >
             <i class="pi pi-plus" aria-hidden="true"></i>
             {{ $t("pages.dictionary.add_word") }}
@@ -365,6 +365,32 @@
       <div class="mt-2">
         <form @submit.prevent="addWordSubmit" ref="addFormRef">
           <div class="custom-grid">
+            <!-- Сначала курс: от его языка зависят автоперевод и озвучка -->
+            <div class="col-span-12">
+              <div class="form-group-border select active label-active">
+                <i class="pi pi-book"></i>
+                <select v-model="newCourseId" name="course_id">
+                  <option disabled value="">
+                    {{ $t("pages.courses.choose_a_course") }}
+                  </option>
+                  <option
+                    v-for="course in attributes.editable_courses"
+                    :key="course.course_id"
+                    :value="String(course.course_id)"
+                  >
+                    {{ course.course_name }}
+                  </option>
+                </select>
+                <label :class="{ 'label-error': errors.course_id }">
+                  {{
+                    errors.course_id
+                      ? errors.course_id[0]
+                      : $t("pages.courses.course")
+                  }}
+                </label>
+              </div>
+            </div>
+
             <div class="col-span-12">
               <div class="form-group-border active">
                 <i class="pi pi-align-left"></i>
@@ -374,6 +400,7 @@
                   name="word"
                   type="text"
                   placeholder=" "
+                  :disabled="!newCourseId"
                   @change="translateNew()"
                 />
                 <label :class="{ 'label-error': errors.word }">
@@ -385,7 +412,11 @@
 
               <!-- Автоперевод: что происходит и «Перевести заново» -->
               <div class="auto-translate-hint" aria-live="polite">
-                <span v-if="auto.translating" class="text-corp">
+                <span v-if="!newCourseId" class="text-inactive">
+                  <i class="pi pi-info-circle" aria-hidden="true"></i>
+                  {{ $t("pages.courses.choose_course_first") }}
+                </span>
+                <span v-else-if="auto.translating" class="text-corp">
                   <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
                   {{ $t("auto_translate.translating") }}
                 </span>
@@ -463,31 +494,6 @@
                     errors.word_ru
                       ? errors.word_ru[0]
                       : $t("pages.dictionary.translate.ru")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12">
-              <div class="form-group-border select active label-active">
-                <i class="pi pi-book"></i>
-                <select name="course_id" @change="newCourseId = Number($event.target.value); newWord.word && translateNew()">
-                  <option selected disabled value="">
-                    {{ $t("pages.courses.choose_a_course") }}
-                  </option>
-                  <option
-                    v-for="course in attributes.editable_courses"
-                    :key="course.course_id"
-                    :value="course.course_id"
-                  >
-                    {{ course.course_name }}
-                  </option>
-                </select>
-                <label :class="{ 'label-error': errors.course_id }">
-                  {{
-                    errors.course_id
-                      ? errors.course_id[0]
-                      : $t("pages.courses.course")
                   }}
                 </label>
               </div>
@@ -643,6 +649,29 @@
         <form @submit.prevent="editWordSubmit" ref="editFormRef">
           <div class="custom-grid">
             <div class="col-span-12">
+              <div class="form-group-border select active label-active">
+                <i class="pi pi-book"></i>
+                <select name="course_id" @change="word.course_id = Number($event.target.value)">
+                  <option
+                    v-for="course in attributes.editable_courses"
+                    :key="course.course_id"
+                    :value="course.course_id"
+                    :selected="word.course_id === course.course_id"
+                  >
+                    {{ course.course_name }}
+                  </option>
+                </select>
+                <label :class="{ 'label-error': errors.course_id }">
+                  {{
+                    errors.course_id
+                      ? errors.course_id[0]
+                      : $t("pages.courses.course")
+                  }}
+                </label>
+              </div>
+            </div>
+
+            <div class="col-span-12">
               <div class="form-group-border active">
                 <i class="pi pi-align-left"></i>
                 <input
@@ -739,29 +768,6 @@
               </div>
             </div>
 
-            <div class="col-span-12">
-              <div class="form-group-border select active label-active">
-                <i class="pi pi-book"></i>
-                <select name="course_id" @change="word.course_id = Number($event.target.value)">
-                  <option
-                    v-for="course in attributes.editable_courses"
-                    :key="course.course_id"
-                    :value="course.course_id"
-                    :selected="word.course_id === course.course_id"
-                  >
-                    {{ course.course_name }}
-                  </option>
-                </select>
-                <label :class="{ 'label-error': errors.course_id }">
-                  {{
-                    errors.course_id
-                      ? errors.course_id[0]
-                      : $t("pages.courses.course")
-                  }}
-                </label>
-              </div>
-            </div>
-
             <div class="col-span-12 lg:col-span-6">
               <previewFileInput
                 v-if="current_word_image"
@@ -852,6 +858,7 @@ import { debounceHandler } from "../../utils/debounceHandler";
 import multipleSelect from "../ui/multipleSelect.vue";
 import sortTableHead from "../ui/sortTableHead.vue";
 import { useAutoTranslate } from "~/composables/useAutoTranslate";
+import { defaultContentCourse, rememberContentCourse } from "~/utils/contentCourse";
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -873,7 +880,7 @@ const word = ref(null);
 const attributes = ref([]);
 // Добавлять можно, если есть свой курс (у школы — её курсы, у суперадмина — все)
 // Изучаемый язык курса — для озвучки (переводу курс передаётся отдельно)
-const newCourseId = ref(null);
+const newCourseId = ref("");
 const langOfCourse = (courseId) =>
   (attributes.value?.all_courses || []).find((c) => Number(c.course_id) === Number(courseId))?.target_lang || "";
 const canAdd = computed(() => (attributes.value?.editable_courses?.length || 0) > 0);
@@ -1030,8 +1037,21 @@ const translateNew = (force = false) =>
       if (result.kk != null) newWord.kk = result.kk;
       if (result.ru != null) newWord.ru = result.ru;
     },
-    { force, courseId: addFormRef.value?.course_id?.value || null },
+    { force, courseId: newCourseId.value || null },
   );
+
+// Курс сменили, когда слово уже введено, — переводим с языка нового курса
+watch(newCourseId, (id) => {
+  if (id && newWord.word.trim()) translateNew();
+});
+
+const openAddModal = () => {
+  newCourseId.value = defaultContentCourse(
+    attributes.value?.editable_courses,
+    searchFormRef.value,
+  );
+  addModalIsVisible.value = true;
+};
 
 // Редактирование: переводы молча не перезаписываем. Если слово изменили —
 // предлагаем обновить, по кнопке
@@ -1083,6 +1103,7 @@ const addWordSubmit = async () => {
   await $axiosPlugin
     .post("dictionary/add", formData)
     .then(() => {
+      rememberContentCourse(newCourseId.value);
       getWords();
       closeAddModal();
     })
@@ -1128,7 +1149,7 @@ const closeAddModal = () => {
   addModalIsVisible.value = false;
   pendingAdd.value = false;
   addFormRef.value?.reset();
-  newCourseId.value = null;
+  newCourseId.value = "";
   Object.assign(newWord, { word: "", transcription: "", kk: "", ru: "" });
   auto.reset();
   errors.value = [];

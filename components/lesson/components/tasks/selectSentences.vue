@@ -1,18 +1,40 @@
 <template>
   <div class="custom-grid">
     <div class="col-span-12">
-      <button
-        type="button"
-        @click="showHideSentenceSearchFilter"
-        class="btn btn-light"
-      >
-        <i class="pi pi-search"></i>
-        {{
-          searchFilter === true
-            ? $t("hide_search_filter")
-            : $t("show_search_filter")
-        }}
-      </button>
+      <div class="btn-wrap">
+        <button
+          type="button"
+          @click="showHideSentenceSearchFilter"
+          class="btn btn-light"
+        >
+          <i class="pi pi-search"></i>
+          {{
+            searchFilter === true
+              ? $t("hide_search_filter")
+              : $t("show_search_filter")
+          }}
+        </button>
+        <!-- Нужной фразы нет — добавить, не уходя из задания -->
+        <button
+          v-if="attributes.editable_courses?.length && !quickAddOpen"
+          type="button"
+          class="btn btn-outline-primary"
+          @click="quickAddOpen = true"
+        >
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          {{ $t("quick_add.open_sentence") }}
+        </button>
+      </div>
+    </div>
+
+    <div v-if="quickAddOpen" class="col-span-12">
+      <quickAdd
+        kind="sentence"
+        :courses="attributes.editable_courses"
+        :filterForm="searchFormRef"
+        @added="onQuickAdded"
+        @close="quickAddOpen = false"
+      />
     </div>
 
     <div
@@ -286,6 +308,7 @@ import { debounceHandler } from "../../../../utils/debounceHandler";
 import multipleSelect from "../../../ui/multipleSelect.vue";
 import sortTableHead from "../../../ui/sortTableHead.vue";
 import tag from "../../../ui/tag.vue";
+import quickAdd from "./quickAdd.vue";
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -437,6 +460,19 @@ const addToSentencesGroup = (sentence) => {
       (s) => s.sentence_id !== sentence.sentence_id,
     );
   }
+};
+
+// Быстрое добавление: новая или найденная фраза сразу выбирается в задание
+const quickAddOpen = ref(false);
+const debounceRefresh = debounceHandler(() => getSentences(), 600);
+const onQuickAdded = (sentence) => {
+  if (selectedSentences.value.some((s) => s.sentence_id === sentence.sentence_id)) return;
+  if (props.addAnswerType === true) sentence.answer_type = 0;
+  selectedSentences.value = [
+    ...JSON.parse(JSON.stringify(selectedSentences.value)),
+    sentence,
+  ];
+  debounceRefresh();
 };
 
 const deleteFromGroup = (sentence_id) => {
