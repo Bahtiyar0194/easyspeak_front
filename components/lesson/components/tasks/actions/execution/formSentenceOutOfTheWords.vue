@@ -209,6 +209,9 @@ const time = ref(0);
 const timeIsUp = ref(false);
 
 const maxWrongWordAttempts = ref(3);
+
+// Знаки, которые не входят в слова-кнопки (включая «ёлочки» и кавычки-лапки)
+const PUNCTUATION = /[{}|<>.,:;"“”«»!?\/]/g;
 const isWrong = ref(false);
 
 const sentencesLeft = computed(() => sentences.value.length);
@@ -318,21 +321,36 @@ const setSentence = () => {
         : currentSentence.value.sentence_translate,
     ).trim();
 
-    // Очищаем текущее предложение от знаков препинания
-    cleanedSentence.value = source
-      .toLocaleLowerCase(taskLocale())
-      .replace(/[{}|<>.,:;""!?\/]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+    // Слова для кнопок — без знаков препинания, для показа — как в оригинале.
+    // Токен только из знаков («|», «!», «?» через пробел) кнопкой не
+    // становится и прикрепляется к соседнему слову — иначе собранное
+    // предложение сдвигалось относительно оригинала
+    const words = [];
+    let prefix = "";
+    for (const token of source.split(/\s+/).filter(Boolean)) {
+      const clean = token.toLocaleLowerCase(taskLocale()).replace(PUNCTUATION, "");
+      if (!clean) {
+        if (words.length) words[words.length - 1].display += " " + token;
+        else prefix += token + " ";
+        continue;
+      }
+      words.push({ clean, display: prefix + token });
+      prefix = "";
+    }
+    // Предложение целиком из знаков — одна кнопка, чтобы задание не зависло
+    if (!words.length && source) {
+      words.push({ clean: source.toLocaleLowerCase(taskLocale()).replace(/\s+/g, ""), display: source });
+    }
 
-    cleanedSentenceWords.value = cleanedSentence.value
-      .split(" ")
-      .filter(Boolean)
+    cleanedSentence.value = words.map((w) => w.clean).join(" ");
+
+    cleanedSentenceWords.value = words
+      .map((w) => w.clean)
       .sort(() => Math.random() - 0.5);
 
     assembledWordsCount.value = 0;
 
-    originalSentence.value = source.split(/\s+/).filter(Boolean);
+    originalSentence.value = words.map((w) => w.display);
     displayedSentence.value = [];
     isComplete.value = false;
     isStarted.value = true;
