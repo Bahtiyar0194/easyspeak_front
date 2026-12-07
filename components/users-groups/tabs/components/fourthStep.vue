@@ -53,6 +53,11 @@
         <dt>{{ $t("pages.schedule.start_date") }}</dt>
         <dd>{{ formatDate(summary.start_date) }}</dd>
 
+        <template v-if="summary.start_lesson">
+          <dt>{{ $t("pages.groups.start_lesson.title") }}</dt>
+          <dd>{{ summary.start_lesson }}</dd>
+        </template>
+
         <dt>{{ $t("pages.schedule.lesson_days") }}</dt>
         <dd>
           <span v-if="summary.days?.length" class="flex flex-wrap gap-1.5">

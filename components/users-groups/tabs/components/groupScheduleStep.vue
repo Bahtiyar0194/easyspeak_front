@@ -12,6 +12,63 @@
       </div>
     </div>
 
+    <!-- Выше «Начать с урока»: от галочки зависит, какие уроки в списке -->
+    <div class="col-span-12">
+      <label class="custom-radio-checkbox">
+        <input
+          v-model="allConference"
+          type="checkbox"
+          name="all_lessons_is_conference"
+        />
+        <span>{{ $t("pages.lessons.all_lessons_is_conference") }}</span>
+      </label>
+      <p class="mt-1 mb-0 flex gap-1.5 text-xs text-inactive">
+        <i class="pi pi-exclamation-circle mt-0.5 shrink-0" aria-hidden="true"></i>
+        <span>{{ $t("pages.lessons.all_lessons_is_conference_hint") }}</span>
+      </p>
+    </div>
+
+    <!-- С какого урока начинается расписание. После первого прошедшего
+         урока группы не меняется — показываем как есть -->
+    <div v-if="startLocked" class="col-span-12">
+      <p class="mb-0 text-sm">
+        <i class="pi pi-flag text-corp text-xs" aria-hidden="true"></i>
+        {{ $t("pages.groups.start_lesson.title") }}:
+        <b>{{ lockedLabel }}</b>
+      </p>
+      <p class="mb-0 text-xs text-inactive">
+        {{ $t("pages.groups.start_lesson.locked") }}
+      </p>
+    </div>
+    <div v-else-if="lessonOptions.length" class="col-span-12">
+      <div class="form-group-border active">
+        <i class="pi pi-flag"></i>
+        <select v-model="startLessonId" name="start_lesson_id">
+          <option value="">{{ $t("pages.groups.start_lesson.from_first") }}</option>
+          <optgroup
+            v-for="section in lessonOptions"
+            :key="section.section_id"
+            :label="section.section_name"
+          >
+            <option
+              v-for="lesson in section.lessons"
+              :key="lesson.lesson_id"
+              :value="String(lesson.lesson_id)"
+            >
+              {{ lesson.number }}. {{ lesson.lesson_name }}
+            </option>
+          </optgroup>
+        </select>
+        <label :class="{ 'label-error': errs.start_lesson_id }">
+          {{ fieldError("start_lesson_id") || $t("pages.groups.start_lesson.question") }}
+        </label>
+      </div>
+      <p v-if="startLessonId" class="mt-1 mb-0 text-xs text-inactive">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        {{ $t("pages.groups.start_lesson.hint", { count: skippedCount }) }}
+      </p>
+    </div>
+
     <!-- Дни недели — кнопками -->
     <div class="col-span-12">
       <p class="mb-2 font-medium" :class="{ 'text-danger': errs.selected_day }">
@@ -109,17 +166,6 @@
         </label>
       </div>
     </div>
-
-    <div class="col-span-12">
-      <label class="custom-radio-checkbox">
-        <input
-          v-model="allConference"
-          type="checkbox"
-          name="all_lessons_is_conference"
-        />
-        <span>{{ $t("pages.lessons.all_lessons_is_conference") }}</span>
-      </label>
-    </div>
   </div>
 </template>
 
@@ -129,9 +175,11 @@ const props = defineProps({
   selectedDays: { type: Object, required: true },
   // Редактирование: данные группы; при создании — нет
   currentGroup: { type: Object, required: false, default: null },
+  // Уроки уровня с шага 1 — для «Начать с урока»
+  levelLessons: { type: Object, required: false, default: null },
 });
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
 
 // Шаги мастера получают ref внутри объекта (v-bind="step.props") — разворачиваем
@@ -144,6 +192,8 @@ const startDate = ref("");
 const scheduleOption = ref("only_future");
 const allConference = ref(false);
 
+const startLessonId = ref("");
+
 watch(
   group,
   (g) => {
@@ -151,9 +201,61 @@ watch(
     startDate.value = g.start_date || "";
     allConference.value = g.all_lessons_is_conference === 1;
     scheduleOption.value = "only_future";
+    startLessonId.value = g.start_lesson_id ? String(g.start_lesson_id) : "";
   },
   { immediate: true },
 );
+
+// ===== «Начать с урока» =====
+const lessons = computed(() => unref(props.levelLessons) || []);
+const startLocked = computed(() => isEdit.value && group.value?.start_lesson_locked === true);
+const lockedLabel = computed(() => {
+  const s = group.value?.start_lesson;
+  return s ? `${s.section_name} · ${s.lesson_name}` : t("pages.groups.start_lesson.from_first");
+});
+
+// В расписание попадают только уроки с учителем, если не отмечено «все
+// уроки — конференции», — их и предлагаем. Сгруппированы по разделам
+const lessonOptions = computed(() => {
+  const sections = [];
+  let number = 0;
+  for (const lesson of lessons.value) {
+    number++;
+    if (!allConference.value && !lesson.is_conference) continue;
+    let section = sections[sections.length - 1];
+    if (!section || section.section_id !== lesson.section_id) {
+      section = { section_id: lesson.section_id, section_name: lesson.section_name, lessons: [] };
+      sections.push(section);
+    }
+    section.lessons.push({ ...lesson, number });
+  }
+  return sections;
+});
+
+// Выбранного урока нет среди вариантов (сменили уровень или сняли «все
+// уроки — конференции») — с первого урока
+watch(lessonOptions, (sections) => {
+  // Список ещё не загружен — выбор не трогаем
+  if (!startLessonId.value || !lessons.value.length) return;
+  const exists = sections.some((s) =>
+    s.lessons.some((l) => String(l.lesson_id) === startLessonId.value),
+  );
+  if (!exists) startLessonId.value = "";
+});
+
+// Мастер создания закрыли (список уроков очищен) — новая группа с первого урока
+watch(lessons, (list) => {
+  if (!list.length && !isEdit.value) startLessonId.value = "";
+});
+
+// Сколько уроков уровня останется до стартового — их не будет в расписании
+const skippedCount = computed(() => {
+  const index = lessons.value.findIndex((l) => String(l.lesson_id) === startLessonId.value);
+  if (index <= 0) return 0;
+  return lessons.value
+    .slice(0, index)
+    .filter((l) => allConference.value || l.is_conference).length;
+});
 
 const chosenDays = computed(() => days.value.filter((d) => d.selected));
 const firstTime = computed(() => chosenDays.value.find((d) => d.start_time)?.start_time || "");

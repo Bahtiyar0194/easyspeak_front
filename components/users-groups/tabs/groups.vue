@@ -448,6 +448,15 @@
             <dt><i class="pi pi-book"></i> {{ $t("pages.groups.level") }}</dt>
             <dd>{{ currentGroup.level.level_name }}</dd>
           </div>
+          <div v-if="currentGroup.start_lesson">
+            <dt>
+              <i class="pi pi-flag"></i> {{ $t("pages.groups.start_lesson.title") }}
+            </dt>
+            <dd>
+              {{ currentGroup.start_lesson.section_name }} ·
+              {{ currentGroup.start_lesson.lesson_name }}
+            </dd>
+          </div>
           <div v-if="currentGroup.mentor">
             <dt><i class="pi pi-user"></i> {{ $t("mentor") }}</dt>
             <dd><userTag :user="currentGroup.mentor" class="w-fit" /></dd>
@@ -1346,6 +1355,28 @@ const daysArray = [
 
 const selectedDays = ref([]);
 
+// ===== «Начать с урока»: уроки уровня, выбранного на шаге 1 =====
+const levelLessons = ref([]);
+const levelLessonsFor = ref(null); // уровень, чьи уроки загружены
+
+const loadLevelLessons = async (levelId) => {
+  if (!levelId) {
+    levelLessons.value = [];
+    levelLessonsFor.value = null;
+    return;
+  }
+  if (String(levelLessonsFor.value) === String(levelId)) return;
+  try {
+    const res = await $axiosPlugin.get("groups/level_lessons/" + levelId);
+    levelLessons.value = Array.isArray(res.data) ? res.data : [];
+    levelLessonsFor.value = levelId;
+  } catch (e) {
+    // Без списка поле не показывается — расписание начнётся с первого урока
+    levelLessons.value = [];
+    levelLessonsFor.value = null;
+  }
+};
+
 const groupsTableHeads = [
   {
     title: t("pages.groups.group_name"),
@@ -1396,7 +1427,7 @@ const newGroupSteps = [
   {
     title: t("pages.schedule.title"),
     component: groupScheduleStep,
-    props: { errors, selectedDays },
+    props: { errors, selectedDays, levelLessons },
   },
   {
     title: t("pages.groups.add_members_to_group"),
@@ -1419,7 +1450,7 @@ const editGroupSteps = [
   {
     title: t("pages.schedule.title"),
     component: groupScheduleStep,
-    props: { errors, currentGroup, selectedDays },
+    props: { errors, currentGroup, selectedDays, levelLessons },
   },
   {
     title: t("pages.groups.edit_group_members"),
@@ -1440,8 +1471,19 @@ const buildSummary = (formEl) => {
   const course = (attributes.value?.courses || []).find(
     (c) => String(c.course_id) === courseId,
   );
+  // Стартовый урок: выбран в форме, а если поле закрыто (уроки уже шли) —
+  // прежний урок группы
+  const startId = String(form.get("start_lesson_id") || "");
+  const startLesson = startId
+    ? levelLessons.value.find((l) => String(l.lesson_id) === startId)
+    : formEl === editFormRef.value && currentGroup.value?.start_lesson_locked
+      ? currentGroup.value?.start_lesson
+      : null;
   return {
     course_name: course?.course_name || "",
+    start_lesson: startLesson
+      ? `${startLesson.section_name} · ${startLesson.lesson_name}`
+      : "",
     start_date: form.get("start_date") || "",
     lesson_price: form.get("lesson_price") ?? "",
     is_legal: String(form.get("is_legal") ?? "0"),
@@ -1619,6 +1661,10 @@ const createGroupSubmit = async () => {
     .then((res) => {
       pendingCreate.value = false;
       if (res.data.step) {
+        // Шаг 1 пройден — уроки выбранного уровня для «Начать с урока»
+        if (res.data.step === 1) {
+          loadLevelLessons(new FormData(createFormRef.value).get("level_id"));
+        }
         currentStep.value = res.data.step + 1;
         if (currentStep.value === 4) {
           groupData.value = {
@@ -1668,6 +1714,9 @@ const editGroupSubmit = async () => {
     .then((res) => {
       pendingEdit.value = false;
       if (res.data.step) {
+        if (res.data.step === 1) {
+          loadLevelLessons(new FormData(editFormRef.value).get("level_id"));
+        }
         currentStep.value = res.data.step + 1;
         if (currentStep.value === 4) {
           groupData.value = {
@@ -1861,6 +1910,11 @@ const openCreateModal = () => {
 };
 
 const closeModal = (action) => {
+  // Уроки уровня — заново при следующем открытии мастера
+  if (action === "create" || action === "edit") {
+    levelLessons.value = [];
+    levelLessonsFor.value = null;
+  }
   if (action === "create") {
     createModalIsVisible.value = false;
     pendingCreate.value = false;
