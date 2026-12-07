@@ -18,6 +18,11 @@
 <script setup>
 const config = useRuntimeConfig();
 
+// Статические обложки, которые лежат в public/images/courses. Других не
+// запрашиваем: несуществующий файл — лишний 404, а в dev ещё и предупреждение
+// Vue Router («No match found for location…»). Добавили картинку — допишите slug
+const STATIC_COVERS = new Set(["english"]);
+
 const props = defineProps({
   slug: { type: String, required: false, default: "" },
   poster: { type: String, required: false, default: null },
@@ -26,7 +31,7 @@ const props = defineProps({
 const sources = computed(() => {
   const list = [];
   if (props.poster) list.push(`${config.public.apiBase}/media/get/${props.poster}`);
-  if (props.slug) list.push(`/images/courses/${props.slug}.png`);
+  if (STATIC_COVERS.has(props.slug)) list.push(`/images/courses/${props.slug}.png`);
   return list;
 });
 
