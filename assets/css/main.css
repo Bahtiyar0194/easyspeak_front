@@ -7896,6 +7896,40 @@ tr.row-highlight > td{
   @apply h-full rounded-full bg-success;
 }
 
+/* Ссылка-приглашение в окне группы */
+.group-invite{
+  @apply flex flex-col gap-3 rounded-xl p-4 border border-dashed;
+  border-color: rgb(var(--corp) / 0.35);
+  background-color: rgb(var(--corp) / 0.05);
+}
+
+.group-invite-head{
+  @apply flex items-center gap-3;
+}
+
+.group-invite-icon{
+  @apply w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-corp;
+  background-color: rgb(var(--corp) / 0.12);
+}
+
+.group-invite-link{
+  @apply flex items-center gap-2;
+}
+
+.group-invite-link input{
+  @apply flex-1 min-w-0 h-9 px-3 rounded-lg border text-sm bg-white dark:bg-slate-800 truncate;
+  border-color: var(--surface-border);
+}
+
+.group-invite-link input:focus-visible{
+  @apply outline-none;
+  box-shadow: var(--shadow-focus);
+}
+
+.group-invite-link .btn{
+  @apply shrink-0;
+}
+
 /* ---------- Сводка успеваемости группы (groupSummary.vue) ---------- */
 /* Цветная метка значения: хорошо / внимание / отстаёт */
 .perf-chip{

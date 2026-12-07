@@ -529,6 +529,88 @@
           </p>
         </div>
 
+        <!-- Ссылка-приглашение: администрация и учитель этой группы
+             (сервер отдаёт код только им — can_invite) -->
+        <roleProvider :roles="[1, 2, 3, 4]">
+          <section
+            v-if="currentGroup.can_invite && !isArchived"
+            class="group-invite"
+            :aria-label="$t('pages.groups.invite.title')"
+          >
+            <div class="group-invite-head">
+              <span class="group-invite-icon" aria-hidden="true">
+                <i class="pi pi-link"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="mb-0 font-semibold">
+                  {{ $t("pages.groups.invite.title") }}
+                </p>
+                <p class="mb-0 text-xs text-inactive">
+                  {{ $t("pages.groups.invite.hint") }}
+                </p>
+              </div>
+            </div>
+
+            <template v-if="currentGroup.invite_token">
+              <div class="group-invite-link">
+                <input
+                  type="text"
+                  readonly
+                  :value="inviteUrl"
+                  :aria-label="$t('pages.groups.invite.title')"
+                  @focus="$event.target.select()"
+                />
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  @click="copyInvite"
+                >
+                  <i
+                    :class="inviteCopied ? 'pi pi-check' : 'pi pi-copy'"
+                    aria-hidden="true"
+                  ></i>
+                  {{ $t(inviteCopied ? "copied" : "copy") }}
+                </button>
+              </div>
+              <div class="btn-wrap">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-light"
+                  :class="{ loading: inviteAction === 'refresh' }"
+                  :disabled="!!inviteAction"
+                  @click="refreshInvite(true)"
+                >
+                  <i class="pi pi-refresh" aria-hidden="true"></i>
+                  {{ $t("pages.groups.invite.refresh") }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-light"
+                  :class="{ loading: inviteAction === 'disable' }"
+                  :disabled="!!inviteAction"
+                  @click="disableInvite"
+                >
+                  <i class="pi pi-ban" aria-hidden="true"></i>
+                  {{ $t("pages.groups.invite.disable") }}
+                </button>
+              </div>
+            </template>
+
+            <div v-else>
+              <button
+                type="button"
+                class="btn btn-sm btn-light"
+                :class="{ loading: inviteAction === 'refresh' }"
+                :disabled="!!inviteAction"
+                @click="refreshInvite(false)"
+              >
+                <i class="pi pi-plus" aria-hidden="true"></i>
+                {{ $t("pages.groups.invite.create") }}
+              </button>
+            </div>
+          </section>
+        </roleProvider>
+
         <div
           class="btn-wrap pt-2 border-t border-dashed"
           style="border-top-color: var(--surface-border)"
@@ -961,6 +1043,7 @@ import paymentsGrid from "./components/paymentsGrid.vue";
 import learnerGrade from "../learnerGrade.vue";
 import { useNotify } from "~/composables/useNotify";
 import { useConfirm } from "~/composables/useConfirm";
+import { schoolSubdomainOrigin } from "~/utils/schoolOrigin";
 
 const router = useRouter();
 const { $axiosPlugin } = useNuxtApp();
@@ -1059,6 +1142,83 @@ const deleteGroup = async () => {
     t("pages.groups.archive.deleted_done"),
   );
 };
+// ===== Ссылка-приглашение в группу =====
+// Будущий ученик регистрируется по ссылке и сразу попадает в группу.
+// Ссылка ведёт на адрес школы: регистрация ученика — только там
+const inviteAction = ref(null); // "refresh" | "disable"
+const inviteCopied = ref(false);
+let inviteCopiedTimer = null;
+
+const inviteUrl = computed(() => {
+  const token = currentGroup.value?.invite_token;
+  const domain = schoolStore.schoolData?.school_domain;
+  if (!token || !domain || !import.meta.client) return "";
+  return `${schoolSubdomainOrigin(domain)}/invite/${token}`;
+});
+
+const copyInvite = async () => {
+  try {
+    await navigator.clipboard.writeText(inviteUrl.value);
+    inviteCopied.value = true;
+    notify("success", t("pages.groups.invite.copied"));
+    clearTimeout(inviteCopiedTimer);
+    inviteCopiedTimer = setTimeout(() => (inviteCopied.value = false), 2000);
+  } catch (e) {
+    // Буфер обмена недоступен — показываем ссылку, её можно выделить
+    notify("warning", inviteUrl.value, { timeout: 15000 });
+  }
+};
+
+const inviteRequest = async (action, url) => {
+  inviteAction.value = action;
+  try {
+    const response = await $axiosPlugin.post(url);
+    currentGroup.value.invite_token = response.data?.invite_token || null;
+    return true;
+  } catch (err) {
+    notify("danger", err.response?.data?.message || t("an_error_occurred"));
+    return false;
+  } finally {
+    inviteAction.value = null;
+  }
+};
+
+// again — ссылка уже есть: старая перестанет работать, спрашиваем
+const refreshInvite = async (again) => {
+  if (again) {
+    const ok = await confirm({
+      title: t("pages.groups.invite.refresh"),
+      message: t("pages.groups.invite.refresh_confirm"),
+      confirmText: t("pages.groups.invite.refresh"),
+    });
+    if (!ok) return;
+  }
+  const done = await inviteRequest(
+    "refresh",
+    `groups/invite/${currentGroup.value.group_id}/refresh`,
+  );
+  if (done) {
+    notify(
+      "success",
+      t(again ? "pages.groups.invite.refreshed" : "pages.groups.invite.created"),
+    );
+  }
+};
+
+const disableInvite = async () => {
+  const ok = await confirm({
+    title: t("pages.groups.invite.disable"),
+    message: t("pages.groups.invite.disable_confirm"),
+    confirmText: t("pages.groups.invite.disable"),
+  });
+  if (!ok) return;
+  const done = await inviteRequest(
+    "disable",
+    `groups/invite/${currentGroup.value.group_id}/disable`,
+  );
+  if (done) notify("success", t("pages.groups.invite.disabled"));
+};
+
 const groupMembers = ref([]);
 const currentMember = ref(null);
 const attributes = ref([]);

@@ -77,6 +77,14 @@
               </steps>
             </template>
             <template v-else>
+              <!-- Регистрация по ссылке-приглашению: сразу в группу -->
+              <inviteGroupCard v-if="inviteInfo" :info="inviteInfo" class="mb-4" />
+              <div v-else-if="inviteInvalid" class="db-notice danger mb-4">
+                <div class="db-notice-icon" aria-hidden="true">
+                  <i class="pi pi-link"></i>
+                </div>
+                <p class="mb-0 flex-1 text-sm">{{ $t("pages.invite.invalid_register") }}</p>
+              </div>
               <secondStep :errors="errors" />
             </template>
 
@@ -153,7 +161,14 @@
 
             <p class="mt-4 mb-0">
               {{ $t("pages.register.have_an_account") }}
-              <nuxt-link :to="localePath('/auth/login')">
+              <!-- По приглашению — после входа вернёмся к нему и присоединимся -->
+              <nuxt-link
+                :to="
+                  inviteInfo
+                    ? { path: localePath('/auth/login'), query: { redirect: '/invite/' + inviteToken } }
+                    : localePath('/auth/login')
+                "
+              >
                 {{ $t("pages.login.sign_in") }}
               </nuxt-link>
             </p>
@@ -188,6 +203,9 @@ import firstStep from "../../components/auth/register/firstStep.vue";
 import secondStep from "../../components/auth/register/secondStep.vue";
 import locationSelect from "../../components/auth/register/locationSelect.vue";
 import content from "../../components/privacy-policy/content.vue";
+import inviteGroupCard from "../../components/auth/inviteGroupCard.vue";
+import { useNotify } from "~/composables/useNotify";
+import { currentSubdomain, schoolSubdomainOrigin } from "~/utils/schoolOrigin";
 
 const { t, localeProperties } = useI18n();
 const { $axiosPlugin } = useNuxtApp();
@@ -204,6 +222,32 @@ const policyModalIsVisible = ref(false);
 const gtm = ref(null);
 
 const formRef = ref(null);
+const notify = useNotify();
+
+// ===== Регистрация по ссылке-приглашению в группу (?invite=код) =====
+const inviteToken = typeof route.query.invite === "string" ? route.query.invite : "";
+const inviteInfo = ref(null);
+const inviteInvalid = ref(false);
+
+// true — переходим на адрес школы приглашения (страница перезагрузится)
+const loadInvite = async () => {
+  if (!inviteToken) return false;
+  try {
+    const res = await $axiosPlugin.get("groups/invite_info/" + encodeURIComponent(inviteToken));
+    const domain = res.data?.school_domain;
+    // Ученик регистрируется только на адресе своей школы
+    if (domain && currentSubdomain() !== domain) {
+      window.location.replace(
+        `${schoolSubdomainOrigin(domain)}/auth/register?invite=${encodeURIComponent(inviteToken)}`,
+      );
+      return true;
+    }
+    inviteInfo.value = res.data;
+  } catch (e) {
+    inviteInvalid.value = true;
+  }
+  return false;
+};
 
 const registerSteps = [
   {
@@ -260,6 +304,7 @@ const register = async () => {
   if (schoolStore.schoolData) {
     formData.append("first_registration", false);
     formData.append("school_domain", schoolStore.schoolData.school_domain);
+    if (inviteInfo.value) formData.append("invite_token", inviteToken);
   } else {
     formData.append("first_registration", true);
   }
@@ -282,7 +327,15 @@ const register = async () => {
         });
 
         if (schoolStore.schoolData) {
-            router.push("/dashboard");
+          // По приглашению: сообщаем, что ученик уже в группе
+          if (res.data.invite_group) {
+            notify("success", t("pages.invite.registered_joined", { group: res.data.invite_group }), {
+              timeout: 8000,
+            });
+          } else if (inviteInfo.value) {
+            notify("warning", t("pages.invite.registered_not_joined"), { timeout: 10000 });
+          }
+          router.push("/dashboard");
         } else {
           window.location.replace(
             "http://" +
@@ -323,9 +376,10 @@ const getCities = async () => {
     });
 };
 
-onMounted(() => {
-  pending.value = false;
+onMounted(async () => {
   gtm.value = window.dataLayer;
+  if (await loadInvite()) return;
+  pending.value = false;
   getCities();
 });
 </script>
