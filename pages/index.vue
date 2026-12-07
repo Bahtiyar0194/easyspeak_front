@@ -55,10 +55,15 @@
               <em class="mock-live"><i></i>{{ $t("pages.home.hero.mock.live") }}</em>
             </div>
             <div class="mock-stage">
-              <div class="mock-tile mock-tile-main" :style="bg('office')">
-                <span class="mock-avatar mock-avatar-lg is-speaking" style="--av: 59 130 246">
-                  {{ $t("pages.home.hero.mock.teacher").charAt(0) }}
-                </span>
+              <div class="mock-tile mock-tile-main has-photo">
+                <img
+                  class="mock-photo"
+                  src="/images/conference/people/mentor.webp"
+                  alt=""
+                  width="900"
+                  height="675"
+                  fetchpriority="high"
+                />
                 <span class="mock-name">
                   <i class="pi pi-microphone"></i>{{ $t("pages.home.hero.mock.teacher") }}
                 </span>
@@ -68,9 +73,18 @@
                   v-for="pupil in mockPupils"
                   :key="pupil.name"
                   class="mock-tile"
-                  :style="bg(pupil.bg)"
+                  :class="{ 'has-photo': pupil.photo }"
+                  :style="pupil.photo ? null : bg(pupil.bg)"
                 >
-                  <span class="mock-avatar" :style="{ '--av': pupil.color }">
+                  <img
+                    v-if="pupil.photo"
+                    class="mock-photo"
+                    :src="`/images/conference/people/${pupil.photo}.webp`"
+                    alt=""
+                    width="480"
+                    height="360"
+                  />
+                  <span v-else class="mock-avatar" :style="{ '--av': pupil.color }">
                     {{ pupil.name.charAt(0) }}
                   </span>
                   <span class="mock-name">
@@ -498,10 +512,10 @@ useHead({
 
 const bg = (name) => ({ backgroundImage: `url(/images/conference/${name}.png)` });
 
-// Участники в макете урока: камера выключена — видны аватары на фонах
+// Участники в макете урока: с фото — камера включена, без — аватар на фоне
 const mockPupils = [
-  { name: "Айгерим", bg: "library", color: "236 72 153" },
-  { name: "Даниял", bg: "cafe", color: "249 115 22", muted: true },
+  { name: "Айгерім", photo: "girl" },
+  { name: "Даниял", photo: "boy", muted: true },
   { name: "Мария", bg: "sakura", color: "139 92 246" },
 ];
 
@@ -567,7 +581,7 @@ const lessonPoints = [
 ];
 
 const progressRows = [
-  { name: "Айгерим С.", att: 100, res: 94, prog: 82 },
+  { name: "Айгерім С.", att: 100, res: 94, prog: 82 },
   { name: "Даниял К.", att: 88, res: 76, prog: 64 },
   { name: "Мария П.", att: 71, res: 63, prog: 48 },
   { name: "Тимур Н.", att: 45, res: 41, prog: 23 },
@@ -876,10 +890,26 @@ onBeforeUnmount(() => {
   min-height: 230px;
 }
 
+/* Плитка с камерой: фото на всю плитку, затемнение только снизу под подписью */
+.mock-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.mock-tile.has-photo::before {
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 55%, rgb(15 23 42 / 0.55));
+}
+
 /* Маленькие плитки: аватар сверху, чтобы не наезжал на подпись */
 .mock-side .mock-tile {
   align-items: start;
   padding-top: 0.45rem;
+  min-height: 88px;
 }
 
 .mock-side .mock-avatar {
@@ -893,6 +923,7 @@ onBeforeUnmount(() => {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   border-radius: inherit;
   box-shadow: inset 0 0 0 2px #22c55e;
 }
@@ -956,7 +987,7 @@ onBeforeUnmount(() => {
 
 .mock-name {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   left: 0.5rem;
@@ -1070,6 +1101,9 @@ onBeforeUnmount(() => {
 @media (max-width: 640px) {
   .mock-tile-main {
     min-height: 160px;
+  }
+  .mock-side .mock-tile {
+    min-height: 70px;
   }
   .mock-avatar-lg {
     width: 64px;
