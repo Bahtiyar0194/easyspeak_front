@@ -3490,11 +3490,25 @@ const startStream = async () => {
 
     $socketPlugin.on("open_task", async (data) => {
       if (authUser.value.user_id !== conference.value.mentor_id) {
-        await getConferenceTasks();
         if (conference.value.is_member) {
-          const selectedTask = tasks.value.find(
-            (t) => t.task_id === data.taskId,
-          );
+          // Список заданий уже загружен при входе — заново всё не запрашиваем
+          // (иначе каждый запуск = запрос от каждого ученика одновременно).
+          // Отмечаем задание запущенным, как это сделал бы сервер. Задания нет
+          // в списке (ИИ-школа: там только запущенные) — тогда загружаем
+          let selectedTask = tasks.value.find((t) => t.task_id === data.taskId);
+
+          if (selectedTask) {
+            if (!selectedTask.launched) {
+              selectedTask.launched = true;
+              if (selectedTask.task_result && selectedTask.task_result.completed === false) {
+                selectedTask.to_complete = true;
+                tasksToComplete.value++;
+              }
+            }
+          } else {
+            await getConferenceTasks();
+            selectedTask = tasks.value.find((t) => t.task_id === data.taskId);
+          }
 
           if (selectedTask && !selectedTask?.task_result?.answers) {
             if (taskInProgress.value === true) {
