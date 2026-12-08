@@ -252,7 +252,13 @@
                     {{ group.mentor_last_name }} {{ group.mentor_first_name }}
                   </div>
                 </td>
-                <td>{{ group.members_count }}</td>
+                <td>
+                  <avatarStack
+                    :users="group.members_preview || []"
+                    :total="Number(group.members_count) || 0"
+                    :title="group.members_names"
+                  />
+                </td>
                 <td class="whitespace-nowrap">
                   <span class="flex flex-col">
                     <span>{{ formatDate(group.started_at) }}</span>
@@ -305,11 +311,14 @@
                     >{{ group.mentor_last_name }}
                     {{ group.mentor_first_name }}</span
                   >
-                  <span class="text-inactive whitespace-nowrap"
-                    >· <i class="pi pi-user text-[10px]"></i>
-                    {{ group.members_count }}</span
-                  >
                 </span>
+                <avatarStack
+                  size="xs"
+                  class="mt-0.5"
+                  :users="group.members_preview || []"
+                  :total="Number(group.members_count) || 0"
+                  :title="group.members_names"
+                />
                 <span
                   class="status-pill wrap mt-0.5"
                   :class="group.status_color"
@@ -1035,6 +1044,7 @@ import scheduleGrid from "../../schedule/scheduleGrid.vue";
 import listSkeleton from "../../ui/listSkeleton.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import userAvatar from "../../ui/userAvatar.vue";
+import avatarStack from "../../ui/avatarStack.vue";
 import userTag from "../../ui/userTag.vue";
 import stickyBox from "../../ui/stickyBox.vue";
 import pagination from "../../ui/pagination.vue";
@@ -1390,7 +1400,7 @@ const groupsTableHeads = [
   },
   { title: t("mentor"), keyName: "mentor.last_name", sortType: "alpha" },
   {
-    title: t("pages.groups.members_count"),
+    title: t("pages.groups.members_short"),
     keyName: "members_count",
     sortType: "numeric",
   },

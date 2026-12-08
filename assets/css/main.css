@@ -5910,6 +5910,57 @@ a:focus-visible > .cover-card{
   letter-spacing: 0.02em;
 }
 
+/* ===== Стопка аватарок (components/ui/avatarStack.vue) =====
+   Каждая аватарка — как обычный userAvatar (лицо + отступ + обводка),
+   с заливкой фона карточки, чтобы наложение выглядело аккуратно */
+.avatar-stack{
+  --stack-face: 1.5rem;          /* w-6, как у аватарки учителя */
+  --stack-bg: #fff;
+  @apply inline-flex items-center;
+}
+
+.dark .avatar-stack{
+  --stack-bg: rgb(30 41 59);
+}
+
+.avatar-stack.is-xs{
+  --stack-face: 1.25rem;         /* w-5 — в карточке на телефоне */
+}
+
+.avatar-stack > .avatar-ring,
+.avatar-stack-more,
+.avatar-stack-empty{
+  @apply relative;
+  background: var(--stack-bg);
+  margin-left: calc(var(--stack-face) * -0.35);
+}
+
+.avatar-stack > :first-child{
+  margin-left: 0;
+}
+
+/* Подсказка — общая у стопки (все участники), а не имя одной аватарки */
+.avatar-stack > *{
+  pointer-events: none;
+}
+
+/* «+N» и «0» — того же размера, что аватарка с отступом и обводкой */
+.avatar-stack-more,
+.avatar-stack-empty{
+  @apply rounded-full border flex items-center justify-center font-semibold shrink-0;
+  width: calc(var(--stack-face) + 0.25rem + 2px);
+  height: calc(var(--stack-face) + 0.25rem + 2px);
+  font-size: calc(var(--stack-face) * 0.4);
+  border-color: var(--surface-border);
+  color: rgb(var(--corp));
+  background-image: linear-gradient(rgb(var(--corp) / 0.12), rgb(var(--corp) / 0.12));
+}
+
+.avatar-stack-empty{
+  @apply text-inactive;
+  background-image: linear-gradient(var(--cell-tint), var(--cell-tint));
+}
+
 /* ===== Кольцо прогресса (components/ui/circleProgressBar.vue) ===== */
 .ring-progress{
   @apply relative flex flex-none items-center justify-center rounded-full pointer-events-none;
