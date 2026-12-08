@@ -1,5 +1,5 @@
 <template>
-  <div class="col-span-10 md:col-span-6 md:col-start-3 lg:col-span-4 lg:col-start-4">
+  <div class="auth-page">
     <authCard :pending="pending">
       <template v-slot:header_content>
         <h3>{{ $t("pages.password-recovery.title") }}</h3>

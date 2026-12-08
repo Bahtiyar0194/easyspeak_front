@@ -1,5 +1,5 @@
 <template>
-  <div class="col-span-10 lg:col-span-6 lg:col-start-3">
+  <div class="auth-page wide">
     <authCard :pending="pending">
       <template v-slot:header_content>
         <h3>{{ $t("pages.register.title") }}</h3>
@@ -159,7 +159,7 @@
               {{ $t("pages.register.consent_required") }}
             </p>
 
-            <p class="mt-4 mb-0">
+            <p class="auth-switch">
               {{ $t("pages.register.have_an_account") }}
               <!-- По приглашению — после входа вернёмся к нему и присоединимся -->
               <nuxt-link

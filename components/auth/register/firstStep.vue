@@ -1,5 +1,6 @@
 <template>
   <div class="custom-grid">
+    <p class="col-span-12 form-section-title">{{ $t("pages.register.sections.school") }}</p>
     <div class="col-span-12 lg:col-span-6">
       <div class="form-group-border active">
         <i class="pi pi-graduation-cap"></i>
@@ -56,6 +57,7 @@
       </div>
     </div>
 
+    <p class="col-span-12 form-section-title mt-2">{{ $t("pages.register.sections.address") }}</p>
     <locationSelect :locations="locations" :errors="errors" />
 
     <div class="col-span-12">
@@ -81,6 +83,7 @@
       </div>
     </div>
 
+    <p class="col-span-12 form-section-title mt-2">{{ $t("pages.register.sections.domain") }}</p>
     <div class="col-span-12">
       <div class="flex items-center">
         <div
@@ -119,12 +122,14 @@
       </div>
     </div>
 
-    <div v-if="domainName !== ''" class="col-span-12">
-      <p>
-        <i
-          >*<b>{{ $t("note") }}:</b> {{ $t("form.school_domain") }} -
-          <span class="text-corp">{{ domainName }}.{{ origin }}</span></i
-        >
+    <!-- Как будет выглядеть адрес кабинета: видно сразу, до ввода -->
+    <div class="col-span-12">
+      <p class="mb-0 flex gap-1.5 text-xs text-inactive">
+        <i class="pi pi-info-circle mt-0.5 shrink-0" aria-hidden="true"></i>
+        <span>
+          {{ $t("pages.register.domain_hint") }}
+          <b class="text-corp break-all">{{ domainName || "myschool" }}.{{ origin }}</b>
+        </span>
       </p>
     </div>
   </div>

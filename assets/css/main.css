@@ -2138,6 +2138,276 @@ img.img-loading{
   }
 }
 
+/* ===== Страницы входа (layouts/auth.vue): форма слева, панель справа ===== */
+.auth-shell{
+  @apply min-h-screen w-full flex;
+}
+
+.auth-main{
+  @apply flex-1 min-w-0 flex flex-col px-4 pt-4 pb-8 sm:px-8 sm:pt-6;
+}
+
+.auth-top{
+  @apply flex items-center justify-between gap-4;
+}
+
+.auth-home{
+  @apply inline-flex items-center rounded-lg;
+}
+
+.auth-back{
+  @apply inline-flex items-center gap-1.5 text-sm text-inactive transition-colors;
+}
+
+.auth-back:hover{
+  @apply text-corp;
+}
+
+.auth-content{
+  @apply flex-1 flex items-center justify-center py-6 sm:py-10;
+}
+
+/* Ширина формы: вход — узкая, регистрация — две колонки полей */
+.auth-page{
+  @apply w-full;
+  max-width: 28rem;
+}
+
+.auth-page.medium{
+  max-width: 34rem;
+}
+
+.auth-page.wide{
+  max-width: 46rem;
+}
+
+.auth-page .auth-card{
+  @apply mb-0;
+}
+
+.auth-aside{
+  @apply hidden;
+}
+
+@media (min-width: 1024px) {
+  .auth-aside{
+    @apply block sticky top-0 h-screen p-4;
+    flex: 0 0 42%;
+    max-width: 640px;
+  }
+}
+
+.auth-aside-panel{
+  @apply relative h-full overflow-hidden flex items-center text-white;
+  border-radius: 1.75rem;
+  padding: 3rem 2.75rem;
+  background: linear-gradient(160deg, rgb(30 41 92) 0%, rgb(var(--corp)) 62%, rgb(124 58 237) 100%);
+}
+
+/* Школа: её цвет, затемнённый к низу, чтобы белый текст читался на любом */
+.auth-aside-panel.is-school{
+  background: rgb(var(--corp));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, rgb(var(--corp)) 80%, #0f172a) 0%,
+    color-mix(in srgb, rgb(var(--corp)) 45%, #0f172a) 100%
+  );
+}
+
+.auth-aside-glow{
+  @apply absolute inset-0 pointer-events-none;
+  background:
+    radial-gradient(circle at 85% 10%, rgb(255 255 255 / 0.16), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgb(255 255 255 / 0.1), transparent 45%);
+}
+
+.auth-aside-body{
+  @apply relative w-full flex flex-col;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.auth-aside-title{
+  @apply mb-3 font-bold leading-tight text-white;
+  font-size: clamp(1.6rem, 2.2vw, 2.15rem);
+}
+
+.auth-aside-text{
+  @apply mb-6 leading-relaxed;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.auth-aside-kicker{
+  @apply mb-1 text-sm uppercase tracking-wider font-semibold;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.auth-aside-school-mark{
+  @apply mb-6 inline-flex items-center justify-center self-start rounded-2xl bg-white p-3;
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.5);
+}
+
+.auth-aside-school-mark img{
+  @apply h-14 w-auto object-contain;
+  max-width: 14rem;
+}
+
+.auth-aside-initials{
+  @apply w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-bold text-white bg-corp;
+}
+
+.auth-aside-points{
+  @apply flex flex-col gap-3 mb-0 p-0 list-none;
+}
+
+.auth-aside-points li{
+  @apply flex items-center gap-3 text-sm font-medium;
+}
+
+.auth-aside-point-icon{
+  @apply w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm;
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.18);
+}
+
+.auth-aside-powered{
+  @apply mt-10 mb-0 text-xs;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.auth-aside-trial{
+  @apply mt-6 mb-0 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-sm font-semibold;
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* Мини-урок на панели EasySpeak */
+.auth-call{
+  @apply relative mb-14 rounded-2xl p-2;
+  background: rgb(15 23 42 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.55);
+}
+
+.auth-call-bar{
+  @apply flex items-center gap-1.5 px-1.5 pb-2 text-xs;
+}
+
+.auth-call-bar > span{
+  @apply w-2 h-2 rounded-full;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.auth-call-bar b{
+  @apply ml-2 font-semibold truncate;
+}
+
+.auth-call-bar em{
+  @apply ml-auto inline-flex items-center gap-1 not-italic font-semibold;
+  color: #f87171;
+}
+
+.auth-call-bar em i{
+  @apply w-1.5 h-1.5 rounded-full;
+  background: #ef4444;
+  animation: blink 1.4s ease-in-out infinite;
+}
+
+.auth-call-stage{
+  @apply grid gap-1.5;
+  grid-template-columns: 2.2fr 1fr;
+}
+
+.auth-call-side{
+  @apply grid gap-1.5;
+}
+
+.auth-call-tile{
+  @apply relative overflow-hidden rounded-xl;
+  min-height: 72px;
+}
+
+.auth-call-tile.is-main{
+  aspect-ratio: 4 / 3;
+}
+
+.auth-call-tile.is-main::after{
+  content: "";
+  @apply absolute inset-0 rounded-xl pointer-events-none;
+  box-shadow: inset 0 0 0 2px #22c55e;
+}
+
+.auth-call-tile img{
+  @apply absolute inset-0 w-full h-full object-cover;
+  object-position: center 30%;
+}
+
+.auth-call-name{
+  @apply absolute left-1.5 bottom-1.5 z-10 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.65rem] font-semibold;
+  background: rgb(15 23 42 / 0.65);
+}
+
+.auth-call-name i{
+  @apply text-[0.55rem];
+  color: #4ade80;
+}
+
+.auth-call-name i.is-muted{
+  color: #f87171;
+}
+
+.auth-call-chip{
+  @apply absolute -bottom-10 -right-3 flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-slate-800;
+  box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.5);
+  animation: auth-float 6s ease-in-out infinite;
+}
+
+.auth-call-chip small{
+  @apply text-xs text-slate-500;
+}
+
+.auth-call-chip b{
+  @apply text-sm;
+}
+
+.auth-call-chip-icon{
+  @apply w-8 h-8 rounded-xl flex items-center justify-center text-white text-sm;
+  background: #22c55e;
+}
+
+.auth-call-score{
+  @apply ml-1 font-bold;
+  color: #16a34a;
+}
+
+@keyframes auth-float{
+  50%{
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .auth-call-chip,
+  .auth-call-bar em i{
+    animation: none;
+  }
+}
+
+/* Вход: «Забыли пароль?» — под полем пароля справа */
+.auth-forgot{
+  @apply -mt-3 mb-4 flex justify-end text-sm;
+}
+
+/* Внизу карточки: «Нет аккаунта? Регистрация» / «Уже есть аккаунт? Войти» */
+.auth-switch{
+  @apply mt-5 pt-4 mb-0 text-center text-sm border-t;
+  border-color: var(--surface-border);
+}
+
+/* Регистрация: подзаголовки групп полей */
+.form-section-title{
+  @apply mb-0 text-xs font-semibold uppercase tracking-wider text-inactive;
+}
+
 /* Ссылка-кнопка внутри текста (например, «политика конфиденциальности»). */
 .link-button{
   @apply text-corp underline underline-offset-2 cursor-pointer;

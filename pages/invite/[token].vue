@@ -1,5 +1,5 @@
 <template>
-  <div class="col-span-10 md:col-span-8 md:col-start-2 lg:col-span-6 lg:col-start-3 xl:col-span-4 xl:col-start-4">
+  <div class="auth-page medium">
     <authCard :pending="pending">
       <template v-slot:header_content>
         <h3>{{ $t("pages.invite.title") }}</h3>

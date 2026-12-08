@@ -1,5 +1,5 @@
 <template>
-  <div class="col-span-10 md:col-span-6 md:col-start-3 lg:col-span-4 lg:col-start-4">
+  <div class="auth-page">
     <authCard :pending="pending">
       <template v-slot:header_content>
         <h3>{{ $t(choice ? "pages.login.choose_school" : "pages.login.title") }}</h3>
@@ -48,7 +48,12 @@
           <!-- На поддомене показываем, чья это страница. На главном домене
                школу не выбираем: сервер найдёт аккаунты во всех школах -->
           <client-only>
-            <schoolBadge v-if="onSubdomain && schoolStore.schoolData" :school="schoolStore.schoolData" />
+            <!-- От lg школа видна на панели справа -->
+            <schoolBadge
+              v-if="onSubdomain && schoolStore.schoolData"
+              :school="schoolStore.schoolData"
+              class="lg:hidden"
+            />
           </client-only>
           <div class="form-group-border active mb-5">
             <i class="pi pi-at"></i>
@@ -90,19 +95,12 @@
             </button>
           </div>
 
-          <p class="mb-1">
-            {{ $t("pages.login.forgot_password") }}
+          <!-- Привычное место: под полем пароля справа -->
+          <div class="auth-forgot">
             <nuxt-link :to="localePath('/auth/password-recovery')">
-              {{ $t("pages.login.password_recovery") }}
+              {{ $t("pages.login.forgot_password") }}
             </nuxt-link>
-          </p>
-
-          <p>
-            {{ $t("pages.login.dont_have_an_account") }}
-            <nuxt-link :to="localePath('/auth/register')">
-              {{ $t("pages.register.title") }}
-            </nuxt-link>
-          </p>
+          </div>
 
           <button
             type="submit"
@@ -141,6 +139,13 @@
               {{ $t("pages.login.methods.telegram.title") }}
             </button>
           </div>
+
+          <p class="auth-switch">
+            {{ $t("pages.login.dont_have_an_account") }}
+            <nuxt-link :to="localePath('/auth/register')">
+              {{ $t("pages.register.title") }}
+            </nuxt-link>
+          </p>
         </form>
       </template>
     </authCard>
@@ -202,6 +207,10 @@ onMounted(() => {
   } else if (route.query.social_error === "not_found") {
     socialNotFound.value = true;
     errors.value = { message: t("pages.login.social_not_found") };
+  } else if (route.query.social_error === "banned") {
+    errors.value = { message: t("pages.login.social_banned") };
+  } else if (route.query.social_error === "failed") {
+    errors.value = { message: t("pages.login.social_failed") };
   }
 
   if (!document.getElementById("telegram-widget-script")) {
