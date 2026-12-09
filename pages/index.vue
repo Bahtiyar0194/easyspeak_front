@@ -20,6 +20,12 @@
           </h1>
           <p class="hero-lead">{{ $t("pages.home.hero.description") }}</p>
 
+          <a href="#ai-lessons" class="ai-new-link">
+            <span class="ai-new-badge">{{ $t("pages.home.hero.ai_new_badge") }}</span>
+            {{ $t("pages.home.hero.ai_new") }}
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
+
           <div class="btn-wrap">
             <a :href="registerUrl" class="btn btn-lg btn-primary !px-7">
               <i class="pi pi-building"></i>
@@ -209,6 +215,71 @@
             <div class="feature-icon" :style="{ '--fc': feature.color }"><i :class="feature.icon"></i></div>
             <h4>{{ $t(`pages.home.features.${feature.key}.title`) }}</h4>
             <p>{{ $t(`pages.home.features.${feature.key}.text`) }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Уроки с ИИ: генерация урока в разделе своего курса -->
+    <section id="ai-lessons" class="section section-ai px-4 lg:px-12">
+      <div class="container-x split">
+        <div class="split-text" v-reveal>
+          <span class="kicker"><i class="pi pi-sparkles" aria-hidden="true"></i> {{ $t("pages.home.ai_lessons.kicker") }}</span>
+          <h2>{{ $t("pages.home.ai_lessons.title") }}</h2>
+          <p class="text-inactive text-lg">{{ $t("pages.home.ai_lessons.description") }}</p>
+          <ul class="check-list">
+            <li v-for="n in 4" :key="n">
+              <i class="pi pi-check"></i>{{ $t(`pages.home.ai_lessons.items.${n}`) }}
+            </li>
+          </ul>
+        </div>
+
+        <!-- Макет мастера: тема → план со словами и заданиями → черновик -->
+        <div class="ai-mock card card-xl" v-reveal aria-hidden="true">
+          <div class="ai-mock-head">
+            <b><i class="pi pi-sparkles"></i> {{ $t("pages.home.ai_lessons.mock.title") }}</b>
+            <span class="ai-mock-pill">{{ $t("pages.home.ai_lessons.mock.course") }}</span>
+          </div>
+
+          <div class="ai-mock-topic">
+            <small>{{ $t("pages.home.ai_lessons.mock.topic") }}</small>
+            <span class="ai-mock-typed">{{ $t("pages.home.ai_lessons.mock.topic_value") }}</span>
+          </div>
+          <div class="ai-mock-hints">
+            <small><i class="pi pi-sparkles"></i> {{ $t("pages.home.ai_lessons.mock.hints") }}:</small>
+            <span>{{ $t("pages.home.ai_lessons.mock.hint_1") }}</span>
+            <span>{{ $t("pages.home.ai_lessons.mock.hint_2") }}</span>
+          </div>
+
+          <div class="ai-mock-tabs">
+            <span>{{ $t("pages.home.ai_lessons.mock.tab_text") }}</span>
+            <span class="active">{{ $t("pages.home.ai_lessons.mock.tab_words") }} <em>8</em></span>
+            <span>{{ $t("pages.home.ai_lessons.mock.tab_tasks") }} <em>9</em></span>
+          </div>
+
+          <div class="ai-mock-words">
+            <div v-for="(w, i) in mockWords" :key="w.word" class="ai-mock-word" :style="{ animationDelay: 0.6 + i * 0.25 + 's' }">
+              <span class="ai-mock-pic">{{ w.pic }}</span>
+              <span class="flex flex-col min-w-0">
+                <b>{{ w.word }}</b>
+                <small>{{ $t(`pages.home.ai_lessons.mock.${w.key}`) }}</small>
+              </span>
+            </div>
+          </div>
+
+          <div class="ai-mock-tasks">
+            <div v-for="(task, i) in mockTasks" :key="task.title" class="ai-mock-task" :style="{ animationDelay: 1.4 + i * 0.25 + 's' }">
+              <span class="ai-mock-num">{{ i + 1 }}</span>
+              <span class="flex flex-col min-w-0">
+                <b>{{ task.title }}</b>
+                <small>{{ $t(`pages.home.tasks.list.${task.type}`) }}</small>
+              </span>
+            </div>
+          </div>
+
+          <div class="ai-mock-foot">
+            <small><i class="pi pi-eye-slash"></i> {{ $t("pages.home.ai_lessons.mock.draft") }}</small>
+            <span class="ai-mock-btn"><i class="pi pi-check"></i> {{ $t("pages.home.ai_lessons.mock.create") }}</span>
           </div>
         </div>
       </div>
@@ -552,6 +623,19 @@ const features = [
   { key: "payments", icon: "pi pi-wallet", color: "234 179 8" },
   { key: "branding", icon: "pi pi-palette", color: "244 63 94" },
   { key: "team", icon: "pi pi-users", color: "14 165 233" },
+];
+
+// Макет «Урок с ИИ»: слова урока (на изучаемом языке) и задания плана
+const mockWords = [
+  { word: "coffee", key: "w_1", pic: "☕" },
+  { word: "cake", key: "w_2", pic: "🍰" },
+  { word: "the bill", key: "w_3", pic: "🧾" },
+  { word: "waiter", key: "w_4", pic: "🤵" },
+];
+const mockTasks = [
+  { title: "Meet the new words!", type: "learning_words" },
+  { title: "What's on the menu?", type: "match_words_by_pictures" },
+  { title: "Can I ___ a coffee?", type: "fill_in_the_blanks_in_the_sentence" },
 ];
 
 const taskTypes = [
@@ -1345,6 +1429,235 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Первый экран: ссылка на «Уроки с ИИ» */
+.ai-new-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -0.75rem 0 1.75rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgb(var(--corp));
+}
+
+.ai-new-link i {
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.ai-new-link:hover i {
+  transform: translateX(3px);
+}
+
+.ai-new-badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, rgb(var(--corp)), #8b5cf6);
+}
+
+/* Уроки с ИИ */
+.section-ai {
+  scroll-margin-top: 4rem;
+  background:
+    radial-gradient(60% 70% at 90% 20%, rgb(139 92 246 / 0.1), transparent 70%),
+    radial-gradient(50% 60% at 10% 90%, rgb(var(--corp) / 0.08), transparent 70%);
+}
+
+.ai-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem;
+}
+
+.ai-mock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ai-mock-head i,
+.ai-mock-hints i {
+  color: rgb(var(--corp));
+}
+
+.ai-mock-pill {
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  @apply bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300;
+}
+
+.ai-mock-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--corp) / 0.45);
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.1);
+}
+
+.ai-mock-topic small,
+.ai-mock-hints small,
+.ai-mock-word small,
+.ai-mock-task small,
+.ai-mock-foot small {
+  font-size: 0.75rem;
+  @apply text-slate-500 dark:text-slate-400;
+}
+
+/* Тема «печатается» */
+.ai-mock-typed {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 500;
+  border-right: 2px solid rgb(var(--corp));
+  animation: ai-type 1.6s steps(12) 0.3s both, ai-caret 0.9s step-end infinite;
+}
+
+@keyframes ai-type {
+  from { max-width: 0; }
+  to { max-width: 100%; }
+}
+
+@keyframes ai-caret {
+  50% { border-color: transparent; }
+}
+
+.ai-mock-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ai-mock-hints span {
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  border: 1px solid var(--surface-border);
+}
+
+.ai-mock-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  @apply bg-slate-100 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400;
+}
+
+.ai-mock-tabs span {
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.65rem;
+}
+
+.ai-mock-tabs span.active {
+  @apply bg-white dark:bg-slate-700 text-slate-900 dark:text-white;
+  box-shadow: 0 4px 12px -8px rgb(15 23 42 / 0.4);
+}
+
+.ai-mock-tabs em {
+  font-style: normal;
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.ai-mock-words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.ai-mock-word,
+.ai-mock-task {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--surface-border);
+  animation: ai-pop 0.5s ease both;
+}
+
+.ai-mock-word b,
+.ai-mock-task b {
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-mock-pic {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  font-size: 1.25rem;
+  background: rgb(var(--corp) / 0.08);
+}
+
+.ai-mock-tasks {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ai-mock-num {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(var(--corp));
+  background: rgb(var(--corp) / 0.1);
+}
+
+@keyframes ai-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.ai-mock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+.ai-mock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(var(--corp));
+}
+
 /* Облако заданий */
 .task-cloud {
   display: flex;
@@ -1792,7 +2105,10 @@ onBeforeUnmount(() => {
   .mock-avatar::after,
   .float-card,
   .task-chip,
-  .mock-live i {
+  .mock-live i,
+  .ai-mock-typed,
+  .ai-mock-word,
+  .ai-mock-task {
     animation: none;
   }
 }

@@ -247,6 +247,7 @@ const liveUrl = "https://easyspeak.kz/auth/login";
 // Разделы главной (якоря) и каталог курсов
 const navItems = computed(() => [
   { key: "features", label: "header.nav.features", to: localePath("/") + "#features" },
+  { key: "ai", label: "header.nav.ai", to: localePath("/") + "#ai-lessons" },
   { key: "tasks", label: "header.nav.tasks", to: localePath("/") + "#tasks" },
   { key: "lesson", label: "header.nav.lesson", to: localePath("/") + "#lesson" },
   { key: "faq", label: "header.nav.faq", to: localePath("/") + "#faq" },
@@ -323,7 +324,7 @@ const footerDocuments = [
   gap: 0.25rem;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .header-nav {
     display: flex;
   }
@@ -335,6 +336,7 @@ const footerDocuments = [
   border-radius: 0.7rem;
   font-weight: 500;
   font-size: 0.95rem;
+  white-space: nowrap;
   @apply text-slate-600 dark:text-slate-300;
 }
 
@@ -440,7 +442,7 @@ const footerDocuments = [
   background: var(--cell-tint);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .header-burger {
     display: none;
   }
@@ -451,7 +453,7 @@ const footerDocuments = [
   border-top: 1px solid var(--surface-border);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .mobile-menu {
     display: none;
   }
