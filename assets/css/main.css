@@ -4949,6 +4949,22 @@ a:focus-visible > .cover-card{
   @apply bg-success text-white;
 }
 
+/* Телефон: номер урока меньше — тексту больше места; линия «маршрута»
+   остаётся по центру номера (отступ карточки 1rem + половина номера 1rem) */
+@media (max-width: 639px) {
+  .lesson-row{
+    @apply gap-3;
+  }
+
+  .lesson-row .unit-num{
+    @apply w-8 h-8 rounded-lg text-sm;
+  }
+
+  .lesson-path::before{
+    left: calc(1rem + 1rem - 1px);
+  }
+}
+
 .lesson-row.locked{
   @apply bg-inactive;
 }
@@ -5908,6 +5924,153 @@ a:focus-visible > .cover-card{
 .avatar-initials{
   @apply text-white font-semibold leading-none;
   letter-spacing: 0.02em;
+}
+
+/* ===== Урок с ИИ (components/courses/aiLessonWizard.vue) ===== */
+.ai-chips{
+  @apply flex flex-wrap gap-2;
+}
+
+.ai-chips .day-chip{
+  @apply w-auto px-4 h-10;
+}
+
+.ai-summary{
+  @apply flex flex-wrap gap-x-5 gap-y-1 p-3 rounded-xl text-sm font-medium;
+  background: rgb(var(--corp) / 0.08);
+}
+
+.ai-summary i{
+  @apply text-xs;
+  color: rgb(var(--corp));
+}
+
+/* Строка редактирования: слово / фраза / утверждение */
+.ai-row{
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.ai-row > input{
+  @apply min-w-0 rounded-lg border px-2.5 py-1.5 text-sm bg-transparent;
+  flex: 1 1 8rem;
+  border-color: var(--cell-border);
+}
+
+.ai-row > input:first-child{
+  flex: 2 1 12rem;
+}
+
+.ai-row.is-word > input:first-child{
+  flex: 1.4 1 9rem;
+}
+
+.ai-task{
+  @apply rounded-xl border p-3;
+  border-color: var(--surface-border);
+}
+
+.ai-pick{
+  @apply flex flex-wrap gap-1.5;
+}
+
+.ai-pick-chip{
+  @apply rounded-full border px-3 py-1 text-sm duration-200 text-inactive;
+  border-color: var(--surface-border);
+}
+
+.ai-pick-chip.active{
+  @apply font-medium;
+  color: rgb(var(--corp));
+  border-color: rgb(var(--corp) / 0.5);
+  background: rgb(var(--corp) / 0.08);
+}
+
+.ai-answer{
+  @apply inline-flex items-center gap-1.5 rounded-lg border px-2 py-1;
+  border-color: var(--surface-border);
+}
+
+.ai-answer.correct{
+  border-color: rgb(34 197 94 / 0.6);
+  background: rgb(34 197 94 / 0.08);
+}
+
+.ai-answer-input{
+  @apply bg-transparent text-sm min-w-0 w-40;
+}
+
+.ai-progress{
+  @apply w-full max-w-md h-2 rounded-full overflow-hidden;
+  background: var(--cell-tint);
+}
+
+.ai-progress > span{
+  @apply block h-full rounded-full bg-corp;
+  transition: width 0.4s ease;
+}
+
+/* Метка черновика урока */
+.draft-badge{
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold;
+  color: rgb(217 119 6);
+  background: rgb(245 158 11 / 0.14);
+}
+
+.draft-badge.hidden-badge{
+  color: rgb(100 116 139);
+  background: rgb(100 116 139 / 0.14);
+}
+
+/* Кнопка правки урока — внутри карточки справа, как у заданий. Лежит поверх
+   ссылки (вложить кнопку в ссылку нельзя), место под неё — отступ справа */
+.lesson-path li.lesson-editable{
+  @apply relative;
+}
+
+.lesson-path li.lesson-editable > .lesson-row{
+  @apply pr-16;
+}
+
+.lesson-edit-btn{
+  @apply absolute right-4 top-1/2 z-10;
+  transform: translateY(-50%);
+  transition: transform 0.2s ease;
+}
+
+/* Наведение на кнопку не гасит подсветку карточки; кнопка сдвигается вместе с ней */
+.lesson-path li.lesson-editable:hover > .lesson-row{
+  transform: translateX(3px);
+  border-color: rgb(var(--corp) / 0.4);
+  box-shadow: 0 14px 30px -24px rgb(15 23 42 / 0.45);
+}
+
+.lesson-path li.lesson-editable:hover > .lesson-edit-btn{
+  transform: translate(3px, -50%);
+}
+
+/* Телефон: кнопка — в правом верхнем углу, текст занимает всю ширину
+   (место под кнопку — только у названия), прогресс — внизу справа */
+@media (max-width: 639px) {
+  .lesson-path li.lesson-editable > .lesson-row{
+    @apply pr-4;
+  }
+
+  .lesson-path li.lesson-editable > .lesson-row > div > span:first-child{
+    @apply pr-9;
+  }
+
+  .lesson-path li.lesson-editable > .lesson-row > :last-child{
+    @apply self-end;
+  }
+
+  .lesson-edit-btn{
+    @apply top-2 right-2;
+    transform: none;
+  }
+
+  .lesson-path li.lesson-editable:hover > .lesson-edit-btn{
+    transform: translateX(3px);
+  }
 }
 
 /* ===== Стопка аватарок (components/ui/avatarStack.vue) =====

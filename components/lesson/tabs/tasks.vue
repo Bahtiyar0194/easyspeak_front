@@ -6,7 +6,7 @@
           <client-only>
             <dropdownMenu :dropdownArrow="false" :position="'left'">
               <template v-slot:btn_content>
-                <button type="button" class="btn btn-outline-primary">
+                <button type="button" class="btn btn-primary">
                   <i class="pi pi-plus" aria-hidden="true"></i>
                   {{ $t("pages.tasks.add_a_task") }}
                 </button>

@@ -122,6 +122,7 @@
         <li
           v-for="(lesson, lessonIndex) in lessons"
           :key="lesson.lesson_id"
+          :class="{ 'lesson-editable': canEdit }"
         >
           <component
             :is="isLessonAvailable(lesson) ? NuxtLink : 'button'"
@@ -145,9 +146,17 @@
             </span>
 
             <div class="flex-1 min-w-0 flex flex-col gap-1 text-left">
-              <span class="font-semibold leading-snug">{{
-                lesson.lesson_name
-              }}</span>
+              <span class="font-semibold leading-snug">
+                {{ lesson.lesson_name }}
+                <!-- Черновик (урок от ИИ до проверки) — виден только редакторам курса -->
+                <span v-if="lesson.is_draft" class="draft-badge ml-1">
+                  <i class="pi pi-pencil text-[10px]" aria-hidden="true"></i>{{ $t("pages.draft.badge") }}
+                </span>
+                <!-- Скрыт от учеников — тоже видно только редакторам -->
+                <span v-if="Number(lesson.show_status_id) === 2" class="draft-badge hidden-badge ml-1">
+                  <i class="pi pi-eye-slash text-[10px]" aria-hidden="true"></i>{{ $t("pages.lesson_edit.hidden_badge") }}
+                </span>
+              </span>
               <span class="lesson-meta !gap-x-3">
                 <span v-if="!schoolStore.isAiSchoolDomain && lesson.lesson_type_name">
                   <i class="pi pi-tag" aria-hidden="true"></i>
@@ -183,6 +192,18 @@
               aria-hidden="true"
             ></i>
           </component>
+
+          <!-- Правка урока — поверх карточки справа: кнопку нельзя вложить в ссылку -->
+          <button
+            v-if="canEdit"
+            type="button"
+            class="btn btn-square btn-light btn-sm lesson-edit-btn"
+            :title="$t('pages.lesson_edit.title')"
+            :aria-label="$t('pages.lesson_edit.title') + ': ' + lesson.lesson_name"
+            @click="openEditLesson(lesson)"
+          >
+            <i class="pi pi-cog" aria-hidden="true"></i>
+          </button>
         </li>
       </ol>
     </div>
@@ -211,6 +232,56 @@
   </div>
 
   <template v-if="canEdit">
+    <!-- Как создать урок: вручную или с ИИ (владелец, методист) -->
+    <modal
+      :show="lessonModeModalIsVisible"
+      :onClose="() => (lessonModeModalIsVisible = false)"
+      :className="'modal-xl'"
+      :closeOnClickSelf="true"
+    >
+      <template v-slot:header_content>
+        <h4>{{ $t("pages.add-lesson.title") }}</h4>
+      </template>
+      <template v-slot:body_content>
+        <div class="grid sm:grid-cols-2 gap-3 mt-2">
+          <button type="button" class="choice-card text-left" @click="openManualLesson()">
+            <span class="account-type-icon" aria-hidden="true"><i class="pi pi-pencil"></i></span>
+            <span class="flex flex-col gap-0.5">
+              <b>{{ $t("pages.ai_lesson.mode.manual") }}</b>
+              <span class="text-xs text-inactive">{{ $t("pages.ai_lesson.mode.manual_text") }}</span>
+            </span>
+          </button>
+          <button type="button" class="choice-card text-left" @click="openAiLesson()">
+            <span class="account-type-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+            <span class="flex flex-col gap-0.5">
+              <b>{{ $t("pages.ai_lesson.mode.ai") }}</b>
+              <span class="text-xs text-inactive">{{ $t("pages.ai_lesson.mode.ai_text") }}</span>
+            </span>
+          </button>
+        </div>
+      </template>
+    </modal>
+
+    <lessonEditModal
+      :show="!!editingLesson"
+      :lesson="editingLesson"
+      :lessonTypes="lessonTypes"
+      :canDelete="canDeleteLesson"
+      @close="editingLesson = null"
+      @saved="getSection()"
+      @deleted="getSection()"
+    />
+
+    <aiLessonWizard
+      v-if="canUseAi"
+      :show="aiLessonVisible"
+      :sectionId="section_id"
+      :courseSlug="course_slug"
+      :levelSlug="level_slug"
+      @close="aiLessonVisible = false"
+      @created="getSection()"
+    />
+
     <modal
       :show="addLessonModalIsVisible"
       :onClose="() => closeAddLessonModal()"
@@ -403,6 +474,8 @@ import { useRouter } from "nuxt/app";
 import { useRoute } from "vue-router";
 import { debounceHandler } from "../../../../../../utils/debounceHandler";
 import modal from "../../../../../../components/ui/modal.vue";
+import aiLessonWizard from "../../../../../../components/courses/aiLessonWizard.vue";
+import lessonEditModal from "../../../../../../components/courses/lessonEditModal.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 import { NuxtLink } from "#components";
 import circleProgressBar from "../../../../../../components/ui/circleProgressBar.vue";
@@ -600,8 +673,44 @@ const backToStep = (step) => {
   currentStep.value = step;
 };
 
+// Урок с ИИ — владельцу школы и методисту (суперадмину — для курсов платформы)
+const lessonModeModalIsVisible = ref(false);
+const aiLessonVisible = ref(false);
+const canUseAi = computed(
+  () =>
+    canEdit.value &&
+    (authUser.value?.roles || []).some((r) =>
+      ["school_owner", "methodist", "super_admin"].includes(r.role_type_slug),
+    ),
+);
+
+// Правка урока; удалить — владелец школы (суперадмин — курсы платформы, проверяет сервер)
+const editingLesson = ref(null);
+const openEditLesson = (lesson) => {
+  editingLesson.value = lesson;
+};
+const canDeleteLesson = computed(() =>
+  (authUser.value?.roles || []).some((r) =>
+    ["school_owner", "super_admin"].includes(r.role_type_slug),
+  ),
+);
+
 const showAddLessonModal = () => {
+  if (canUseAi.value) {
+    lessonModeModalIsVisible.value = true;
+  } else {
+    addLessonModalIsVisible.value = true;
+  }
+};
+
+const openManualLesson = () => {
+  lessonModeModalIsVisible.value = false;
   addLessonModalIsVisible.value = true;
+};
+
+const openAiLesson = () => {
+  lessonModeModalIsVisible.value = false;
+  aiLessonVisible.value = true;
 };
 
 const getSection = async () => {

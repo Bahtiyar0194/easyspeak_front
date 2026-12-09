@@ -50,6 +50,31 @@
       </div>
     </div>
 
+    <!-- Черновик (урок от ИИ): ученики не видят, в расписание не попадает -->
+    <div v-if="lessonData.is_draft && canEdit" class="col-span-12">
+      <div class="db-notice draft-notice">
+        <div class="db-notice-icon" aria-hidden="true"><i class="pi pi-pencil"></i></div>
+        <p class="mb-0 flex-1 text-sm">{{ $t("pages.draft.notice") }}</p>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          :class="{ loading: publishing }"
+          :disabled="publishing"
+          @click="publishLesson()"
+        >
+          <i class="pi pi-send" aria-hidden="true"></i>{{ $t("pages.draft.publish") }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Скрыт от учеников (настройки урока в разделе) -->
+    <div v-if="Number(lessonData.show_status_id) === 2 && canEdit" class="col-span-12">
+      <div class="db-notice draft-notice">
+        <div class="db-notice-icon" aria-hidden="true"><i class="pi pi-eye-slash"></i></div>
+        <p class="mb-0 flex-1 text-sm">{{ $t("pages.lesson_edit.hidden_notice") }}</p>
+      </div>
+    </div>
+
     <tabs :tabs="tabs_data" :activeTabIndex="1" :showTabHeader="true" />
 
     <copyToCourseModal
@@ -206,6 +231,23 @@ definePageMeta({
 
 // Курс урока правит его школа (владелец, методист) или суперадмин
 const canEdit = ref(false);
+
+// Опубликовать черновик: урок появится у учеников и в расписании
+const publishing = ref(false);
+const notify = useNotify();
+const publishLesson = async () => {
+  if (publishing.value) return;
+  publishing.value = true;
+  try {
+    await $axiosPlugin.post("courses/publish_lesson/" + lesson_id, { operation_type_id: 7 });
+    lessonData.value = { ...lessonData.value, is_draft: false };
+    notify("success", t("pages.draft.published"));
+  } catch (err) {
+    notify("danger", err.response?.data?.message || t("an_error_occurred"));
+  } finally {
+    publishing.value = false;
+  }
+};
 const copyLessonModalIsVisible = ref(false);
 // Изучаемый язык курса — ИИ-объяснению материалов (распознавание речи)
 const courseTargetLang = ref("");
