@@ -187,6 +187,7 @@
         <section class="summary-block">
           <div class="summary-block-head">
             <h5 class="mb-0">{{ $t("pages.ai_lesson.material") }}</h5>
+            <aiRegenButton :disabled="pending" :placeholder="$t('pages.ai_lesson.regen.material_placeholder')" @run="(w) => regenerate('material', null, w)" />
           </div>
           <div class="custom-grid">
             <div class="col-span-12">
@@ -211,9 +212,12 @@
         <section class="summary-block">
           <div class="summary-block-head">
             <h5 class="mb-0">{{ $t("pages.ai_lesson.words") }} <span class="db-count">{{ plan.words.length }}</span></h5>
-            <button type="button" class="btn btn-sm btn-light" @click="addWord()">
-              <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
-            </button>
+            <div class="flex items-center gap-2">
+              <aiRegenButton :disabled="pending" :placeholder="$t('pages.ai_lesson.regen.words_placeholder')" @run="(w) => regenerate('words', null, w)" />
+              <button type="button" class="btn btn-sm btn-light" @click="addWord()">
+                <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
+              </button>
+            </div>
           </div>
           <div class="flex flex-col gap-2">
             <div v-for="w in plan.words" :key="w.id" class="ai-row is-word">
@@ -232,9 +236,12 @@
         <section class="summary-block">
           <div class="summary-block-head">
             <h5 class="mb-0">{{ $t("pages.ai_lesson.phrases") }} <span class="db-count">{{ plan.phrases.length }}</span></h5>
-            <button type="button" class="btn btn-sm btn-light" @click="addPhrase()">
-              <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
-            </button>
+            <div class="flex items-center gap-2">
+              <aiRegenButton :disabled="pending" @run="(w) => regenerate('phrases', null, w)" />
+              <button type="button" class="btn btn-sm btn-light" @click="addPhrase()">
+                <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
+              </button>
+            </div>
           </div>
           <div class="flex flex-col gap-2">
             <div v-for="p in plan.phrases" :key="p.id" class="ai-row">
@@ -255,9 +262,12 @@
             <div v-for="(task, ti) in plan.tasks" :key="task.id" class="ai-task">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <b>{{ ti + 1 }}. {{ typeName(task.type) }}</b>
-                <button type="button" class="btn btn-sm btn-light" :title="$t('quick_add.remove')" :aria-label="$t('quick_add.remove')" @click="removeTask(task.id)">
-                  <i class="pi pi-trash" aria-hidden="true"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                  <aiRegenButton :disabled="pending" @run="(w) => regenerate('task', ti, w)" />
+                  <button type="button" class="btn btn-sm btn-light" :title="$t('quick_add.remove')" :aria-label="$t('quick_add.remove')" @click="removeTask(task.id)">
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
 
               <input v-model="task.title" type="text" class="mb-2" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + options.language.name + ')'" />
@@ -328,6 +338,11 @@
           </div>
         </section>
 
+        <div v-if="regenNote" class="form-error" role="alert">
+          <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>
+          <span>{{ regenNote }}</span>
+        </div>
+
         <div v-if="missing.length" class="form-error" role="alert">
           <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>
           <span>{{ missing.map((m) => $t(`pages.ai_lesson.missing.${m}`)).join(" · ") }}</span>
@@ -390,6 +405,7 @@
 <script setup>
 import modal from "../ui/modal.vue";
 import steps from "../ui/steps.vue";
+import aiRegenButton from "./aiRegenButton.vue";
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -604,6 +620,37 @@ const makePlan = async () => {
   }
 };
 
+// ===== «Другой вариант» одного блока: остальной план (с правками) не меняется =====
+const regenNote = ref("");
+const regenerate = async (block, taskIndex, wish) => {
+  if (pending.value) return;
+  pending.value = true;
+  pendingText.value = t("pages.ai_lesson.regen.pending");
+  regenNote.value = "";
+  missing.value = [];
+  try {
+    const { data } = await $axiosPlugin.post(`ai_lesson/regenerate/${props.sectionId}`, {
+      brief: payloadBrief(),
+      plan: toServer(),
+      block,
+      task_index: taskIndex,
+      wish: wish || null,
+    });
+    plan.value = fromServer(data.plan);
+    // Задание, в котором после правки не хватило данных, сервер убирает — говорим об этом
+    if (data.task_errors?.length) {
+      regenNote.value = t("pages.ai_lesson.regen.dropped", {
+        tasks: data.task_errors.map((e) => typeName(e.type)).join(", "),
+      });
+    }
+  } catch (err) {
+    regenNote.value = err.response?.data?.message || t("an_error_occurred");
+  } finally {
+    pending.value = false;
+    pendingText.value = "";
+  }
+};
+
 // ===== Создание и опрос хода =====
 const status = ref({});
 let pollTimer = null;
@@ -673,6 +720,7 @@ const close = () => {
   status.value = {};
   errors.value = {};
   missing.value = [];
+  regenNote.value = "";
   loadError.value = "";
   Object.assign(brief, { ...emptyBrief(), lesson_type_id: options.value?.lesson_types[0]?.lesson_type_id || null,
     task_types: options.value ? options.value.task_types.filter((x) => x.available).map((x) => x.slug) : [],

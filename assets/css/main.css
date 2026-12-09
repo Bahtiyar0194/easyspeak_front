@@ -5927,6 +5927,23 @@ a:focus-visible > .cover-card{
 }
 
 /* ===== Урок с ИИ (components/courses/aiLessonWizard.vue) ===== */
+/* «Другой вариант» блока: окошко с пожеланием под кнопкой */
+.ai-regen{
+  @apply relative;
+}
+
+.ai-regen-pop{
+  @apply absolute right-0 top-full mt-2 z-20 flex flex-col gap-2 p-3 rounded-xl border bg-active;
+  width: min(20rem, calc(100vw - 3rem));
+  border-color: var(--surface-border);
+  box-shadow: var(--shadow-strong);
+}
+
+.ai-regen-pop input{
+  @apply w-full rounded-lg border px-3 py-2 text-sm bg-transparent;
+  border-color: var(--surface-border);
+}
+
 .ai-chips{
   @apply flex flex-wrap gap-2;
 }
