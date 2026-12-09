@@ -141,6 +141,8 @@ const LOOK = {
   group_mentor_assigned: { icon: "pi pi-users", tone: "blue" },
   group_members_added: { icon: "pi pi-user-plus", tone: "blue" },
   group_joined_by_invite: { icon: "pi pi-link", tone: "green" },
+  ai_lesson_ready: { icon: "pi pi-check-circle", tone: "green" },
+  ai_lesson_failed: { icon: "pi pi-times-circle", tone: "red" },
 };
 
 const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
@@ -196,6 +198,9 @@ const textOf = (item) => {
         members: p.members ?? 0,
         count: p.count ?? 0,
       });
+    case "ai_lesson_ready":
+    case "ai_lesson_failed":
+      return key(item.type, { lesson: p.lesson || "" });
     case "group_joined_by_invite":
       return key(item.type, { group: p.group || "", learner: p.learner || "" });
     default:

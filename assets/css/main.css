@@ -6003,7 +6003,8 @@ a:focus-visible > .cover-card{
 }
 
 /* Обязательное поле плана пустое (сервер не принял план) */
-.ai-plan input.is-invalid{
+.ai-plan input.is-invalid,
+.ai-plan .ai-card.is-invalid{
   border-color: rgb(239 68 68 / 0.8) !important;
   box-shadow: 0 0 0 2px rgb(239 68 68 / 0.15);
 }
@@ -6046,6 +6047,259 @@ a:focus-visible > .cover-card{
 .ai-progress > span{
   @apply block h-full rounded-full bg-corp;
   transition: width 0.4s ease;
+}
+
+/* Бриф: подсказки тем и сводка настроек */
+.ai-topics{
+  @apply flex flex-wrap items-center gap-1.5 mt-2;
+}
+
+.ai-brief-summary{
+  @apply flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2;
+  background: rgb(var(--corp) / 0.08);
+}
+
+/* План: вкладки прилипают к верху окна */
+.ai-plan{
+  @apply flex flex-col gap-4;
+}
+
+.ai-plan-tabs{
+  @apply sticky top-0 z-10 py-1 bg-active;
+  margin-top: calc(var(--hover-bleed) * -1);
+  padding-top: var(--hover-bleed);
+}
+
+.ai-plan-tabs .tabs-bar{
+  @apply flex w-full;
+}
+
+.ai-tab-count{
+  @apply text-xs text-inactive font-normal;
+}
+
+.ai-tab-warn{
+  @apply inline-flex items-center gap-0.5 text-xs text-danger;
+}
+
+.ai-tab-warn i{
+  font-size: 0.7rem;
+}
+
+/* Обзор: блоки-ссылки на вкладки и список заданий */
+.ai-overview{
+  @apply grid gap-3 md:grid-cols-3;
+}
+
+.ai-ov-card{
+  @apply flex flex-col gap-1.5 rounded-xl border p-3 text-left duration-200;
+  border-color: var(--surface-border);
+}
+
+.ai-ov-card:hover,
+.ai-ov-tasks button:hover{
+  border-color: rgb(var(--corp) / 0.5);
+}
+
+.ai-ov-head{
+  @apply flex items-center gap-1.5 font-medium;
+}
+
+.ai-ov-head i{
+  @apply text-xs;
+  color: rgb(var(--corp));
+}
+
+.ai-ov-text{
+  @apply text-sm text-inactive;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ai-ov-tasks{
+  @apply grid gap-2 md:grid-cols-2 list-none p-0 m-0;
+}
+
+.ai-ov-tasks button{
+  @apply flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 duration-200;
+  border-color: var(--surface-border);
+}
+
+.ai-task-num{
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold;
+  color: rgb(var(--corp));
+  background: rgb(var(--corp) / 0.1);
+}
+
+.ai-warn-icon{
+  @apply ml-auto shrink-0 text-danger text-sm;
+}
+
+/* Текст урока в режиме чтения */
+.ai-text p{
+  @apply mb-2 leading-relaxed;
+}
+
+.ai-text p:last-child{
+  @apply mb-0;
+}
+
+/* Слова и фразы: карточки, клик — правка */
+.ai-cards{
+  @apply grid gap-2 sm:grid-cols-2 md:grid-cols-3;
+}
+
+.ai-cards.is-wide{
+  @apply grid-cols-1 sm:grid-cols-1 md:grid-cols-1;
+}
+
+.ai-card{
+  @apply relative flex flex-col gap-2 rounded-xl border duration-200;
+  border-color: var(--surface-border);
+}
+
+.ai-card:not(.editing):hover{
+  border-color: rgb(var(--corp) / 0.5);
+}
+
+.ai-card.editing{
+  @apply col-span-full p-3;
+  border-color: rgb(var(--corp) / 0.5);
+  box-shadow: 0 0 0 3px rgb(var(--corp) / 0.1);
+}
+
+.ai-card-main{
+  @apply flex w-full min-w-0 flex-col gap-0.5 p-3 pr-11 text-left;
+}
+
+.ai-cards.is-wide .ai-card-main{
+  @apply pr-3;
+}
+
+.ai-card-title{
+  @apply font-medium break-words;
+}
+
+.ai-card-tr{
+  @apply text-xs font-normal text-inactive;
+}
+
+.ai-card-sub{
+  @apply text-sm text-inactive break-words;
+}
+
+.ai-card-icon{
+  @apply absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-inactive duration-200;
+  opacity: 0.55;
+}
+
+.ai-card-icon.active{
+  @apply opacity-100;
+  color: rgb(var(--corp));
+  background: rgb(var(--corp) / 0.1);
+}
+
+.ai-card-form{
+  @apply grid gap-2 sm:grid-cols-2;
+}
+
+.ai-card-form.is-phrase{
+  @apply sm:grid-cols-1;
+}
+
+.ai-card-form > input,
+.ai-field{
+  @apply w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-sm bg-transparent;
+  border-color: var(--cell-border);
+}
+
+/* Задания: аккордеон */
+.ai-task.open{
+  border-color: rgb(var(--corp) / 0.5);
+}
+
+.ai-task.has-issue{
+  border-color: rgb(239 68 68 / 0.5);
+}
+
+.ai-task-head{
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.ai-task-toggle{
+  @apply flex min-w-0 flex-1 items-center gap-2.5 text-left;
+  flex-basis: 14rem;
+}
+
+.ai-task-actions{
+  @apply flex items-center gap-1.5 ml-auto;
+}
+
+.ai-task-body{
+  @apply mt-3 pt-3 border-t;
+  border-color: var(--surface-border);
+}
+
+/* Нижняя панель плана: прилипает к низу окна */
+.ai-plan-footer{
+  @apply sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 border-t bg-active py-3;
+  border-color: var(--surface-border);
+  margin-bottom: calc(var(--hover-bleed) * -1);
+  padding-bottom: calc(0.75rem + var(--hover-bleed));
+}
+
+.ai-plan-stats{
+  @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium;
+}
+
+.ai-plan-stats i{
+  @apply text-xs;
+  color: rgb(var(--corp));
+}
+
+.ai-footer-warn{
+  @apply inline-flex items-center gap-1 text-xs text-danger underline-offset-2;
+}
+
+.ai-footer-warn:hover{
+  @apply underline;
+}
+
+.ai-footer-warn i{
+  color: inherit !important;
+}
+
+/* Создание: этапы */
+.ai-stages{
+  @apply flex w-full max-w-sm flex-col gap-2 text-left;
+}
+
+.ai-stages li{
+  @apply flex items-center gap-2.5 rounded-lg px-3 py-2;
+  background: var(--cell-tint);
+}
+
+.ai-stages li.done i{
+  @apply text-success;
+}
+
+.ai-stages li.active{
+  @apply font-medium;
+  background: rgb(var(--corp) / 0.08);
+}
+
+.ai-stages li.active i{
+  color: rgb(var(--corp));
+}
+
+.ai-stages li.wait{
+  @apply text-inactive;
+}
+
+.ai-stage-count{
+  @apply ml-auto text-xs text-inactive tabular-nums;
 }
 
 /* Метка черновика урока */
