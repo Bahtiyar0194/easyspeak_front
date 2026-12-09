@@ -503,7 +503,15 @@
               <div class="card p-4">
                 <p class="mb-2 font-medium">{{ $t("file.image.select") }}</p>
                 <div class="custom-grid">
+                  <!-- Картинку можно нарисовать ИИ по слову (сохранится с формой) -->
                   <uploadOrSelectFile
+                    :allowGenerate="true"
+                    :generateByDefault="false"
+                    :generateText="newWord.word"
+                    :generateMeaning="newWord.ru"
+                    :generateCourseId="newCourseId"
+                    :generateFileInputName="'generate_new_word_image_file'"
+                    :generateFileError="$t('pages.dictionary.required')"
                     :radioName="'upload_new_word_image_file'"
                     :fileInputName="'new_word_image_file_name'"
                     :showFileInputName="false"
@@ -779,6 +787,13 @@
                 <p class="mb-2 font-medium">{{ $t("file.image.select") }}</p>
                 <div class="custom-grid">
                   <uploadOrSelectFile
+                    :allowGenerate="true"
+                    :generateByDefault="false"
+                    :generateText="word.word"
+                    :generateMeaning="(word.translates || []).find((x) => x.lang_tag === 'ru')?.word_translate || ''"
+                    :generateCourseId="word.course_id"
+                    :generateFileInputName="'generate_edit_word_image_file'"
+                    :generateFileError="$t('pages.dictionary.required')"
                     :radioName="'upload_edit_word_image_file'"
                     :fileInputName="'edit_word_image_file_name'"
                     :showFileInputName="false"

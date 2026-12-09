@@ -6002,6 +6002,28 @@ a:focus-visible > .cover-card{
   background: rgb(var(--corp) / 0.08);
 }
 
+/* Обязательное поле плана пустое (сервер не принял план) */
+.ai-plan input.is-invalid{
+  border-color: rgb(239 68 68 / 0.8) !important;
+  box-shadow: 0 0 0 2px rgb(239 68 68 / 0.15);
+}
+
+.ai-select{
+  @apply min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-sm bg-transparent;
+  border-color: var(--cell-border);
+}
+
+/* «Лишнее слово»: группа и лишнее слово (выделено) */
+.ai-section{
+  @apply flex flex-col gap-1.5 rounded-lg border p-2;
+  border-color: var(--surface-border);
+}
+
+.ai-row.is-extra > input{
+  border-color: rgb(239 68 68 / 0.45);
+  background: rgb(239 68 68 / 0.05);
+}
+
 .ai-answer{
   @apply inline-flex items-center gap-1.5 rounded-lg border px-2 py-1;
   border-color: var(--surface-border);

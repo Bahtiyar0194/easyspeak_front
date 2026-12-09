@@ -123,6 +123,15 @@
           </div>
         </div>
 
+        <!-- Картинки к словам: рисует ИИ при создании урока -->
+        <div class="col-span-12 flex flex-col gap-1">
+          <label class="custom-radio-checkbox">
+            <input v-model="brief.images" type="checkbox" />
+            <span>{{ $t("pages.ai_lesson.images") }}</span>
+          </label>
+          <p class="mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.images_hint") }}</p>
+        </div>
+
         <div class="col-span-12">
           <p class="mb-2 font-medium" :class="{ 'text-danger': errors.task_types }">
             {{ $t("pages.ai_lesson.task_types") }}
@@ -132,10 +141,10 @@
               v-for="type in options.task_types"
               :key="type.slug"
               class="custom-radio-checkbox"
-              :class="{ 'opacity-50': !type.available }"
-              :title="type.available ? undefined : $t('pages.ai_lesson.type_not_for_language')"
+              :class="{ 'opacity-50': !typeEnabled(type) }"
+              :title="typeHint(type)"
             >
-              <input v-model="brief.task_types" type="checkbox" :value="type.slug" :disabled="!type.available" />
+              <input v-model="brief.task_types" type="checkbox" :value="type.slug" :disabled="!typeEnabled(type)" />
               <span>{{ type.name }}</span>
             </label>
           </div>
@@ -150,7 +159,7 @@
       </form>
 
       <!-- ===== 2. План ===== -->
-      <div v-if="plan && step === 2" class="flex flex-col gap-4">
+      <div v-if="plan && step === 2" class="ai-plan flex flex-col gap-4">
         <div class="ai-summary">
           <span><i class="pi pi-clock" aria-hidden="true"></i> ≈ {{ $t("pages.ai_lesson.min", { n: estimatedMinutes }) }}</span>
           <span><i class="pi pi-book" aria-hidden="true"></i> {{ $t("pages.ai_lesson.words_n", { n: plan.words.length }) }}</span>
@@ -169,7 +178,7 @@
             <div class="col-span-12 md:col-span-6">
               <div class="form-group-border active">
                 <i class="pi pi-book"></i>
-                <input v-model="plan.lesson_name" type="text" placeholder=" " maxlength="100" />
+                <input v-model="plan.lesson_name" :class="{ 'is-invalid': bad('lesson_name', plan.lesson_name) }" type="text" placeholder=" " maxlength="100" />
                 <label :class="{ 'label-error': missing.includes('lesson_name') }">{{ $t("pages.lessons.lesson_name") }}</label>
               </div>
             </div>
@@ -223,8 +232,20 @@
             <div v-for="w in plan.words" :key="w.id" class="ai-row is-word">
               <input v-model="w.word" type="text" :placeholder="$t('pages.dictionary.word')" :aria-label="$t('pages.dictionary.word')" />
               <input v-model="w.transcription" type="text" :placeholder="$t('pages.dictionary.transcription')" :aria-label="$t('pages.dictionary.transcription')" />
-              <input v-model="w.ru" type="text" placeholder="ru" :aria-label="$t('pages.dictionary.translate.ru')" />
-              <input v-model="w.kk" type="text" placeholder="kk" :aria-label="$t('pages.dictionary.translate.kk')" />
+              <input v-model="w.ru" :class="{ 'is-invalid': bad('word_translations', w.ru) }" type="text" placeholder="ru" :aria-label="$t('pages.dictionary.translate.ru')" />
+              <input v-model="w.kk" :class="{ 'is-invalid': bad('word_translations', w.kk) }" type="text" placeholder="kk" :aria-label="$t('pages.dictionary.translate.kk')" />
+              <button
+                v-if="brief.images"
+                type="button"
+                class="btn btn-sm"
+                :class="w.picture ? 'btn-outline-primary' : 'btn-light opacity-60'"
+                :title="w.picture ? $t('pages.ai_lesson.picture_on') : $t('pages.ai_lesson.picture_off')"
+                :aria-label="$t('pages.ai_lesson.picture_on')"
+                :aria-pressed="!!w.picture"
+                @click="w.picture = !w.picture"
+              >
+                <i class="pi pi-image" aria-hidden="true"></i>
+              </button>
               <button type="button" class="btn btn-sm btn-light" :title="$t('quick_add.remove')" :aria-label="$t('quick_add.remove')" @click="removeWord(w.id)">
                 <i class="pi pi-trash" aria-hidden="true"></i>
               </button>
@@ -246,8 +267,8 @@
           <div class="flex flex-col gap-2">
             <div v-for="p in plan.phrases" :key="p.id" class="ai-row">
               <input v-model="p.phrase" type="text" :placeholder="$t('pages.sentences.sentence')" :aria-label="$t('pages.sentences.sentence')" />
-              <input v-model="p.ru" type="text" placeholder="ru" :aria-label="$t('pages.sentences.translate.ru')" />
-              <input v-model="p.kk" type="text" placeholder="kk" :aria-label="$t('pages.sentences.translate.kk')" />
+              <input v-model="p.ru" :class="{ 'is-invalid': bad('phrase_translations', p.ru) }" type="text" placeholder="ru" :aria-label="$t('pages.sentences.translate.ru')" />
+              <input v-model="p.kk" :class="{ 'is-invalid': bad('phrase_translations', p.kk) }" type="text" placeholder="kk" :aria-label="$t('pages.sentences.translate.kk')" />
               <button type="button" class="btn btn-sm btn-light" :title="$t('quick_add.remove')" :aria-label="$t('quick_add.remove')" @click="removePhrase(p.id)">
                 <i class="pi pi-trash" aria-hidden="true"></i>
               </button>
@@ -270,10 +291,10 @@
                 </div>
               </div>
 
-              <input v-model="task.title" type="text" class="mb-2" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + options.language.name + ')'" />
+              <input v-model="task.title" type="text" class="mb-2" :class="{ 'is-invalid': bad('task_titles', task.title) }" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + options.language.name + ')'" />
               <div class="ai-row mb-2">
-                <input v-model="task.title_ru" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (ru)'" />
-                <input v-model="task.title_kk" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (kk)'" />
+                <input v-model="task.title_ru" :class="{ 'is-invalid': bad('task_titles', task.title_ru) }" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (ru)'" />
+                <input v-model="task.title_kk" :class="{ 'is-invalid': bad('task_titles', task.title_kk) }" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (kk)'" />
               </div>
 
               <!-- Слова / фразы: какие входят в задание -->
@@ -333,6 +354,78 @@
                     </label>
                   </div>
                 </div>
+              </div>
+
+              <!-- Заполните пропуск: фраза, слово-пропуск (клик), неверные варианты -->
+              <div v-else-if="task.items" class="flex flex-col gap-3">
+                <div v-for="(item, ii) in task.items" :key="ii" class="flex flex-col gap-1.5">
+                  <div class="ai-row">
+                    <select v-model="item.phraseId" class="ai-select" :aria-label="$t('pages.sentences.sentence')">
+                      <option v-for="p in plan.phrases" :key="p.id" :value="p.id">{{ p.phrase || "…" }}</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.items.splice(ii, 1)">
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="ai-pick pl-3">
+                    <button
+                      v-for="(token, ki) in phraseTokens(item.phraseId)"
+                      :key="ki"
+                      type="button"
+                      class="ai-pick-chip"
+                      :class="{ active: bare(token).toLowerCase() === bare(item.answer).toLowerCase() }"
+                      :title="$t('pages.ai_lesson.blank_pick')"
+                      @click="item.answer = bare(token)"
+                    >
+                      {{ token }}
+                    </button>
+                  </div>
+                  <div class="ai-row pl-3">
+                    <input v-model="item.options" type="text" :placeholder="$t('pages.ai_lesson.wrong_options')" :aria-label="$t('pages.ai_lesson.wrong_options')" />
+                  </div>
+                </div>
+                <button v-if="plan.phrases.length" type="button" class="btn btn-sm btn-light w-fit" @click="task.items.push({ phraseId: plan.phrases[0].id, answer: '', options: '' })">
+                  <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
+                </button>
+              </div>
+
+              <!-- Ответьте на вопросы: открытые вопросы, ответ проверяет ИИ -->
+              <div v-else-if="task.openQuestions" class="flex flex-col gap-2">
+                <div v-for="(q, qi) in task.openQuestions" :key="qi" class="ai-row">
+                  <input v-model="q.question" type="text" :placeholder="$t('pages.ai_lesson.question')" />
+                  <input v-model="q.ru" type="text" placeholder="ru" />
+                  <input v-model="q.kk" type="text" placeholder="kk" />
+                  <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.openQuestions.splice(qi, 1)">
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <button type="button" class="btn btn-sm btn-light w-fit" @click="task.openQuestions.push({ question: '', ru: '', kk: '' })">
+                  <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
+                </button>
+                <p class="mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.checked_by_ai") }}</p>
+              </div>
+
+              <!-- Найдите лишнее слово: группы слов и лишнее -->
+              <div v-else-if="task.sections" class="flex flex-col gap-3">
+                <div v-for="(sec, si) in task.sections" :key="si" class="ai-section">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-inactive">{{ $t("pages.ai_lesson.group", { n: si + 1 }) }}</span>
+                    <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.sections.splice(si, 1)">
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div v-for="(w, wi) in sec.words" :key="wi" class="ai-row is-word">
+                    <input v-model="w.word" type="text" :placeholder="$t('pages.dictionary.word')" />
+                    <input v-model="w.ru" :class="{ 'is-invalid': bad('word_translations', w.ru) }" type="text" placeholder="ru" />
+                    <input v-model="w.kk" :class="{ 'is-invalid': bad('word_translations', w.kk) }" type="text" placeholder="kk" />
+                  </div>
+                  <div class="ai-row is-word is-extra">
+                    <input v-model="sec.extra.word" type="text" :placeholder="$t('pages.ai_lesson.extra_word')" :aria-label="$t('pages.ai_lesson.extra_word')" />
+                    <input v-model="sec.extra.ru" :class="{ 'is-invalid': bad('word_translations', sec.extra.ru) }" type="text" placeholder="ru" />
+                    <input v-model="sec.extra.kk" :class="{ 'is-invalid': bad('word_translations', sec.extra.kk) }" type="text" placeholder="kk" />
+                  </div>
+                </div>
+                <p class="mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.extra_hint") }}</p>
               </div>
             </div>
           </div>
@@ -442,6 +535,7 @@ const emptyBrief = () => ({
   lesson_type_id: null,
   task_types: [],
   voice_id: "",
+  images: true,
 });
 const brief = reactive(emptyBrief());
 
@@ -487,12 +581,42 @@ watch(
   { immediate: true },
 );
 
+// Тип доступен: подходит языку курса и (для заданий по картинкам) включены картинки
+const typeEnabled = (type) => type.available && (!IMAGE_TASKS.includes(type.slug) || brief.images);
+const typeHint = (type) =>
+  !type.available
+    ? t("pages.ai_lesson.type_not_for_language")
+    : IMAGE_TASKS.includes(type.slug) && !brief.images
+      ? t("pages.ai_lesson.type_needs_images")
+      : undefined;
+watch(
+  () => brief.images,
+  (on) => {
+    if (!options.value) return;
+    if (on) {
+      for (const slug of IMAGE_TASKS) {
+        const type = options.value.task_types.find((x) => x.slug === slug);
+        if (type?.available && !brief.task_types.includes(slug)) brief.task_types.push(slug);
+      }
+    } else {
+      brief.task_types = brief.task_types.filter((x) => !IMAGE_TASKS.includes(x));
+    }
+  },
+);
+
 const typeName = (slug) => options.value?.task_types.find((x) => x.slug === slug)?.name || slug;
 
 // ===== План: строки от сервера ↔ id внутри формы =====
 const plan = ref(null);
 let seq = 0;
-const WORD_TASKS = ["learning_words", "form_a_word_out_of_the_letters", "insert_the_missing_letters_in_the_word"];
+const WORD_TASKS = ["learning_words", "form_a_word_out_of_the_letters", "insert_the_missing_letters_in_the_word", "match_words_by_pictures"];
+// Задания, которым нужны картинки к словам
+const IMAGE_TASKS = ["match_words_by_pictures"];
+const PHRASE_TASKS = ["form_a_sentence_out_of_the_words", "pronunciation_check"];
+
+// «Заполните пропуск»: слова фразы (как их делит сервер — по пробелам) и слово без знаков
+const bare = (token) => String(token || "").replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, "");
+const phraseTokens = (id) => (plan.value?.phrases.find((p) => p.id === id)?.phrase || "").split(" ").filter(Boolean);
 
 const fromServer = (p) => {
   const words = p.words.map((w) => ({ ...w, id: ++seq }));
@@ -509,9 +633,16 @@ const fromServer = (p) => {
     tasks: p.tasks.map((task) => {
       const out = { id: ++seq, type: task.type, title: task.title || "", title_ru: task.title_ru, title_kk: task.title_kk };
       if (WORD_TASKS.includes(task.type)) out.wordIds = task.words.map(wordId).filter(Boolean);
-      else if (task.type === "form_a_sentence_out_of_the_words") out.phraseIds = task.phrases.map(phraseId).filter(Boolean);
+      else if (PHRASE_TASKS.includes(task.type)) out.phraseIds = task.phrases.map(phraseId).filter(Boolean);
       else if (task.type === "right_or_wrong") out.statements = task.statements.map((s) => ({ ...s }));
       else if (task.type === "choose_the_right_answer") out.questions = task.questions.map((q) => ({ ...q, answers: q.answers.map((a) => ({ ...a })) }));
+      else if (task.type === "fill_in_the_blanks_in_the_sentence")
+        out.items = task.items
+          .map((i) => ({ phraseId: phraseId(i.phrase), answer: i.answer, options: i.options.join(", ") }))
+          .filter((i) => i.phraseId);
+      else if (task.type === "answer_the_questions") out.openQuestions = task.questions.map((q) => ({ ...q }));
+      else if (task.type === "find_an_extra_word")
+        out.sections = task.sections.map((sec) => ({ words: sec.words.map((w) => ({ ...w })), extra: { ...sec.extra } }));
       return out;
     }),
   };
@@ -533,6 +664,14 @@ const toServer = () => {
       if (task.phraseIds) out.phrases = task.phraseIds.map(phraseText).filter(Boolean);
       if (task.statements) out.statements = task.statements;
       if (task.questions) out.questions = task.questions;
+      if (task.items)
+        out.items = task.items.map((i) => ({
+          phrase: phraseText(i.phraseId),
+          answer: i.answer,
+          options: String(i.options || "").split(",").map((o) => o.trim()).filter(Boolean),
+        }));
+      if (task.openQuestions) out.questions = task.openQuestions;
+      if (task.sections) out.sections = task.sections;
       return out;
     }),
   };
@@ -546,7 +685,7 @@ const materialText = computed({
   },
 });
 
-const addWord = () => plan.value.words.push({ id: ++seq, word: "", transcription: "", ru: "", kk: "" });
+const addWord = () => plan.value.words.push({ id: ++seq, word: "", transcription: "", ru: "", kk: "", picture: true });
 const addPhrase = () => plan.value.phrases.push({ id: ++seq, phrase: "", ru: "", kk: "" });
 
 // Убрали слово / фразу — убираем и из заданий
@@ -556,8 +695,18 @@ const removeWord = (id) => {
 };
 const removePhrase = (id) => {
   plan.value.phrases = plan.value.phrases.filter((x) => x.id !== id);
-  for (const task of plan.value.tasks) if (task.phraseIds) task.phraseIds = task.phraseIds.filter((x) => x !== id);
+  for (const task of plan.value.tasks) {
+    if (task.phraseIds) task.phraseIds = task.phraseIds.filter((x) => x !== id);
+    if (task.items) task.items = task.items.filter((i) => i.phraseId !== id);
+  }
 };
+// Сервер не принял план: пустые обязательные поля — красной рамкой
+const bad = (kind, value) => missing.value.includes(kind) && !String(value ?? "").trim();
+const scrollToInvalid = async () => {
+  await nextTick();
+  document.querySelector(".ai-plan .is-invalid")?.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
 const removeTask = (id) => {
   plan.value.tasks = plan.value.tasks.filter((x) => x.id !== id);
 };
@@ -582,6 +731,9 @@ const estimatedMinutes = computed(() => {
     if (task.phraseIds) seconds += task.phraseIds.length * 45;
     if (task.statements) seconds += task.statements.length * 30;
     if (task.questions) seconds += task.questions.length * 40;
+    if (task.items) seconds += task.items.length * 40;
+    if (task.openQuestions) seconds += task.openQuestions.length * 90;
+    if (task.sections) seconds += task.sections.length * 20;
   }
   return Math.max(5, Math.round(seconds / 60));
 });
@@ -595,6 +747,7 @@ const payloadBrief = () => ({
   lesson_type_id: brief.lesson_type_id,
   task_types: brief.task_types,
   voice_id: brief.voice_id,
+  images: brief.images,
 });
 
 const makePlan = async () => {
@@ -697,6 +850,7 @@ const generate = async () => {
   } catch (err) {
     if (err.response?.status === 422) {
       missing.value = err.response.data.missing || [];
+      if (missing.value.length) scrollToInvalid();
       if (!missing.value.length) {
         errors.value = err.response.data;
         step.value = 1;

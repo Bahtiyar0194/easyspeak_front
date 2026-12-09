@@ -29,6 +29,8 @@
       :generateLang="props.generateLang"
       :generateFileInputName="props.generateFileInputName"
       :generateFileError="props.generateFileError"
+      :generateMeaning="props.generateMeaning"
+      :generateCourseId="props.generateCourseId"
     />
   </div>
   <div v-else-if="mode === 'true'" class="col-span-12">
@@ -109,6 +111,23 @@ const props = defineProps({
     required: false,
     default: "",
   },
+  // Картинка от ИИ: перевод слова и курс
+  generateMeaning: {
+    type: String,
+    required: false,
+    default: "",
+  },
+  generateCourseId: {
+    type: [String, Number],
+    required: false,
+    default: "",
+  },
+  // Режим по умолчанию — «Сгенерировать» (озвучка); для картинки — «Загрузить»
+  generateByDefault: {
+    type: Boolean,
+    required: false,
+    default: true,
+  },
 
   fileInputName: {
     type: String,
@@ -155,7 +174,7 @@ const modes = computed(() => [
   { value: "false", icon: "pi pi-images", label: t("file.mode.library") },
 ]);
 
-const defaultMode = () => (props.allowGenerate === true ? "generate" : "true");
+const defaultMode = () => (props.allowGenerate === true && props.generateByDefault ? "generate" : "true");
 const mode = ref(defaultMode());
 
 // Форму сбросили (окно закрыли) — возвращаем режим по умолчанию

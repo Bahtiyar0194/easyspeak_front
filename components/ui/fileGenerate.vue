@@ -1,6 +1,7 @@
 <template>
   <div ref="inputWrapper" class="flex flex-col gap-3">
-    <div class="form-group-border select active label-active">
+    <!-- Голос — только для озвучки; картинку рисует ИИ по слову -->
+    <div v-if="isAudio" class="form-group-border select active label-active">
       <i class="pi pi-microphone"></i>
       <select v-model="currentVoice" :disabled="voicesLoading || !voices.length">
         <option disabled value="">
@@ -20,7 +21,7 @@
     </div>
 
     <!-- Сервис голосов не ответил — сообщение здесь, без ухода со страницы -->
-    <p v-if="voicesError" class="mb-0 text-sm text-danger flex flex-wrap items-center gap-2">
+    <p v-if="isAudio && voicesError" class="mb-0 text-sm text-danger flex flex-wrap items-center gap-2">
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ $t("file.voices_failed") }}
       <button type="button" class="auto-translate-btn" @click="loadVoices(true)">
@@ -49,6 +50,15 @@
       :key="'audio_' + fileKey"
       :src="'data:audio/mpeg;base64,' + file"
     />
+
+    <img
+      v-if="file && props.accept === 'image'"
+      :key="'image_' + fileKey"
+      :src="'data:image/jpeg;base64,' + file"
+      class="w-40 h-40 object-cover rounded-xl border"
+      alt=""
+    />
+    <p v-if="!isAudio && !file && !pending" class="mb-0 text-xs text-inactive">{{ $t("file.image.generate_hint") }}</p>
 
     <p v-if="errorText && !file" class="text-danger text-sm mb-0">
       {{ errorText }}
@@ -105,7 +115,20 @@ const props = defineProps({
     required: false,
     default: "",
   },
+  // Картинка: перевод слова (уточняет смысл) и курс (язык слова)
+  generateMeaning: {
+    type: String,
+    required: false,
+    default: "",
+  },
+  generateCourseId: {
+    type: [String, Number],
+    required: false,
+    default: "",
+  },
 });
+
+const isAudio = computed(() => props.accept === "audio");
 
 const currentVoice = ref("");
 const voices = ref([]);
@@ -165,6 +188,27 @@ const generateFile = async () => {
   }
   pending.value = true;
 
+  // Картинка к слову — рисует ИИ (предпросмотр; файл сохранится с формой)
+  if (!isAudio.value) {
+    await $axiosPlugin
+      .post("dictionary/generate_image", {
+        word: props.generateText.trim(),
+        meaning: props.generateMeaning || null,
+        course_id: props.generateCourseId,
+      })
+      .then((response) => {
+        file.value = response.data.base64;
+        fileKey.value++;
+      })
+      .catch((err) => {
+        error.value = err.response?.data?.message || t("file.generate_failed");
+      })
+      .finally(() => {
+        pending.value = false;
+      });
+    return;
+  }
+
   await $axiosPlugin
     .get("elevenlabs/tts", {
       params: {
@@ -213,7 +257,7 @@ onMounted(() => {
   formElement = inputWrapper.value?.closest("form") || null;
   formElement?.addEventListener("reset", handleFormReset);
 
-  loadVoices();
+  if (isAudio.value) loadVoices();
 });
 
 onBeforeUnmount(() => {
