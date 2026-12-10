@@ -434,7 +434,7 @@ export default {
         delete_material: 'Материалды өчүрүү',
         delete_confirm: 'Чын эле бул материалды өчүргүңүз келеби?',
         materials_count: 'Материалдар',
-        sentence_materials: 'Фразалардын материалдары',
+        sentence_materials: 'Сүйлөмдөрдүн материалдары',
         annotation: 'Кыскача сүрөттөмө (аннотация)',
         display: 'Окуучуларга көрсөтүү',
         display_title: 'Материалды окуучуларга көрсөтүү',
@@ -1477,7 +1477,7 @@ export default {
                 overview: 'Обзор',
                 text: 'Текст',
                 words: 'Сөздөр',
-                phrases: 'Фразалар',
+                phrases: 'Сөз айткаштар',
                 tasks: 'Тапшырмалар'
             },
             has_issues: 'Оңдой турган нерсе бар',
@@ -1494,7 +1494,7 @@ export default {
             issues_note: 'катасы бар тапшырмалар: {n}',
             task_issue: {
                 not_enough_words: 'Сөздөр аз — тапшырма түзүлбөйт',
-                not_enough_phrases: 'Фразалар аз — тапшырма түзүлбөйт',
+                not_enough_phrases: 'Сөз айткаштар аз — тапшырма түзүлбөйт',
                 not_enough_statements: 'Кеминде 2 ырастоо керек — болбосо тапшырма түзүлбөйт',
                 not_enough_questions: 'Даяр суроолор жок — тапшырма түзүлбөйт'
             },
@@ -1503,7 +1503,7 @@ export default {
                 material: 'Сабак жана текст',
                 words: 'Сөздөр жана үндөө',
                 images: 'Сөздөргө сүрөттөр',
-                phrases: 'Фразалар жана үндөө',
+                phrases: 'Сөз айткаштар жана үндөө',
                 tasks: 'Тапшырмалар'
             }
         },
