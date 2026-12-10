@@ -411,7 +411,13 @@ export default {
             click_to_listen_to_the_audio: "Аудионы тыңдау үшін басыңыз",
             click_to_stop_to_the_audio: "Аудионы тоқтату үшін басыңыз",
             voice: "Дауыс",
-            choose_a_voice: "Дауысты таңдаңыз"
+            choose_a_voice: "Дауысты таңдаңыз",
+            voice_required: "Дыбыстау үшін дауысты таңдаңыз",
+            voice_groups: {
+                native: "Курс тілінің иелері",
+                speaks: "Курс тілінде сөйлейді",
+                other: "Басқа дауыстар (акцентпен)"
+            }
         },
         video: {
             select: "Бейнефайл таңдаңыз",

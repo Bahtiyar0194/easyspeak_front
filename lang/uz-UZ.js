@@ -393,7 +393,13 @@ export default {
             click_to_listen_to_the_audio: 'Audioni ijro etish uchun bosing',
             click_to_stop_to_the_audio: 'Audio ijrosini to\'xtatish uchun bosing',
             voice: 'Ovoz',
-            choose_a_voice: 'Ovozni tanlang'
+            choose_a_voice: 'Ovozni tanlang',
+            voice_required: 'Ovozlashtirish uchun ovozni tanlang',
+            voice_groups: {
+                native: 'Kurs tilining tashuvchilari',
+                speaks: 'Kurs tilida gapiradi',
+                other: 'Boshqa ovozlar (urg\'u bilan)'
+            }
         },
         video: {
             select: 'Videofaylni tanlang',

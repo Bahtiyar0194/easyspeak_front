@@ -1,33 +1,12 @@
 <template>
   <div ref="inputWrapper" class="flex flex-col gap-3">
     <!-- Голос — только для озвучки; картинку рисует ИИ по слову -->
-    <div v-if="isAudio" class="form-group-border select active label-active">
-      <i class="pi pi-microphone"></i>
-      <select v-model="currentVoice" :disabled="voicesLoading || !voices.length">
-        <option disabled value="">
-          {{ voicesLoading ? $t("loading") : $t("file.audio.choose_a_voice") }}
-        </option>
-        <option
-          v-for="voice in voices"
-          :key="voice.voice_id"
-          :value="voice.voice_id"
-        >
-          {{ voice.name }}
-        </option>
-      </select>
-      <label>
-        {{ $t("file.audio.voice") }}
-      </label>
-    </div>
-
-    <!-- Сервис голосов не ответил — сообщение здесь, без ухода со страницы -->
-    <p v-if="isAudio && voicesError" class="mb-0 text-sm text-danger flex flex-wrap items-center gap-2">
-      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-      {{ $t("file.voices_failed") }}
-      <button type="button" class="auto-translate-btn" @click="loadVoices(true)">
-        {{ $t("file.try_again") }}
-      </button>
-    </p>
+    <voiceSelect
+      v-if="isAudio"
+      v-model="currentVoice"
+      :lang="props.generateLang"
+      :invalid="voiceMissing"
+    />
 
     <div>
       <button
@@ -68,14 +47,9 @@
   </div>
 </template>
 
-<script>
-// Список голосов один на всё приложение: раньше каждый компонент
-// (их бывает несколько на странице) запрашивал его заново
-let voicesRequest = null;
-</script>
-
 <script setup>
 import audioPlayerWithWave from "./audioPlayerWithWave.vue";
+import voiceSelect from "./voiceSelect.vue";
 
 const { t } = useI18n();
 const inputWrapper = ref(null);
@@ -130,10 +104,9 @@ const props = defineProps({
 
 const isAudio = computed(() => props.accept === "audio");
 
+// Голос выбирает пользователь — по умолчанию не выбран
 const currentVoice = ref("");
-const voices = ref([]);
-const voicesLoading = ref(false);
-const voicesError = ref(false);
+const voiceMissing = ref(false);
 
 // Текст ошибки из любого вида ответа. Раньше обращение к
 // error.error.detail.message падало, если ошибка была строкой или null
@@ -155,35 +128,15 @@ const errorText = computed(() => {
   return "";
 });
 
-const selectFirstVoice = () => {
-  if (!currentVoice.value && voices.value.length) {
-    currentVoice.value = voices.value[0].voice_id;
-  }
-};
-
-const loadVoices = async (force = false) => {
-  voicesLoading.value = true;
-  voicesError.value = false;
-  try {
-    if (!voicesRequest || force) {
-      voicesRequest = $axiosPlugin
-        .get("elevenlabs/list_voices")
-        .then((response) => response.data?.voices || []);
-    }
-    voices.value = await voicesRequest;
-    selectFirstVoice();
-  } catch (e) {
-    voicesRequest = null; // следующая попытка — новым запросом
-    voicesError.value = true;
-  } finally {
-    voicesLoading.value = false;
-  }
-};
-
 const generateFile = async () => {
   error.value = null;
   if (!props.generateText || !props.generateText.trim()) {
     error.value = props.generateFileError || t("file.generate_failed");
+    return;
+  }
+  if (isAudio.value && !currentVoice.value) {
+    voiceMissing.value = true;
+    error.value = t("file.audio.voice_required");
     return;
   }
   pending.value = true;
@@ -240,6 +193,10 @@ watch(
 
 watch(currentVoice, (newVal, oldVal) => {
   if (newVal && oldVal) file.value = null;
+  if (newVal) {
+    voiceMissing.value = false;
+    if (error.value === t("file.audio.voice_required")) error.value = null;
+  }
 });
 
 const handleFormReset = () => {
@@ -247,7 +204,7 @@ const handleFormReset = () => {
   error.value = null;
   pending.value = false;
   currentVoice.value = "";
-  selectFirstVoice();
+  voiceMissing.value = false;
 };
 
 let formElement = null;
@@ -256,8 +213,6 @@ onMounted(() => {
   // Отслеживаем сброс формы
   formElement = inputWrapper.value?.closest("form") || null;
   formElement?.addEventListener("reset", handleFormReset);
-
-  if (isAudio.value) loadVoices();
 });
 
 onBeforeUnmount(() => {

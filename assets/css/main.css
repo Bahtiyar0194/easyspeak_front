@@ -940,6 +940,16 @@ select option {
   @apply bg-active;
 }
 
+/* Заголовки групп в списке (голоса по языку курса): фон как у пунктов,
+   приглушённый текст — иначе браузер рисует их белыми и в тёмной теме */
+select optgroup {
+  @apply bg-active text-inactive font-semibold not-italic;
+}
+
+select optgroup option {
+  @apply text-active font-normal;
+}
+
 select.error:has(option:checked:disabled) {
   @apply !text-red-500;
 }

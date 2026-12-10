@@ -157,14 +157,15 @@
           </div>
 
           <div class="col-span-12 md:col-span-6">
-            <div class="form-group-border select active label-active">
-              <i class="pi pi-microphone"></i>
-              <select v-model="brief.voice_id" :disabled="!voices.length">
-                <option disabled value="">{{ voicesLoading ? $t("loading") : $t("file.audio.choose_a_voice") }}</option>
-                <option v-for="voice in voices" :key="voice.voice_id" :value="voice.voice_id">{{ voice.name }}</option>
-              </select>
-              <label :class="{ 'label-error': errors.voice_id }">{{ $t("file.audio.voice") }}</label>
-            </div>
+            <!-- Голос выбирает методист; носители языка курса — сверху -->
+            <voiceSelect
+              v-model="brief.voice_id"
+              :lang="options.language.code"
+              :invalid="!!errors.voice_id"
+            />
+            <p v-if="errors.voice_id" class="mb-0 mt-1 text-sm text-danger">
+              {{ $t("file.audio.voice_required") }}
+            </p>
           </div>
 
           <!-- Картинки к словам: рисует ИИ при создании урока -->
@@ -712,6 +713,7 @@
 import modal from "../ui/modal.vue";
 import steps from "../ui/steps.vue";
 import aiRegenButton from "./aiRegenButton.vue";
+import voiceSelect from "../ui/voiceSelect.vue";
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -736,8 +738,6 @@ const errors = ref({});
 const missing = ref([]);
 
 const options = ref(null);
-const voices = ref([]);
-const voicesLoading = ref(false);
 
 // Задания, которым нужны картинки к словам
 const IMAGE_TASKS = ["match_words_by_pictures"];
@@ -757,7 +757,8 @@ const emptyBrief = () => ({
   images: true,
 });
 const brief = reactive(emptyBrief());
-const showSettings = ref(false);
+// Настройки брифа раскрыты сразу: методист видит и выбирает всё, включая голос
+const showSettings = ref(true);
 
 const canPlan = computed(
   () => brief.topic.trim().length >= 3 && brief.task_types.length > 0 && brief.lesson_type_id,
@@ -799,11 +800,7 @@ const applyDefaults = () => {
   const types = Array.isArray(d.task_types) ? d.task_types.filter((x) => available.includes(x)) : [];
   brief.task_types = types.length ? types : available;
   if (!brief.images) brief.task_types = brief.task_types.filter((x) => !IMAGE_TASKS.includes(x));
-  applyVoice();
-};
-const applyVoice = () => {
-  const preferred = options.value?.defaults?.voice_id;
-  brief.voice_id = voices.value.some((v) => v.voice_id === preferred) ? preferred : voices.value[0]?.voice_id || "";
+  // Голос не подставляется — его выбирает пользователь
 };
 
 // Подсказки тем от ИИ: следующий урок раздела
@@ -838,17 +835,6 @@ const loadOptions = async () => {
   if (!options.value) return;
 
   loadTopics();
-
-  voicesLoading.value = true;
-  try {
-    const { data } = await $axiosPlugin.get("elevenlabs/list_voices");
-    voices.value = data?.voices || [];
-    applyVoice();
-  } catch {
-    voices.value = [];
-  } finally {
-    voicesLoading.value = false;
-  }
 };
 
 watch(
@@ -1157,6 +1143,11 @@ const showBriefErrors = (data) => {
 
 const makePlan = async () => {
   if (!canPlan.value || pending.value) return;
+  // Голос нужен при создании урока — просим выбрать его сразу, в брифе
+  if (!brief.voice_id) {
+    showBriefErrors({ voice_id: [t("file.audio.voice_required")] });
+    return;
+  }
   pending.value = true;
   pendingText.value = t("pages.ai_lesson.planning");
   errors.value = {};
@@ -1286,7 +1277,7 @@ const close = () => {
   missing.value = [];
   regenNote.value = "";
   loadError.value = "";
-  showSettings.value = false;
+  showSettings.value = true;
   tab.value = "overview";
   editing.value = null;
   openTask.value = null;

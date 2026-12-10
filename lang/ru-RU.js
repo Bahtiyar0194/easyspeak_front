@@ -411,7 +411,13 @@ export default {
             click_to_listen_to_the_audio: "Кликните чтобы вопроизвести аудио",
             click_to_stop_to_the_audio: "Кликните чтобы остановить воспроизведение аудио",
             voice: "Голос",
-            choose_a_voice: "Выберите голос"
+            choose_a_voice: "Выберите голос",
+            voice_required: "Выберите голос для озвучки",
+            voice_groups: {
+                native: "Носители языка курса",
+                speaks: "Говорят на языке курса",
+                other: "Другие голоса (с акцентом)"
+            }
         },
         video: {
             select: "Выберите видеофайл",

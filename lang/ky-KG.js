@@ -393,7 +393,13 @@ export default {
             click_to_listen_to_the_audio: 'Аудиону ойнотуу үчүн басыңыз',
             click_to_stop_to_the_audio: 'Аудиону токтотуу үчүн басыңыз',
             voice: 'Добуш',
-            choose_a_voice: 'Добушту тандаңыз'
+            choose_a_voice: 'Добушту тандаңыз',
+            voice_required: 'Үн берүү үчүн добушту тандаңыз',
+            voice_groups: {
+                native: 'Курс тилинин ээлери',
+                speaks: 'Курс тилинде сүйлөйт',
+                other: 'Башка добуштар (акцент менен)'
+            }
         },
         video: {
             select: 'Видео файлды тандаңыз',

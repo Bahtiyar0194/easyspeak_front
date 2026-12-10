@@ -393,7 +393,13 @@ export default {
             click_to_listen_to_the_audio: 'Click to play audio',
             click_to_stop_to_the_audio: 'Click to stop audio playback',
             voice: 'Voice',
-            choose_a_voice: 'Choose a voice'
+            choose_a_voice: 'Choose a voice',
+            voice_required: 'Choose a voice for the audio',
+            voice_groups: {
+                native: 'Native speakers of the course language',
+                speaks: 'Speak the course language',
+                other: 'Other voices (with an accent)'
+            }
         },
         video: {
             select: 'Choose a video file',

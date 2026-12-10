@@ -31,18 +31,13 @@
       </div>
 
       <div class="col-span-12 md:col-span-6">
-        <div class="form-group-border select active label-active">
-          <i class="pi pi-microphone"></i>
-          <select v-model="voiceId" :disabled="saving || !voices.length">
-            <option disabled value="">
-              {{ voicesLoading ? $t("loading") : $t("file.audio.choose_a_voice") }}
-            </option>
-            <option v-for="voice in voices" :key="voice.voice_id" :value="voice.voice_id">
-              {{ voice.name }}
-            </option>
-          </select>
-          <label>{{ $t("file.audio.voice") }}</label>
-        </div>
+        <!-- Кнопка «Добавить» ждёт голос — подсвечиваем поле, когда строки уже есть -->
+        <voiceSelect
+          v-model="voiceId"
+          :lang="courseLang"
+          :disabled="saving"
+          :invalid="rows.length > 0 && !voiceId"
+        />
       </div>
 
       <div class="col-span-12">
@@ -185,6 +180,7 @@
 
 <script setup>
 import { defaultContentCourse, rememberContentCourse } from "~/utils/contentCourse";
+import voiceSelect from "~/components/ui/voiceSelect.vue";
 
 const props = defineProps({
   // word — словарь, sentence — фразы
@@ -226,23 +222,8 @@ const courseLang = computed(
   () => props.courses.find((c) => String(c.course_id) === courseId.value)?.target_lang || "",
 );
 
-// ===== Голоса озвучки =====
-const voices = ref([]);
-const voicesLoading = ref(false);
+// ===== Голос озвучки — выбирает пользователь (voiceSelect) =====
 const voiceId = ref("");
-const loadVoices = async () => {
-  voicesLoading.value = true;
-  try {
-    const { data } = await $axiosPlugin.get("elevenlabs/list_voices");
-    voices.value = data?.voices || [];
-    if (!voiceId.value && voices.value.length) voiceId.value = voices.value[0].voice_id;
-  } catch {
-    voices.value = [];
-  } finally {
-    voicesLoading.value = false;
-  }
-};
-onMounted(loadVoices);
 
 // ===== Строки =====
 const lines = ref("");
