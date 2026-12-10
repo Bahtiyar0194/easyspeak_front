@@ -817,19 +817,14 @@ const checkSentences = () => {
       ) {
         const missingWord = sentence.missingWords[missingWordIndex];
 
-        let wordFromSentence = sentence.sentence
-          .split(" ")
-          [missingWord.word_position].toLocaleLowerCase(taskLocale());
+        // Знаки убираются с обеих сторон слова: «дом», ¿Qué, дом»,
+        const wordFromSentence = removePunctuation(
+          normalizeQuotes(sentence.sentence.split(" ")[missingWord.word_position]),
+        ).toLocaleLowerCase(taskLocale());
 
-        if (endsWithPunctuation(wordFromSentence)) {
-          wordFromSentence = wordFromSentence.slice(0, -1);
-        }
-
-        if (endsWithPunctuation(missingWord.userInput)) {
-          missingWord.userInput = missingWord.userInput.slice(0, -1);
-        }
-
-        missingWord.userInput = normalizeQuotes(missingWord.userInput);
+        missingWord.userInput = removePunctuation(
+          normalizeQuotes(missingWord.userInput || ""),
+        ).trim();
 
         if (taskData.value.options.find_word_option == "with_first_letter") {
           if (

@@ -570,12 +570,18 @@ const logKey = (event) => {
       !event.altKey &&
       event.key !== " "
     ) {
-      const regex = /^[a-zA-Z0-9]$/;
-      if (!regex.test(event.key)) {
+      // Буква засчитывается, если она из алфавита курса или из самого слова;
+      // иначе у ученика, скорее всего, другая раскладка — подсказываем
+      const key = lowerLetter(event.key);
+      const known =
+        /^[\p{L}\p{N}]$/u.test(event.key) &&
+        (distractorPool().includes(key) ||
+          Array.from(currentWord.value?.word || "").map(lowerLetter).includes(key));
+      if (!known) {
         event.preventDefault();
         debounceKeyboard();
       } else {
-        checkWord(event.key.toLocaleLowerCase(taskLocale()));
+        checkWord(key);
       }
     }
 
