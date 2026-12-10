@@ -4,18 +4,23 @@
     :key="materialIndex"
     class="col-span-12"
   >
-    <p v-if="props.showTitle === true">
-      <span v-if="props.materials.length > 1">{{
-        materialIndex + 1 + "."
-      }}</span>
-      {{
-        $t(
-          "materials.learn." +
-            (material.file_material_type_slug ||
-              material.block_material_type_slug)
-        )
-      }}
-    </p>
+    <div v-if="props.showTitle === true" class="material-intro" role="note">
+      <div class="material-intro-icon" aria-hidden="true">
+        <i class="bi bi-exclamation-lg"></i>
+      </div>
+      <p class="material-intro-text">
+        <span v-if="props.materials.length > 1" class="font-semibold">{{
+          materialIndex + 1 + "."
+        }}</span>
+        {{
+          $t(
+            "materials.learn." +
+              (material.file_material_type_slug ||
+                material.block_material_type_slug)
+          )
+        }}
+      </p>
+    </div>
     <materialViewer :material="material" />
   </div>
 </template>

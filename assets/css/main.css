@@ -4898,6 +4898,21 @@ a:focus-visible > .cover-card{
   @apply shrink-0 font-semibold tabular-nums text-sm;
 }
 
+/* Подсказка над материалом задания (components/lesson/components/materialsList.vue) */
+.material-intro{
+  @apply flex items-center gap-3 rounded-xl p-3 mb-3 border text-left;
+  background-color: rgb(var(--corp) / 0.07);
+  border-color: rgb(var(--corp) / 0.25);
+}
+
+.material-intro-icon{
+  @apply w-9 h-9 shrink-0 rounded-full flex items-center justify-center bg-corp text-white text-lg;
+}
+
+.material-intro-text{
+  @apply m-0 text-sm leading-snug;
+}
+
 .db-notice.danger{
   background-color: rgb(239 68 68 / 0.07);
   border-color: rgb(239 68 68 / 0.3);

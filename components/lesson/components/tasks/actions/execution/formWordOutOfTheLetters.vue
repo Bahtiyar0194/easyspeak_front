@@ -192,6 +192,7 @@ import audioButton from "../../../../../ui/audioButton.vue";
 import audioPlayerWithWave from "../../../../../ui/audioPlayerWithWave.vue";
 import countdownCircleTimer from "../../../../../ui/countdownCircleTimer.vue";
 import { debounceHandler } from "../../../../../../utils/debounceHandler";
+import { alphabetFor } from "../../../../../../utils/alphabet.js";
 import {
   playAudio,
   stopAudio,
@@ -494,13 +495,38 @@ const checkWord = (letter, event) => {
   }
 };
 
-// Функция для генерации случайных букв
-const generateRandomLetters = (count) => {
-  const letters = "abcdefghijklmnopqrstuvwxyz";
-  return Array.from(
-    { length: count },
-    () => letters[Math.floor(Math.random() * letters.length)],
-  );
+const lowerLetter = (letter) => letter.toLocaleLowerCase(taskLocale());
+
+// Набор, из которого берутся лишние буквы: алфавит языка курса, иначе
+// буквы всех слов задания (подходит любому письму), иначе латиница
+const distractorPool = () => {
+  const alphabet = alphabetFor(courseLangForCase.value);
+  if (alphabet) return alphabet;
+
+  const fromWords = (taskData.value?.words || [])
+    .flatMap((w) => Array.from(String(w.word || "")))
+    .filter((ch) => /\p{L}/u.test(ch))
+    .map(lowerLetter);
+
+  return fromWords.length ? fromWords : alphabetFor("en");
+};
+
+// Лишние буквы: без букв самого слова (иначе две одинаковые кнопки),
+// без повторов и в том же регистре, что и слово
+const generateRandomLetters = (count, word) => {
+  const inWord = new Set(Array.from(word).map(lowerLetter));
+  const pool = [...new Set(distractorPool())].filter((ch) => !inWord.has(ch));
+  const upper =
+    /\p{L}/u.test(word) && word === word.toLocaleUpperCase(taskLocale());
+
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  return pool
+    .slice(0, count)
+    .map((ch) => (upper ? ch.toLocaleUpperCase(taskLocale()) : ch));
 };
 
 // Подготовка букв для отображения
@@ -508,7 +534,7 @@ const displayedLetters = computed(() => {
   const correctLetters = currentWord.value.missingLetters.map(
     (index) => currentWord.value?.word[index - 1],
   );
-  const randomLetters = generateRandomLetters(5); // 5 случайных букв
+  const randomLetters = generateRandomLetters(5, currentWord.value.word); // 5 лишних букв
   const allLetters = [...correctLetters, ...randomLetters];
 
   // Перемешивание букв
