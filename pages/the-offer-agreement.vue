@@ -20,7 +20,7 @@
         </stickyBox>
       </div>
       <div class="col-span-12 md:col-span-8 text-justify hyphens-auto">
-        <div v-if="localeProperties.code === 'ru'">
+        <div v-if="localeProperties.code !== 'kk'">
           <h3 class="text-center">
             ПУБЛИЧНЫЙ ДОГОВОР-ОФЕРТА<br />
             на оказание платных образовательных услуг в онлайн платформе "{{

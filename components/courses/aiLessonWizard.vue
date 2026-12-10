@@ -344,14 +344,13 @@
               v-for="w in plan.words"
               :key="w.id"
               class="ai-card"
-              :class="{ editing: editing === w.id, 'is-invalid': bad('word_translations', w.ru) || bad('word_translations', w.kk) }"
+              :class="{ editing: editing === w.id, 'is-invalid': trBad(w, 'word_translations') }"
             >
               <template v-if="editing === w.id">
                 <div class="ai-card-form">
                   <input :id="`ai-edit-${w.id}`" v-model="w.word" type="text" :placeholder="$t('pages.dictionary.word')" :aria-label="$t('pages.dictionary.word')" />
                   <input v-model="w.transcription" type="text" :placeholder="$t('pages.dictionary.transcription')" :aria-label="$t('pages.dictionary.transcription')" />
-                  <input v-model="w.ru" :class="{ 'is-invalid': bad('word_translations', w.ru) }" type="text" placeholder="ru" :aria-label="$t('pages.dictionary.translate.ru')" />
-                  <input v-model="w.kk" :class="{ 'is-invalid': bad('word_translations', w.kk) }" type="text" placeholder="kk" :aria-label="$t('pages.dictionary.translate.kk')" />
+                  <input v-for="code in trLangs" :key="code" v-model="w[code]" :class="{ 'is-invalid': bad('word_translations', w[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })" />
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <label v-if="brief.images" class="custom-radio-checkbox">
@@ -375,7 +374,7 @@
                     {{ w.word || $t("pages.ai_lesson.empty_item") }}
                     <span v-if="w.transcription" class="ai-card-tr">[{{ w.transcription }}]</span>
                   </span>
-                  <span v-if="w.ru || w.kk" class="ai-card-sub">{{ [w.ru, w.kk].filter(Boolean).join(" · ") }}</span>
+                  <span v-if="trText(w)" class="ai-card-sub">{{ trText(w) }}</span>
                   <span v-else class="ai-card-sub italic">{{ $t("pages.ai_lesson.no_translation") }}</span>
                 </button>
                 <button
@@ -411,13 +410,12 @@
               v-for="p in plan.phrases"
               :key="p.id"
               class="ai-card"
-              :class="{ editing: editing === p.id, 'is-invalid': bad('phrase_translations', p.ru) || bad('phrase_translations', p.kk) }"
+              :class="{ editing: editing === p.id, 'is-invalid': trBad(p, 'phrase_translations') }"
             >
               <template v-if="editing === p.id">
                 <div class="ai-card-form is-phrase">
                   <input :id="`ai-edit-${p.id}`" v-model="p.phrase" type="text" :placeholder="$t('pages.sentences.sentence')" :aria-label="$t('pages.sentences.sentence')" />
-                  <input v-model="p.ru" :class="{ 'is-invalid': bad('phrase_translations', p.ru) }" type="text" placeholder="ru" :aria-label="$t('pages.sentences.translate.ru')" />
-                  <input v-model="p.kk" :class="{ 'is-invalid': bad('phrase_translations', p.kk) }" type="text" placeholder="kk" :aria-label="$t('pages.sentences.translate.kk')" />
+                  <input v-for="code in trLangs" :key="code" v-model="p[code]" :class="{ 'is-invalid': bad('phrase_translations', p[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })" />
                 </div>
                 <div class="flex justify-end gap-2">
                   <button type="button" class="btn btn-sm btn-light" :title="$t('quick_add.remove')" :aria-label="$t('quick_add.remove')" @click="removePhrase(p.id)">
@@ -430,7 +428,7 @@
               </template>
               <button v-else type="button" class="ai-card-main" :aria-label="$t('pages.ai_lesson.edit') + ': ' + (p.phrase || '')" @click="edit(p.id)">
                 <span class="ai-card-title">{{ p.phrase || $t("pages.ai_lesson.empty_item") }}</span>
-                <span v-if="p.ru || p.kk" class="ai-card-sub">{{ [p.ru, p.kk].filter(Boolean).join(" · ") }}</span>
+                <span v-if="trText(p)" class="ai-card-sub">{{ trText(p) }}</span>
                 <span v-else class="ai-card-sub italic">{{ $t("pages.ai_lesson.no_translation") }}</span>
               </button>
             </div>
@@ -477,8 +475,7 @@
               <div v-if="openTask === task.id" class="ai-task-body">
                 <input v-model="task.title" type="text" class="ai-field mb-2" :class="{ 'is-invalid': bad('task_titles', task.title) }" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + options.language.name + ')'" />
                 <div class="ai-row mb-3">
-                  <input v-model="task.title_ru" :class="{ 'is-invalid': bad('task_titles', task.title_ru) }" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (ru)'" />
-                  <input v-model="task.title_kk" :class="{ 'is-invalid': bad('task_titles', task.title_kk) }" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (kk)'" />
+                  <input v-for="code in trLangs" :key="code" v-model="task['title_' + code]" :class="{ 'is-invalid': bad('task_titles', task['title_' + code]) }" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + code + ')'" :aria-label="$t('pages.tasks.translate.name', { lang: $t('content_lang.' + code) })" />
                 </div>
 
                 <!-- Слова / фразы: какие входят в задание -->
@@ -511,8 +508,7 @@
                 <div v-else-if="task.statements" class="flex flex-col gap-2">
                   <div v-for="(s, si) in task.statements" :key="si" class="ai-row is-statement">
                     <input v-model="s.text" type="text" :placeholder="$t('pages.sentences.sentence')" />
-                    <input v-model="s.ru" type="text" placeholder="ru" />
-                    <input v-model="s.kk" type="text" placeholder="kk" />
+                    <input v-for="code in trLangs" :key="code" v-model="s[code]" type="text" :placeholder="code" :aria-label="$t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })" />
                     <button type="button" class="btn btn-sm" :class="s.answer ? 'btn-outline-primary' : 'btn-light'" @click="s.answer = !s.answer">
                       {{ s.answer ? $t("pages.ai_lesson.true") : $t("pages.ai_lesson.false") }}
                     </button>
@@ -520,7 +516,7 @@
                       <i class="pi pi-trash" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <button type="button" class="btn btn-sm btn-light w-fit" @click="task.statements.push({ text: '', ru: '', kk: '', answer: true })">
+                  <button type="button" class="btn btn-sm btn-light w-fit" @click="task.statements.push({ text: '', answer: true, ...emptyTr() })">
                     <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
                   </button>
                 </div>
@@ -580,13 +576,12 @@
                 <div v-else-if="task.openQuestions" class="flex flex-col gap-2">
                   <div v-for="(q, qi) in task.openQuestions" :key="qi" class="ai-row">
                     <input v-model="q.question" type="text" :placeholder="$t('pages.ai_lesson.question')" />
-                    <input v-model="q.ru" type="text" placeholder="ru" />
-                    <input v-model="q.kk" type="text" placeholder="kk" />
+                    <input v-for="code in trLangs" :key="code" v-model="q[code]" type="text" :placeholder="code" :aria-label="$t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })" />
                     <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.openQuestions.splice(qi, 1)">
                       <i class="pi pi-trash" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <button type="button" class="btn btn-sm btn-light w-fit" @click="task.openQuestions.push({ question: '', ru: '', kk: '' })">
+                  <button type="button" class="btn btn-sm btn-light w-fit" @click="task.openQuestions.push({ question: '', ...emptyTr() })">
                     <i class="pi pi-plus" aria-hidden="true"></i>{{ $t("add") }}
                   </button>
                   <p class="mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.checked_by_ai") }}</p>
@@ -603,13 +598,11 @@
                     </div>
                     <div v-for="(w, wi) in sec.words" :key="wi" class="ai-row is-word">
                       <input v-model="w.word" type="text" :placeholder="$t('pages.dictionary.word')" />
-                      <input v-model="w.ru" :class="{ 'is-invalid': bad('word_translations', w.ru) }" type="text" placeholder="ru" />
-                      <input v-model="w.kk" :class="{ 'is-invalid': bad('word_translations', w.kk) }" type="text" placeholder="kk" />
+                      <input v-for="code in trLangs" :key="code" v-model="w[code]" :class="{ 'is-invalid': bad('word_translations', w[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })" />
                     </div>
                     <div class="ai-row is-word is-extra">
                       <input v-model="sec.extra.word" type="text" :placeholder="$t('pages.ai_lesson.extra_word')" :aria-label="$t('pages.ai_lesson.extra_word')" />
-                      <input v-model="sec.extra.ru" :class="{ 'is-invalid': bad('word_translations', sec.extra.ru) }" type="text" placeholder="ru" />
-                      <input v-model="sec.extra.kk" :class="{ 'is-invalid': bad('word_translations', sec.extra.kk) }" type="text" placeholder="kk" />
+                      <input v-for="code in trLangs" :key="code" v-model="sec.extra[code]" :class="{ 'is-invalid': bad('word_translations', sec.extra[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })" />
                     </div>
                   </div>
                   <p class="mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.extra_hint") }}</p>
@@ -659,6 +652,9 @@
       <div v-if="step === 3" class="flex flex-col items-center gap-4 py-4 text-center">
         <template v-if="status.status !== 'failed'">
           <h5 class="mb-0">{{ $t("pages.ai_lesson.creating_title", { name: plan?.lesson_name || "" }) }}</h5>
+          <p v-if="status.queued" class="ai-queued mb-0">
+            <i class="pi pi-clock" aria-hidden="true"></i>{{ $t("pages.ai_lesson.queued") }}
+          </p>
           <ul v-if="status.stages?.length" class="ai-stages">
             <li v-for="s in status.stages" :key="s.key" :class="stageState(s)">
               <i
@@ -919,7 +915,7 @@ const fromServer = (p) => {
     words,
     phrases,
     tasks: p.tasks.map((task) => {
-      const out = { id: ++seq, type: task.type, title: task.title || "", title_ru: task.title_ru, title_kk: task.title_kk };
+      const out = { id: ++seq, type: task.type, title: task.title || "", ...pickTitles(task) };
       if (WORD_TASKS.includes(task.type)) out.wordIds = task.words.map(wordId).filter(Boolean);
       else if (PHRASE_TASKS.includes(task.type)) out.phraseIds = task.phrases.map(phraseId).filter(Boolean);
       else if (task.type === "right_or_wrong") out.statements = task.statements.map((s) => ({ ...s }));
@@ -947,7 +943,7 @@ const toServer = () => {
     words: p.words.map(({ id, ...w }) => w),
     phrases: p.phrases.map(({ id, ...x }) => x),
     tasks: p.tasks.map((task) => {
-      const out = { type: task.type, title: task.title || "", title_ru: task.title_ru, title_kk: task.title_kk };
+      const out = { type: task.type, title: task.title || "", ...pickTitles(task) };
       if (task.wordIds) out.words = task.wordIds.map(wordText).filter(Boolean);
       if (task.phraseIds) out.phrases = task.phraseIds.map(phraseText).filter(Boolean);
       if (task.statements) out.statements = task.statements;
@@ -985,12 +981,12 @@ const edit = async (id) => {
 };
 const addWord = () => {
   const id = ++seq;
-  plan.value.words.push({ id, word: "", transcription: "", ru: "", kk: "", picture: true });
+  plan.value.words.push({ id, word: "", transcription: "", ...emptyTr(), picture: true });
   edit(id);
 };
 const addPhrase = () => {
   const id = ++seq;
-  plan.value.phrases.push({ id, phrase: "", ru: "", kk: "" });
+  plan.value.phrases.push({ id, phrase: "", ...emptyTr() });
   edit(id);
 };
 
@@ -1096,18 +1092,26 @@ const taskSize = (task) => {
 // Сервер не принял план: пустые обязательные поля — красной рамкой
 const bad = (kind, value) => missing.value.includes(kind) && !filled(value);
 
+// ===== Переводы по языкам курса (options.translation_langs: kk, ru, uz…) =====
+const trLangs = computed(() => (options.value?.translation_langs?.length ? options.value.translation_langs : ["kk", "ru"]));
+const trMissing = (item, prefix = "") => trLangs.value.some((code) => !filled(item?.[prefix + code]));
+const trBad = (item, kind) => trLangs.value.some((code) => bad(kind, item?.[code]));
+const trText = (item) => trLangs.value.map((code) => item?.[code]).filter(Boolean).join(" · ");
+const emptyTr = (prefix = "") => Object.fromEntries(trLangs.value.map((code) => [prefix + code, ""]));
+const pickTitles = (task) => Object.fromEntries(trLangs.value.map((code) => ["title_" + code, task["title_" + code] || ""]));
+
 // Открыть вкладку (и задание) с первым незаполненным полем
 const showMissing = async () => {
   const m = missing.value;
   if (m.includes("lesson_name") || m.includes("lesson_description") || m.includes("content")) tab.value = "overview";
-  else if (m.includes("word_translations") && plan.value.words.some((w) => !filled(w.ru) || !filled(w.kk))) tab.value = "words";
+  else if (m.includes("word_translations") && plan.value.words.some((w) => trMissing(w))) tab.value = "words";
   else if (m.includes("phrase_translations")) tab.value = "phrases";
   else {
     tab.value = "tasks";
     const task = plan.value.tasks.find(
       (x) =>
-        (m.includes("task_titles") && (!filled(x.title) || !filled(x.title_ru) || !filled(x.title_kk))) ||
-        (m.includes("word_translations") && x.sections?.some((s) => [...s.words, s.extra].some((w) => !filled(w.ru) || !filled(w.kk)))),
+        (m.includes("task_titles") && (!filled(x.title) || trMissing(x, "title_"))) ||
+        (m.includes("word_translations") && x.sections?.some((s) => [...s.words, s.extra].some((w) => trMissing(w)))),
     );
     if (task) openTask.value = task.id;
   }

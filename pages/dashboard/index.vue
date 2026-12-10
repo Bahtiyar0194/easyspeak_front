@@ -987,7 +987,7 @@ const loaded = ref(false);
 // «Понедельник, 24 ноября» на языке интерфейса.
 const todayLabel = computed(() => {
   const label = new Intl.DateTimeFormat(
-    localeProperties.value.code === "kk" ? "kk-KZ" : "ru-RU",
+    intlLocale(localeProperties.value.code),
     { weekday: "long", day: "numeric", month: "long" },
   ).format(new Date());
   return label.charAt(0).toUpperCase() + label.slice(1);

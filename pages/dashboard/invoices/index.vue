@@ -546,10 +546,10 @@ const statusChips = computed(() => [
   })),
 ]);
 
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 const formatMoney = (value) =>
-  Number(value || 0).toLocaleString(intlLocale.value, {
+  Number(value || 0).toLocaleString(dateLocale.value, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }) +
@@ -558,7 +558,7 @@ const formatMoney = (value) =>
 
 const formatDateTime = (value) =>
   value
-    ? new Date(value).toLocaleString(intlLocale.value, {
+    ? new Date(value).toLocaleString(dateLocale.value, {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -568,7 +568,7 @@ const formatDateTime = (value) =>
     : "";
 
 const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString(intlLocale.value) : "";
+  value ? new Date(value).toLocaleDateString(dateLocale.value) : "";
 
 useHead(() => ({
   title: t("pages.invoices.title"),

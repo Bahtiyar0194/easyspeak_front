@@ -3,7 +3,7 @@
     <div class="col-span-12 text-justify hyphens-auto">
       <h2>{{ $t("pages.refund-policy.title") }}</h2>
 
-      <div v-if="localeProperties.code === 'ru'">
+      <div v-if="localeProperties.code !== 'kk'">
         <p>
           При проведении онлайн-оплаты посредством платежных карт не допускается
           возврат наличными денежными средствами. Порядок возврата регулируется

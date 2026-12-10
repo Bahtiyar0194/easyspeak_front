@@ -476,7 +476,7 @@ const dayLabel = (index) => {
   yesterday.setDate(today.getDate() - 1);
   if (sameDay(current, today)) return t("materials.chat.today");
   if (sameDay(current, yesterday)) return t("materials.chat.yesterday");
-  return current.toLocaleDateString(locale.value === "kk" ? "kk-KZ" : "ru-RU", {
+  return current.toLocaleDateString(intlLocale(locale.value), {
     day: "numeric",
     month: "long",
     ...(current.getFullYear() !== today.getFullYear() ? { year: "numeric" } : {}),
@@ -486,7 +486,7 @@ const dayLabel = (index) => {
 const timeOf = (message) => {
   const d = dateOf(message);
   if (!d || isNaN(d)) return "";
-  return d.toLocaleTimeString(locale.value === "kk" ? "kk-KZ" : "ru-RU", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString(intlLocale(locale.value), { hour: "2-digit", minute: "2-digit" });
 };
 
 // ===== Печать ответа: нажатие показывает ответ целиком =====

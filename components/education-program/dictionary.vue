@@ -457,43 +457,23 @@
               </div>
             </div>
 
-            <div class="col-span-12">
+            <!-- Переводы — на языках перевода выбранного курса -->
+            <div v-for="code in newLangs" :key="'new_' + code" class="col-span-12">
               <div class="form-group-border active">
                 <i class="pi pi-align-left"></i>
                 <input
-                  autoComplete="new-word-kk-translate"
-                  v-model="newWord.kk"
-                  name="word_kk"
+                  :autoComplete="'new-word-translate-' + code"
+                  v-model="newWord[code]"
+                  :name="'word_' + code"
                   type="text"
                   placeholder=" "
-                  @input="auto.markManual('kk')"
+                  @input="auto.markManual(code)"
                 />
-                <label :class="{ 'label-error': errors.word_kk }">
+                <label :class="{ 'label-error': errors['word_' + code] }">
                   {{
-                    errors.word_kk
-                      ? errors.word_kk[0]
-                      : $t("pages.dictionary.translate.kk")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12">
-              <div class="form-group-border active">
-                <i class="pi pi-align-left"></i>
-                <input
-                  autoComplete="new-word-ru-translate"
-                  v-model="newWord.ru"
-                  name="word_ru"
-                  type="text"
-                  placeholder=" "
-                  @input="auto.markManual('ru')"
-                />
-                <label :class="{ 'label-error': errors.word_ru }">
-                  {{
-                    errors.word_ru
-                      ? errors.word_ru[0]
-                      : $t("pages.dictionary.translate.ru")
+                    errors["word_" + code]
+                      ? errors["word_" + code][0]
+                      : $t("pages.dictionary.translate.word", { lang: $t("content_lang." + code) })
                   }}
                 </label>
               </div>
@@ -508,7 +488,7 @@
                     :allowGenerate="true"
                     :generateByDefault="false"
                     :generateText="newWord.word"
-                    :generateMeaning="newWord.ru"
+                    :generateMeaning="newWord.ru || newWord[newLangs[0]] || ''"
                     :generateCourseId="newCourseId"
                     :generateFileInputName="'generate_new_word_image_file'"
                     :generateFileError="$t('pages.dictionary.required')"
@@ -609,12 +589,12 @@
             </p>
 
             <p
-              v-for="(translate, index) in word.translates"
-              :key="index"
+              v-for="translate in (word.translates || []).filter((x) => x.word_translate)"
+              :key="translate.lang_tag"
               class="mb-0"
             >
               <span class="text-inactive"
-                >{{ $t("pages.dictionary.translate." + translate.lang_tag) }}:
+                >{{ $t("pages.dictionary.translate.word", { lang: $t("content_lang." + translate.lang_tag) }) }}:
               </span>
               <b>{{ translate.word_translate }}</b>
             </p>
@@ -749,14 +729,14 @@
             </div>
 
             <div
-              v-for="(translate, index) in word.translates"
-              :key="index"
+              v-for="translate in editTranslates"
+              :key="translate.lang_tag"
               class="col-span-12"
             >
               <div class="form-group-border active">
                 <i class="pi pi-align-left"></i>
                 <input
-                  :autocomplete="'edit-word-kk-translate-' + translate.lang_tag"
+                  :autocomplete="'edit-word-translate-' + translate.lang_tag"
                   v-model="translate.word_translate"
                   :name="'word_' + translate.lang_tag"
                   type="text"
@@ -770,7 +750,7 @@
                   {{
                     errors["word_" + translate.lang_tag]
                       ? errors["word_" + translate.lang_tag][0]
-                      : $t("pages.dictionary.translate." + translate.lang_tag)
+                      : $t("pages.dictionary.translate.word", { lang: $t("content_lang." + translate.lang_tag) })
                   }}
                 </label>
               </div>
@@ -790,7 +770,7 @@
                     :allowGenerate="true"
                     :generateByDefault="false"
                     :generateText="word.word"
-                    :generateMeaning="(word.translates || []).find((x) => x.lang_tag === 'ru')?.word_translate || ''"
+                    :generateMeaning="(word.translates || []).find((x) => x.lang_tag === 'ru')?.word_translate || word.translates?.[0]?.word_translate || ''"
                     :generateCourseId="word.course_id"
                     :generateFileInputName="'generate_edit_word_image_file'"
                     :generateFileError="$t('pages.dictionary.required')"
@@ -1040,7 +1020,29 @@ const auto = reactive(useAutoTranslate({ transcription: true }));
 const editAuto = reactive(useAutoTranslate({ transcription: true }));
 
 // Добавление: поля формы — реактивные, name остаются для FormData
-const newWord = reactive({ word: "", transcription: "", kk: "", ru: "" });
+const newWord = reactive({ word: "", transcription: "" });
+// Языки перевода курса — поля перевода в форме добавления и правки
+const newLangs = useCourseLangs(() => ({ courseId: newCourseId.value || null }));
+const editLangs = useCourseLangs(() => ({ courseId: word.value?.course_id || null }));
+// Поля правки: языки курса по порядку; перевода на язык ещё нет — пустое поле
+watch(
+  [editLangs, () => word.value],
+  () => {
+    if (!word.value) return;
+    if (!word.value.translates) word.value.translates = [];
+    editLangs.value.forEach((code) => {
+      if (!word.value.translates.some((x) => x.lang_tag === code)) {
+        word.value.translates.push({ lang_tag: code, word_translate: "" });
+      }
+    });
+  },
+  { immediate: true },
+);
+const editTranslates = computed(() =>
+  editLangs.value
+    .map((code) => (word.value?.translates || []).find((x) => x.lang_tag === code))
+    .filter(Boolean),
+);
 
 // Слово ввели — ИИ заполняет транскрипцию и переводы, кроме полей,
 // которые уже поправили вручную. force — «Перевести заново»: все поля
@@ -1049,8 +1051,9 @@ const translateNew = (force = false) =>
     newWord.word,
     (result) => {
       if (result.transcription != null) newWord.transcription = result.transcription;
-      if (result.kk != null) newWord.kk = result.kk;
-      if (result.ru != null) newWord.ru = result.ru;
+      newLangs.value.forEach((code) => {
+        if (result[code] != null) newWord[code] = result[code];
+      });
     },
     { force, courseId: newCourseId.value || null },
   );
@@ -1165,7 +1168,7 @@ const closeAddModal = () => {
   pendingAdd.value = false;
   addFormRef.value?.reset();
   newCourseId.value = "";
-  Object.assign(newWord, { word: "", transcription: "", kk: "", ru: "" });
+  Object.keys(newWord).forEach((key) => (newWord[key] = ""));
   auto.reset();
   errors.value = [];
 };

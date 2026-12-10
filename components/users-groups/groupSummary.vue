@@ -421,7 +421,7 @@ const level = (value, good, warn) => (value >= good ? "good" : value >= warn ? "
 
 const parseDate = (value) => new Date(String(value).replace(" ", "T"));
 
-const dateLocale = () => (locale.value === "kk" ? "kk-KZ" : "ru-RU");
+const dateLocale = () => intlLocale(locale.value);
 
 // Шапка журнала: «13.11»
 const formatDate = (value) =>

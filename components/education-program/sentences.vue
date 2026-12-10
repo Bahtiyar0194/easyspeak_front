@@ -404,43 +404,23 @@
               </div>
             </div>
 
-            <div class="col-span-12">
+            <!-- Переводы — на языках перевода выбранного курса -->
+            <div v-for="code in newLangs" :key="'new_' + code" class="col-span-12">
               <div class="form-group-border active">
                 <i class="pi pi-align-left"></i>
                 <input
-                  autoComplete="new-sentence-kk-translate"
-                  v-model="newSentence.kk"
-                  name="sentence_kk"
+                  :autoComplete="'new-sentence-translate-' + code"
+                  v-model="newSentence[code]"
+                  :name="'sentence_' + code"
                   type="text"
                   placeholder=" "
-                  @input="auto.markManual('kk')"
+                  @input="auto.markManual(code)"
                 />
-                <label :class="{ 'label-error': errors.sentence_kk }">
+                <label :class="{ 'label-error': errors['sentence_' + code] }">
                   {{
-                    errors.sentence_kk
-                      ? errors.sentence_kk[0]
-                      : $t("pages.sentences.translate.kk")
-                  }}
-                </label>
-              </div>
-            </div>
-
-            <div class="col-span-12">
-              <div class="form-group-border active">
-                <i class="pi pi-align-left"></i>
-                <input
-                  autoComplete="new-sentence-ru-translate"
-                  v-model="newSentence.ru"
-                  name="sentence_ru"
-                  type="text"
-                  placeholder=" "
-                  @input="auto.markManual('ru')"
-                />
-                <label :class="{ 'label-error': errors.sentence_ru }">
-                  {{
-                    errors.sentence_ru
-                      ? errors.sentence_ru[0]
-                      : $t("pages.sentences.translate.ru")
+                    errors["sentence_" + code]
+                      ? errors["sentence_" + code][0]
+                      : $t("pages.sentences.translate.phrase", { lang: $t("content_lang." + code) })
                   }}
                 </label>
               </div>
@@ -520,12 +500,12 @@
             </p>
 
             <p
-              v-for="(translate, index) in sentence.translates"
-              :key="index"
+              v-for="translate in (sentence.translates || []).filter((x) => x.sentence_translate)"
+              :key="translate.lang_tag"
               class="mb-0"
             >
               <span class="text-inactive"
-                >{{ $t("pages.sentences.translate." + translate.lang_tag) }}:
+                >{{ $t("pages.sentences.translate.phrase", { lang: $t("content_lang." + translate.lang_tag) }) }}:
               </span>
               <b>{{ translate.sentence_translate }}</b>
             </p>
@@ -641,8 +621,8 @@
             </div>
 
             <div
-              v-for="(translate, index) in sentence.translates"
-              :key="index"
+              v-for="translate in editTranslates"
+              :key="translate.lang_tag"
               class="col-span-12"
             >
               <div class="form-group-border active">
@@ -651,7 +631,7 @@
                   :autocomplete="
                     'edit-sentence-translate-' + translate.lang_tag
                   "
-                  v-model="sentence.translates[index].sentence_translate"
+                  v-model="translate.sentence_translate"
                   :name="'sentence_' + translate.lang_tag"
                   type="text"
                   placeholder=" "
@@ -664,7 +644,7 @@
                   {{
                     errors["sentence_" + translate.lang_tag]
                       ? errors["sentence_" + translate.lang_tag][0]
-                      : $t("pages.sentences.translate." + translate.lang_tag)
+                      : $t("pages.sentences.translate.phrase", { lang: $t("content_lang." + translate.lang_tag) })
                   }}
                 </label>
               </div>
@@ -898,7 +878,29 @@ const auto = reactive(useAutoTranslate());
 const editAuto = reactive(useAutoTranslate());
 
 // Добавление: поля формы — реактивные, name остаются для FormData
-const newSentence = reactive({ sentence: "", kk: "", ru: "" });
+const newSentence = reactive({ sentence: "" });
+// Языки перевода курса — поля перевода в форме добавления и правки
+const newLangs = useCourseLangs(() => ({ courseId: newCourseId.value || null }));
+const editLangs = useCourseLangs(() => ({ courseId: sentence.value?.course_id || null }));
+// Правка: перевода на язык курса ещё нет — пустое поле
+watch(
+  [editLangs, () => sentence.value],
+  () => {
+    if (!sentence.value) return;
+    if (!sentence.value.translates) sentence.value.translates = [];
+    editLangs.value.forEach((code) => {
+      if (!sentence.value.translates.some((x) => x.lang_tag === code)) {
+        sentence.value.translates.push({ lang_tag: code, sentence_translate: "" });
+      }
+    });
+  },
+  { immediate: true },
+);
+const editTranslates = computed(() =>
+  editLangs.value
+    .map((code) => (sentence.value?.translates || []).find((x) => x.lang_tag === code))
+    .filter(Boolean),
+);
 
 // Фразу ввели — ИИ заполняет переводы, кроме полей, которые уже поправили
 // вручную. force — «Перевести заново»: все поля
@@ -906,8 +908,9 @@ const translateNew = (force = false) =>
   auto.translate(
     newSentence.sentence,
     (result) => {
-      if (result.kk != null) newSentence.kk = result.kk;
-      if (result.ru != null) newSentence.ru = result.ru;
+      newLangs.value.forEach((code) => {
+        if (result[code] != null) newSentence[code] = result[code];
+      });
     },
     { force, courseId: newCourseId.value || null },
   );
@@ -1019,7 +1022,7 @@ const closeAddModal = () => {
   pendingAdd.value = false;
   addFormRef.value?.reset();
   newCourseId.value = "";
-  Object.assign(newSentence, { sentence: "", kk: "", ru: "" });
+  Object.keys(newSentence).forEach((key) => (newSentence[key] = ""));
   auto.reset();
   errors.value = [];
 };

@@ -626,11 +626,11 @@ const taskTableHeads = [
   { title: t("result"), keyName: "completed_tasks.is_completed", sortType: "alpha" },
 ];
 
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 const formatDateTime = (value) =>
   value
-    ? new Date(value).toLocaleString(intlLocale.value, {
+    ? new Date(value).toLocaleString(dateLocale.value, {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",

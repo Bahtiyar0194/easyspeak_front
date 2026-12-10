@@ -666,12 +666,12 @@ const getSchedule = async () => {
 
 /* ---------- Окно урока ---------- */
 
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 // «Пн, 24 ноября · 10:00–11:00»
 const whenLabel = (event) => {
   if (!event?.date) return event?.start_time_formatted || "";
-  const day = new Date(`${event.date}T00:00:00`).toLocaleDateString(intlLocale.value, {
+  const day = new Date(`${event.date}T00:00:00`).toLocaleDateString(dateLocale.value, {
     weekday: "short",
     day: "numeric",
     month: "long",
@@ -804,12 +804,12 @@ const editEventSubmit = async (force = false) => {
         const start = c.start_time ? new Date(c.start_time) : null;
         const end = c.end_time ? new Date(c.end_time) : null;
         const fmt = (d) =>
-          d ? d.toLocaleTimeString(intlLocale.value, { hour: "2-digit", minute: "2-digit" }) : "";
+          d ? d.toLocaleTimeString(dateLocale.value, { hour: "2-digit", minute: "2-digit" }) : "";
         const ok = await confirm({
           title: t("pages.schedule.conflict_title"),
           message: t("pages.schedule.conflict_message", {
             lesson: [c.title, c.group_name].filter(Boolean).join(" · "),
-            date: start ? start.toLocaleDateString(intlLocale.value, { day: "numeric", month: "long" }) : "",
+            date: start ? start.toLocaleDateString(dateLocale.value, { day: "numeric", month: "long" }) : "",
             time: [fmt(start), fmt(end)].filter(Boolean).join("–"),
           }),
           confirmText: t("pages.schedule.conflict_confirm"),

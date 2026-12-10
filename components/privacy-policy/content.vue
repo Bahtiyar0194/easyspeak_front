@@ -21,7 +21,7 @@
     <div class="col-span-12 md:col-span-8 text-justify hyphens-auto">
       <h2>{{ $t("pages.privacy-policy.title") }}</h2>
 
-      <div v-if="localeProperties.code === 'ru'">
+      <div v-if="localeProperties.code !== 'kk'">
         <p class="title text-center font-bold mt-6">1. Определения</p>
         <p>
           Интернет проект

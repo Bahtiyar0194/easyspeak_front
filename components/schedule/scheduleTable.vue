@@ -333,8 +333,8 @@ const props = defineProps({
 
 const { schedule } = toRefs(props);
 
-const intlLocale = computed(() =>
-  localeProperties.value.code === "kk" ? "kk-KZ" : "ru-RU",
+const dateLocale = computed(() =>
+  intlLocale(localeProperties.value.code),
 );
 
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -350,7 +350,7 @@ const startOf = (e) => {
 const dayInfo = (e) => {
   const start = startOf(e);
   if (!start) return null;
-  const loc = intlLocale.value;
+  const loc = dateLocale.value;
   const now = new Date();
   const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());

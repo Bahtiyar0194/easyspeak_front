@@ -1,5 +1,16 @@
+// Реквизиты есть на ru и kk; для остальных языков (en, uz, ky) — русские
+const withRuFallback = (obj) => {
+    for (const [k, v] of Object.entries(obj)) {
+        if (v && typeof v === 'object') obj[k] = withRuFallback(v);
+    }
+    if (!('ru' in obj)) return obj;
+    return new Proxy(obj, {
+        get: (target, prop) => (prop in target || typeof prop !== 'string' || !/^[a-z]{2}$/.test(prop) ? target[prop] : target.ru),
+    });
+};
+
 export default defineNuxtPlugin(() => {
-    const contacts = {
+    const contacts = withRuFallback({
         url: 'easyspeak.kz',
         name: 'EasySpeak', // Не удалять
         site_name: 'EasySpeak.kz',
@@ -49,7 +60,7 @@ export default defineNuxtPlugin(() => {
                 }
             }
         },
-    }
+    })
 
     return {
         provide: {

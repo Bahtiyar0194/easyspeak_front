@@ -2,19 +2,21 @@ import { ref, reactive } from "vue";
 import { useNotify } from "~/composables/useNotify";
 
 // Автоперевод для словаря и фраз (openai/translate): транскрипция и переводы
-// на казахский и русский.
+// на языки перевода курса (по умолчанию казахский и русский).
 //
 //   const auto = useAutoTranslate({ transcription: true });
 //   auto.markManual("kk")                   — поле поправили вручную
 //   auto.translate(text, (result) => {...}) — заполнит только НЕ ручные поля
 //   auto.translate(text, apply, { force: true }) — «Перевести заново»: все поля
 //   auto.translate(text, apply, { courseId })  — перевод с изучаемого языка курса
+//                                                на его языки перевода (kk, ru, uz…)
 //   auto.reset()                            — форма закрыта / очищена
 //
 // Защита от гонок: если текст поменяли, пока шёл запрос, старый ответ
 // отбрасывается. Ошибка перевода — уведомление, а не переход на /error:
 // введённое в форму не теряется.
-const FIELDS = ["transcription", "kk", "ru"];
+// Ключи ответа: transcription и теги языков (kk, ru, en, uz, ky)
+const LANG_KEY = /^[a-z]{2}$/;
 
 export const useAutoTranslate = ({ transcription = false } = {}) => {
   const { $axiosPlugin } = useNuxtApp();
@@ -52,8 +54,8 @@ export const useAutoTranslate = ({ transcription = false } = {}) => {
       if (force) manual.clear();
 
       const result = {};
-      for (const key of FIELDS) {
-        if (data?.[key] != null && !manual.has(key)) result[key] = data[key];
+      for (const [key, value] of Object.entries(data || {})) {
+        if ((key === "transcription" || LANG_KEY.test(key)) && value != null && !manual.has(key)) result[key] = value;
       }
       apply(result);
     } catch (err) {

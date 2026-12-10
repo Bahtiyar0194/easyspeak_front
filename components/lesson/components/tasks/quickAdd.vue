@@ -99,18 +99,18 @@
                 :aria-label="$t('pages.dictionary.transcription')"
                 :disabled="row.busy || saving || !!row.existing"
               />
+              <!-- Переводы — на языках перевода курса -->
               <input
-                v-model="row.kk"
+                v-for="code in rowLangs"
+                :key="code"
+                v-model="row.tr[code]"
                 type="text"
-                placeholder="kk"
-                :aria-label="$t(`pages.${isWord ? 'dictionary' : 'sentences'}.translate.kk`)"
-                :disabled="row.busy || saving || !!row.existing"
-              />
-              <input
-                v-model="row.ru"
-                type="text"
-                placeholder="ru"
-                :aria-label="$t(`pages.${isWord ? 'dictionary' : 'sentences'}.translate.ru`)"
+                :placeholder="code"
+                :aria-label="
+                  isWord
+                    ? $t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })
+                    : $t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })
+                "
                 :disabled="row.busy || saving || !!row.existing"
               />
             </div>
@@ -211,6 +211,8 @@ const idKey = computed(() => (isWord.value ? "word_id" : "sentence_id"));
 const lessonCourseId = inject("lessonCourseId", ref(null));
 
 const courseId = ref("");
+// Языки перевода выбранного курса — поля перевода в строках
+const rowLangs = useCourseLangs(() => ({ courseId: courseId.value || null }));
 const pickCourse = () => {
   const ids = props.courses.map((c) => String(c.course_id));
   const lesson = lessonCourseId.value ? String(lessonCourseId.value) : "";
@@ -298,8 +300,9 @@ const fillRow = async (row) => {
     const { data } = await $axiosPlugin.get("openai/translate", { params });
     if (row.text.trim() !== text) return;
     if (isWord.value && data?.transcription != null) row.transcription = data.transcription;
-    if (data?.kk != null) row.kk = data.kk;
-    if (data?.ru != null) row.ru = data.ru;
+    rowLangs.value.forEach((code) => {
+      if (data?.[code] != null) row.tr[code] = data[code];
+    });
   } catch (err) {
     row.error = err?.response?.status === 422 ? errorText(err) : t("auto_translate.failed");
   } finally {
@@ -320,8 +323,8 @@ const prepare = async () => {
         key: ++keySeq,
         text,
         transcription: "",
-        kk: "",
-        ru: "",
+        // Переводы по тегам языков курса: { kk, ru, uz, … }
+        tr: {},
         image: null,
         busy: false,
         error: "",
@@ -337,8 +340,7 @@ const prepare = async () => {
 
 const onTextChange = (row) => {
   row.transcription = "";
-  row.kk = "";
-  row.ru = "";
+  row.tr = {};
   fillRow(row);
 };
 
@@ -351,8 +353,7 @@ watch(courseId, (id, old) => {
   if (!id || !old || !rows.value.length) return;
   runPool(rows.value, 3, (row) => {
     row.transcription = "";
-    row.kk = "";
-    row.ru = "";
+    row.tr = {};
     return fillRow(row);
   });
 });
@@ -365,7 +366,7 @@ const lastAdded = ref(0);
 
 const validateRow = (row) => {
   if (row.existing) return "";
-  if (!row.text.trim() || !row.kk.trim() || !row.ru.trim()) return t("quick_add.fill_fields");
+  if (!row.text.trim() || rowLangs.value.some((code) => !(row.tr[code] || "").trim())) return t("quick_add.fill_fields");
   if (isWord.value && row.transcription.trim().length < 2) return t("quick_add.fill_fields");
   if (isWord.value && props.requireImage && !row.image) return t("quick_add.image_required");
   return "";
@@ -397,8 +398,7 @@ const saveRow = async (row) => {
 
     const formData = new FormData();
     formData.append(field.value, row.text.trim());
-    formData.append(`${field.value}_kk`, row.kk.trim());
-    formData.append(`${field.value}_ru`, row.ru.trim());
+    rowLangs.value.forEach((code) => formData.append(`${field.value}_${code}`, (row.tr[code] || "").trim()));
     if (isWord.value) formData.append("transcription", row.transcription.trim());
     formData.append("course_id", courseId.value);
     formData.append(`upload_${prefix}_audio_file`, "generate");

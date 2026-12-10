@@ -11,28 +11,16 @@
         </label>
       </div>
     </div>
-    <div class="col-span-12 lg:col-span-6">
+    <!-- Название задания — на языках перевода курса -->
+    <div v-for="code in taskLangs" :key="code" class="col-span-12 lg:col-span-6">
       <div class="form-group-border active">
         <i class="pi pi-clock"></i>
-        <input name="task_name_kk" type="text" placeholder=" " />
-        <label :class="{ 'label-error': errors.task_name_kk }">
+        <input :name="'task_name_' + code" type="text" placeholder=" " />
+        <label :class="{ 'label-error': errors['task_name_' + code] }">
           {{
-            errors.task_name_kk
-              ? errors.task_name_kk[0]
-              : $t("pages.tasks.translate.kk")
-          }}
-        </label>
-      </div>
-    </div>
-    <div class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active">
-        <i class="pi pi-clock"></i>
-        <input name="task_name_ru" type="text" placeholder=" " />
-        <label :class="{ 'label-error': errors.task_name_ru }">
-          {{
-            errors.task_name_ru
-              ? errors.task_name_ru[0]
-              : $t("pages.tasks.translate.ru")
+            errors["task_name_" + code]
+              ? errors["task_name_" + code][0]
+              : $t("pages.tasks.translate.name", { lang: $t("content_lang." + code) })
           }}
         </label>
       </div>
@@ -562,6 +550,9 @@
 </template>
 <script setup>
 import textEditor from "../../../ui/textEditor.vue";
+// Языки перевода курса урока — поля названия задания
+const lessonRoute = useRoute();
+const taskLangs = useCourseLangs(() => ({ lessonId: lessonRoute.params.lesson || null }));
 const props = defineProps({
   errors: {
     type: Object,

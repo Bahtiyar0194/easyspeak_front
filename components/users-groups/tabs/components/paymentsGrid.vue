@@ -141,7 +141,7 @@ import alert from "../../../ui/alert.vue";
 import emptyState from "~/components/ui/emptyState.vue";
 
 const { t, locale } = useI18n();
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 const props = defineProps({
   schedule: {
@@ -182,7 +182,7 @@ const lessonTitle = (lesson) =>
 // «24.11, 14:00» — коротко для заголовка колонки
 const shortDate = (lesson) => {
   if (lesson.date) {
-    const d = new Date(`${lesson.date}T00:00:00`).toLocaleDateString(intlLocale.value, {
+    const d = new Date(`${lesson.date}T00:00:00`).toLocaleDateString(dateLocale.value, {
       day: "2-digit",
       month: "2-digit",
     });

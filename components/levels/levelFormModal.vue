@@ -14,42 +14,27 @@
     </template>
     <template v-slot:body_content>
       <form class="mt-2 flex flex-col gap-4" @submit.prevent="submit">
-        <div class="form-group-border active">
+        <!-- Название и описание — на языках перевода курса -->
+        <div v-for="code in langs" :key="'name_' + code" class="form-group-border active">
           <i class="pi pi-bookmark"></i>
-          <input v-model="form.level_name_ru" autocomplete="off" type="text" placeholder=" " maxlength="100" />
-          <label :class="{ 'label-error': errors.level_name_ru }">
-            {{ errors.level_name_ru ? errors.level_name_ru[0] : $t("pages.courses.manage.level_name_ru") }}
-          </label>
-        </div>
-
-        <div class="form-group-border active">
-          <i class="pi pi-bookmark"></i>
-          <input v-model="form.level_name_kk" autocomplete="off" type="text" placeholder=" " maxlength="100" />
-          <label :class="{ 'label-error': errors.level_name_kk }">
-            {{ errors.level_name_kk ? errors.level_name_kk[0] : $t("pages.courses.manage.level_name_kk") }}
-          </label>
-        </div>
-
-        <div class="form-group-border active">
-          <i class="pi pi-align-left"></i>
-          <textarea v-model="form.level_description_ru" placeholder=" " rows="3" maxlength="1000"></textarea>
-          <label :class="{ 'label-error': errors.level_description_ru }">
+          <input v-model="form.names[code]" autocomplete="off" type="text" placeholder=" " maxlength="100" />
+          <label :class="{ 'label-error': errors['level_name_' + code] }">
             {{
-              errors.level_description_ru
-                ? errors.level_description_ru[0]
-                : $t("pages.courses.manage.description_ru")
+              errors["level_name_" + code]
+                ? errors["level_name_" + code][0]
+                : $t("pages.courses.manage.level_name_in", { lang: $t("content_lang." + code) })
             }}
           </label>
         </div>
 
-        <div class="form-group-border active">
+        <div v-for="code in langs" :key="'desc_' + code" class="form-group-border active">
           <i class="pi pi-align-left"></i>
-          <textarea v-model="form.level_description_kk" placeholder=" " rows="3" maxlength="1000"></textarea>
-          <label :class="{ 'label-error': errors.level_description_kk }">
+          <textarea v-model="form.descriptions[code]" placeholder=" " rows="3" maxlength="1000"></textarea>
+          <label :class="{ 'label-error': errors['level_description_' + code] }">
             {{
-              errors.level_description_kk
-                ? errors.level_description_kk[0]
-                : $t("pages.courses.manage.description_kk")
+              errors["level_description_" + code]
+                ? errors["level_description_" + code][0]
+                : $t("pages.courses.manage.level_description_in", { lang: $t("content_lang." + code) })
             }}
           </label>
         </div>
@@ -107,14 +92,12 @@ const { $axiosPlugin } = useNuxtApp();
 
 const isEdit = computed(() => !!props.levelSlug);
 
-const emptyForm = () => ({
-  level_name_ru: "",
-  level_name_kk: "",
-  level_description_ru: "",
-  level_description_kk: "",
-});
+// names / descriptions — по тегам языков перевода курса
+const emptyForm = () => ({ names: {}, descriptions: {} });
 
 const form = ref(emptyForm());
+// Языки перевода курса (поля формы)
+const langs = ref(["kk", "ru"]);
 const errors = ref({});
 const loading = ref(false);
 const saving = ref(false);
@@ -137,19 +120,26 @@ const toErrorPage = (err) => {
 const load = async () => {
   errors.value = {};
   form.value = emptyForm();
-  if (!isEdit.value) return;
 
   loading.value = true;
+  // Правка — данные уровня; добавление — только языки курса
+  const url = isEdit.value
+    ? `courses/manage/${props.courseSlug}/${props.levelSlug}`
+    : `courses/manage/${props.courseSlug}`;
   await $axiosPlugin
-    .get(`courses/manage/${props.courseSlug}/${props.levelSlug}`)
+    .get(url)
     .then((response) => {
       const l = response.data;
-      form.value = {
-        level_name_ru: l.level_name_ru || "",
-        level_name_kk: l.level_name_kk || "",
-        level_description_ru: l.level_description_ru || "",
-        level_description_kk: l.level_description_kk || "",
-      };
+      langs.value = l.translation_langs?.length ? l.translation_langs : ["kk", "ru"];
+      if (isEdit.value) {
+        const names = {};
+        const descriptions = {};
+        Object.keys(l).forEach((key) => {
+          if (key.startsWith("level_name_")) names[key.slice(11)] = l[key] || "";
+          if (key.startsWith("level_description_")) descriptions[key.slice(18)] = l[key] || "";
+        });
+        form.value = { names, descriptions };
+      }
       loading.value = false;
     })
     .catch((err) => {
@@ -176,8 +166,14 @@ const submit = async () => {
     ? `courses/manage/${props.courseSlug}/${props.levelSlug}/update`
     : `courses/manage/${props.courseSlug}/add_level`;
 
+  const payload = {};
+  langs.value.forEach((code) => {
+    payload["level_name_" + code] = form.value.names[code] ?? "";
+    payload["level_description_" + code] = form.value.descriptions[code] ?? "";
+  });
+
   await $axiosPlugin
-    .post(url, form.value)
+    .post(url, payload)
     .then((response) => {
       saving.value = false;
       notify("success", isEdit.value ? t("pages.courses.manage.level_saved") : t("pages.courses.manage.level_added"));
@@ -201,7 +197,7 @@ const confirm = useConfirm();
 const deleteLevel = async () => {
   const ok = await confirm({
     title: t("pages.courses.manage.delete_level"),
-    message: t("pages.courses.manage.delete_level_confirm", { name: form.value.level_name_ru }),
+    message: t("pages.courses.manage.delete_level_confirm", { name: form.value.names[langs.value[0]] || "" }),
     confirmText: t("delete"),
     danger: true,
   });

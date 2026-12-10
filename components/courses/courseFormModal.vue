@@ -16,21 +16,80 @@
     </template>
     <template v-slot:body_content>
       <form class="mt-2 flex flex-col gap-4" ref="formRef" @submit.prevent="submit">
+        <!-- Языки перевода курса: на них переводятся слова, фразы, задания и названия -->
+        <fieldset class="course-langs">
+          <legend class="text-sm font-medium mb-2">{{ $t("pages.courses.manage.translation_langs") }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="lang in translationLanguages"
+              :key="lang.code"
+              type="button"
+              class="course-lang-chip"
+              :aria-pressed="form.translation_langs.includes(lang.code)"
+              @click="toggleLang(lang.code)"
+            >
+              <i
+                class="pi"
+                :class="form.translation_langs.includes(lang.code) ? 'pi-check' : 'pi-plus'"
+                aria-hidden="true"
+              ></i>
+              {{ $t("content_lang." + lang.code) }}
+            </button>
+          </div>
+          <p class="mb-0 mt-2 text-xs" :class="errors.translation_langs ? 'text-danger' : 'text-inactive'">
+            {{ errors.translation_langs ? errors.translation_langs[0] : $t("pages.courses.manage.translation_langs_hint") }}
+          </p>
+
+          <!-- Языки, на которые часть содержимого ещё не переведена: перевод ИИ в фоне -->
+          <ul v-if="untranslatedRows.length" class="course-untranslated">
+            <li v-for="row in untranslatedRows" :key="row.code">
+              <span class="min-w-0">
+                <template v-if="row.state === 'done'">
+                  <i class="pi pi-check-circle text-success" aria-hidden="true"></i>
+                  {{ $t("pages.courses.manage.translated", { lang: $t("content_lang." + row.code) }) }}
+                </template>
+                <template v-else-if="row.state === 'running'">
+                  <i class="pi pi-spin pi-spinner text-corp" aria-hidden="true"></i>
+                  {{
+                    row.total
+                      ? $t("pages.courses.manage.translating", { done: row.done, total: row.total })
+                      : $t("pages.courses.manage.translate_queued")
+                  }}
+                </template>
+                <template v-else>
+                  <i class="pi pi-language text-amber-500" aria-hidden="true"></i>
+                  <span :title="$t('pages.courses.manage.untranslated_hint')">
+                    {{ $t("pages.courses.manage.untranslated", { lang: $t("content_lang." + row.code), n: row.count }) }}
+                  </span>
+                  <span v-if="row.state === 'failed'" class="block text-xs text-danger">
+                    {{ $t("pages.courses.manage.translate_failed") }}
+                  </span>
+                </template>
+              </span>
+              <button
+                v-if="row.state !== 'done' && row.state !== 'running'"
+                type="button"
+                class="btn btn-sm btn-light shrink-0"
+                @click="translateWithAi(row.code)"
+              >
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                {{ $t("pages.courses.manage.translate_ai") }}
+              </button>
+            </li>
+          </ul>
+        </fieldset>
+
         <!-- data-tour — цели пошаговой инструкции «Как создать курс» (страница «Помощь») -->
         <div class="flex flex-col gap-4" data-tour="course-form-name">
-          <div class="form-group-border active">
+          <div v-for="code in form.translation_langs" :key="'name_' + code" class="form-group-border active">
             <i class="pi pi-book"></i>
-            <input v-model="form.course_name_ru" autocomplete="off" type="text" placeholder=" " maxlength="100" />
-            <label :class="{ 'label-error': errors.course_name_ru }">
-              {{ errors.course_name_ru ? errors.course_name_ru[0] : $t("pages.courses.manage.name_ru") }}
-            </label>
-          </div>
-
-          <div class="form-group-border active">
-            <i class="pi pi-book"></i>
-            <input v-model="form.course_name_kk" autocomplete="off" type="text" placeholder=" " maxlength="100" />
-            <label :class="{ 'label-error': errors.course_name_kk }">
-              {{ errors.course_name_kk ? errors.course_name_kk[0] : $t("pages.courses.manage.name_kk") }}
+            <input v-model="form.names[code]" autocomplete="off" type="text" placeholder=" " maxlength="100" />
+            <label :class="{ 'label-error': errors['course_name_' + code] }">
+              {{
+                errors["course_name_" + code]
+                  ? errors["course_name_" + code][0]
+                  : $t("pages.courses.manage.name_in", { lang: $t("content_lang." + code) })
+              }}
             </label>
           </div>
         </div>
@@ -49,26 +108,14 @@
           </label>
         </div>
 
-        <div class="form-group-border active">
+        <div v-for="code in form.translation_langs" :key="'desc_' + code" class="form-group-border active">
           <i class="pi pi-align-left"></i>
-          <textarea v-model="form.course_description_ru" placeholder=" " rows="3" maxlength="1000"></textarea>
-          <label :class="{ 'label-error': errors.course_description_ru }">
+          <textarea v-model="form.descriptions[code]" placeholder=" " rows="3" maxlength="1000"></textarea>
+          <label :class="{ 'label-error': errors['course_description_' + code] }">
             {{
-              errors.course_description_ru
-                ? errors.course_description_ru[0]
-                : $t("pages.courses.manage.description_ru")
-            }}
-          </label>
-        </div>
-
-        <div class="form-group-border active">
-          <i class="pi pi-align-left"></i>
-          <textarea v-model="form.course_description_kk" placeholder=" " rows="3" maxlength="1000"></textarea>
-          <label :class="{ 'label-error': errors.course_description_kk }">
-            {{
-              errors.course_description_kk
-                ? errors.course_description_kk[0]
-                : $t("pages.courses.manage.description_kk")
+              errors["course_description_" + code]
+                ? errors["course_description_" + code][0]
+                : $t("pages.courses.manage.description_in", { lang: $t("content_lang." + code) })
             }}
           </label>
         </div>
@@ -162,6 +209,7 @@ import fileUploadButton from "../ui/fileUploadButton.vue";
 import { useRouter } from "nuxt/app";
 import { useNotify } from "~/composables/useNotify";
 import { useConfirm } from "~/composables/useConfirm";
+import { clearCourseLangs } from "~/composables/useCourseLangs";
 
 const props = defineProps({
   show: { type: Boolean, required: true },
@@ -181,11 +229,11 @@ const { $axiosPlugin } = useNuxtApp();
 
 const isEdit = computed(() => !!props.courseSlug);
 
-const emptyForm = () => ({
-  course_name_ru: "",
-  course_name_kk: "",
-  course_description_ru: "",
-  course_description_kk: "",
+// names / descriptions — по тегам языков перевода: { kk: "...", ru: "...", uz: "..." }
+const emptyForm = (langs = ["kk", "ru"]) => ({
+  translation_langs: [...langs],
+  names: {},
+  descriptions: {},
   target_lang: "",
   is_published: false,
 });
@@ -193,6 +241,75 @@ const emptyForm = () => ({
 const form = ref(emptyForm());
 const errors = ref({});
 const languages = ref([]);
+// Все языки перевода сайта: [{ code, name }]
+const translationLanguages = ref([]);
+
+const toggleLang = (code) => {
+  const list = form.value.translation_langs;
+  if (list.includes(code)) {
+    // Хотя бы один язык должен остаться
+    if (list.length > 1) form.value.translation_langs = list.filter((c) => c !== code);
+    else errors.value = { ...errors.value, translation_langs: [t("pages.courses.manage.need_one_lang")] };
+  } else {
+    // Порядок — как в общем списке языков
+    const order = translationLanguages.value.map((l) => l.code);
+    form.value.translation_langs = [...list, code].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    delete errors.value.translation_langs;
+  }
+};
+
+// ===== Перевод с ИИ на язык, добавленный позже =====
+// untranslated: [{ code, count }] с сервера; jobs: code → { state, done, total }
+const untranslated = ref([]);
+const jobs = ref({});
+let pollTimer = null;
+
+const untranslatedRows = computed(() => {
+  const rows = untranslated.value.map((u) => ({ ...u, ...(jobs.value[u.code] || { state: "idle" }) }));
+  // Перевод закончился, а строки в списке уже нет — показать «всё переведено»
+  Object.entries(jobs.value).forEach(([code, job]) => {
+    if (!rows.some((r) => r.code === code)) rows.push({ code, count: 0, ...job });
+  });
+  return rows;
+});
+
+const pollTranslations = async () => {
+  const running = Object.entries(jobs.value).filter(([, j]) => j.state === "running");
+  if (!running.length || !props.show) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+    return;
+  }
+  for (const [code] of running) {
+    try {
+      const { data } = await $axiosPlugin.get(`courses/manage/${props.courseSlug}/translate_status`, { params: { lang: code } });
+      if (data.status === "done") {
+        jobs.value[code] = { state: "done" };
+        untranslated.value = untranslated.value.filter((u) => u.code !== code);
+        clearCourseLangs();
+      } else if (data.status === "failed") {
+        jobs.value[code] = { state: "failed" };
+      } else {
+        jobs.value[code] = { state: "running", done: data.done || 0, total: data.total || 0 };
+      }
+    } catch {
+      jobs.value[code] = { state: "failed" };
+    }
+  }
+};
+
+const translateWithAi = async (code) => {
+  jobs.value[code] = { state: "running", done: 0, total: 0 };
+  try {
+    await $axiosPlugin.post(`courses/manage/${props.courseSlug}/translate`, { lang: code });
+  } catch {
+    jobs.value[code] = { state: "failed" };
+    return;
+  }
+  if (!pollTimer) pollTimer = setInterval(pollTranslations, 2000);
+};
+
+onBeforeUnmount(() => clearInterval(pollTimer));
 const loading = ref(false);
 const saving = ref(false);
 const formRef = ref(null);
@@ -229,6 +346,8 @@ const load = async () => {
   loading.value = true;
   errors.value = {};
   form.value = emptyForm();
+  untranslated.value = [];
+  jobs.value = {};
   currentPoster.value = null;
   removePoster.value = false;
   replacingPoster.value = false;
@@ -239,16 +358,25 @@ const load = async () => {
     const [attrs, course] = await Promise.all(requests);
 
     languages.value = attrs.data.languages;
+    translationLanguages.value = attrs.data.translation_languages || [];
+    form.value = emptyForm(attrs.data.default_translation_languages || ["kk", "ru"]);
     if (course) {
       const c = course.data;
+      const names = {};
+      const descriptions = {};
+      // Переводы на все языки, где они есть (и на языки, убранные из курса, — вернутся с языком)
+      translationLanguages.value.forEach(({ code }) => {
+        if (c["course_name_" + code] != null) names[code] = c["course_name_" + code];
+        if (c["course_description_" + code] != null) descriptions[code] = c["course_description_" + code];
+      });
       form.value = {
-        course_name_ru: c.course_name_ru || "",
-        course_name_kk: c.course_name_kk || "",
-        course_description_ru: c.course_description_ru || "",
-        course_description_kk: c.course_description_kk || "",
+        translation_langs: c.translation_langs?.length ? c.translation_langs : ["kk", "ru"],
+        names,
+        descriptions,
         target_lang: c.target_lang || "en",
         is_published: c.is_published === true,
       };
+      untranslated.value = c.untranslated || [];
       currentPoster.value = c.course_poster_file;
     }
     loading.value = false;
@@ -272,12 +400,12 @@ const submit = async () => {
   errors.value = {};
 
   const formData = new FormData();
-  Object.entries(form.value).forEach(([key, value]) => {
-    if (key === "is_published") {
-      if (isEdit.value) formData.append(key, value ? 1 : 0);
-      return;
-    }
-    formData.append(key, value ?? "");
+  formData.append("target_lang", form.value.target_lang ?? "");
+  if (isEdit.value) formData.append("is_published", form.value.is_published ? 1 : 0);
+  form.value.translation_langs.forEach((code) => {
+    formData.append("translation_langs[]", code);
+    formData.append("course_name_" + code, form.value.names[code] ?? "");
+    formData.append("course_description_" + code, form.value.descriptions[code] ?? "");
   });
   const file = formRef.value?.querySelector('input[name="poster"]')?.files?.[0];
   if (file) formData.append("poster", file);
@@ -291,8 +419,15 @@ const submit = async () => {
     .post(url, formData)
     .then((response) => {
       saving.value = false;
+      clearCourseLangs();
       notify("success", isEdit.value ? t("pages.courses.manage.saved") : t("pages.courses.manage.created"));
       props.onSaved?.(response.data);
+      // Добавили язык, а содержимое на него ещё не переведено — остаёмся в форме:
+      // здесь кнопка «Перевести с ИИ»
+      if (isEdit.value && response.data?.untranslated?.length) {
+        untranslated.value = response.data.untranslated;
+        return;
+      }
       close();
     })
     .catch((err) => {
@@ -312,7 +447,9 @@ const confirm = useConfirm();
 const deleteCourse = async () => {
   const ok = await confirm({
     title: t("pages.courses.manage.delete_course"),
-    message: t("pages.courses.manage.delete_course_confirm", { name: form.value.course_name_ru }),
+    message: t("pages.courses.manage.delete_course_confirm", {
+      name: form.value.names[form.value.translation_langs[0]] || Object.values(form.value.names)[0] || "",
+    }),
     confirmText: t("delete"),
     danger: true,
   });
@@ -344,3 +481,44 @@ const close = () => {
   props.onClose();
 };
 </script>
+
+<style scoped>
+.course-langs {
+  @apply m-0 p-0 border-0 min-w-0;
+}
+
+/* Языки перевода — переключатели; выбранный подсвечен цветом школы */
+.course-lang-chip {
+  @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border duration-200;
+  @apply bg-white text-dark-500 dark:bg-slate-800 dark:text-slate-100;
+  border-color: var(--surface-border);
+}
+
+.course-lang-chip i {
+  font-size: 0.75rem;
+}
+
+.course-lang-chip:hover {
+  border-color: rgb(var(--corp) / 0.4);
+}
+
+.course-lang-chip[aria-pressed="true"] {
+  @apply font-medium;
+  color: rgb(var(--corp));
+  border-color: rgb(var(--corp) / 0.5);
+  background-color: rgb(var(--corp) / 0.08);
+}
+
+.course-untranslated {
+  @apply mt-3 flex flex-col gap-2;
+}
+
+.course-untranslated li {
+  @apply flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm;
+  background: var(--cell-tint);
+}
+
+.course-untranslated li > span > i {
+  margin-right: 0.35rem;
+}
+</style>

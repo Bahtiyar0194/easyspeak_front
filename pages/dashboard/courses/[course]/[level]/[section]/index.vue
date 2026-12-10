@@ -550,7 +550,7 @@ const lockedLesson = ref(null);
 // «4 декабря, 17:00» на языке интерфейса
 const formatOpensAt = (iso) =>
   iso
-    ? new Date(iso).toLocaleString(String(localeProperties.value.code || "ru").split("-")[0], {
+    ? new Date(iso).toLocaleString(intlLocale(localeProperties.value.code), {
         day: "numeric",
         month: "long",
         hour: "2-digit",

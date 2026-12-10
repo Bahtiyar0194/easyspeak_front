@@ -107,7 +107,7 @@ const props = defineProps({
 
 const { $contacts } = useNuxtApp();
 const { locale } = useI18n();
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 // Шаги мастера получают ref внутри объекта — разворачиваем
 const data = computed(() => {
@@ -129,12 +129,12 @@ const members = computed(() => {
 const formatMoney = (value) => {
   const n = Number(value);
   if (value === "" || value === undefined || !Number.isFinite(n)) return "—";
-  return n.toLocaleString(intlLocale.value) + " " + ($contacts?.bank?.currency?.symbol || "");
+  return n.toLocaleString(dateLocale.value) + " " + ($contacts?.bank?.currency?.symbol || "");
 };
 
 const formatDate = (value) =>
   value
-    ? new Date(`${value}T00:00:00`).toLocaleDateString(intlLocale.value, {
+    ? new Date(`${value}T00:00:00`).toLocaleDateString(dateLocale.value, {
         weekday: "short",
         day: "numeric",
         month: "long",

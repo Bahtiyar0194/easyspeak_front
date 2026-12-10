@@ -23,11 +23,11 @@ function amountToWords(input, { locale, currency }) {
         throw new Error('Слишком большое число (макс. 999 999 999 999.99)');
     }
 
-    if (locale === 'ru') {
-        return ruAmountToWords(intNum, fracNum, currency);
-    } else if (locale === 'kk') {
+    if (locale === 'kk') {
         return kkAmountToWords(intNum, fracNum, currency);
     }
+    // ru и языки без своей версии (en, uz, ky) — по-русски: счета казахстанские
+    return ruAmountToWords(intNum, fracNum, currency);
 }
 
 /* ========================= RU ========================= */

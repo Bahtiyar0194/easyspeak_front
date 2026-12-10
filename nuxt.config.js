@@ -237,8 +237,32 @@ export default defineNuxtConfig({
         iso: 'ru-RU',
         file: 'ru-RU.js',
         flag_img: 'ru.svg'
+      },
+      // Только интерфейс: курсы, слова и справочники из БД — на русском
+      // (бэкенд: Language::forLocale)
+      {
+        name: 'English',
+        short_name: 'Eng',
+        code: 'en',
+        iso: 'en-US',
+        file: 'en-US.js',
+      },
+      {
+        name: "O'zbekcha",
+        short_name: "O'zb",
+        code: 'uz',
+        iso: 'uz-UZ',
+        file: 'uz-UZ.js',
+      },
+      {
+        name: 'Кыргызча',
+        short_name: 'Кыр',
+        code: 'ky',
+        iso: 'ky-KG',
+        file: 'ky-KG.js',
       }
     ],
+    vueI18n: './i18n.config.js',
     lazy: true,
     langDir: 'lang/',
     strategy: 'no_prefix',

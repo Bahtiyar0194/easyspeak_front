@@ -320,6 +320,8 @@ import { useRoute, useRouter } from "nuxt/app";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
 import "dayjs/locale/kk";
+import "dayjs/locale/uz-latn";
+import "dayjs/locale/ky";
 
 import weekday from "dayjs/plugin/weekday";
 import isoWeek from "dayjs/plugin/isoWeek";
@@ -491,7 +493,7 @@ const onKeydown = (e) => {
   }
 };
 
-const localeCode = computed(() => localeProperties.value.code.split("-")[0]);
+const localeCode = computed(() => dayjsLocale(localeProperties.value.code));
 
 const title = computed(() => {
   const d = currentDate.value.locale(localeCode.value);

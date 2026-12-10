@@ -1285,9 +1285,9 @@ const countFilters = () => {
   activeFilters.value = names.size;
 };
 
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString(intlLocale.value) : "";
+  value ? new Date(value).toLocaleDateString(dateLocale.value) : "";
 
 // Окно группы: первые участники, остальные по кнопке
 const MEMBERS_PREVIEW = 10;
@@ -1315,7 +1315,7 @@ const paymentsSummary = computed(() => {
 
 const { $contacts } = useNuxtApp();
 const formatMoney = (value) =>
-  Number(value || 0).toLocaleString(intlLocale.value) +
+  Number(value || 0).toLocaleString(dateLocale.value) +
   " " +
   ($contacts?.bank?.currency?.symbol || "");
 

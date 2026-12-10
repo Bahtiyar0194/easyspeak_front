@@ -16,38 +16,21 @@
         </label>
       </div>
     </div>
-    <div class="col-span-12 lg:col-span-6">
+    <!-- Название задания — на языках перевода курса -->
+    <div v-for="item in taskNames" :key="item.lang_tag" class="col-span-12 lg:col-span-6">
       <div class="form-group-border active">
         <i class="pi pi-clock"></i>
         <input
-          name="task_name_kk"
-          v-model="task.langs[0].task_name"
+          :name="'task_name_' + item.lang_tag"
+          v-model="item.task_name"
           type="text"
           placeholder=" "
         />
-        <label :class="{ 'label-error': errors.task_name_kk }">
+        <label :class="{ 'label-error': errors['task_name_' + item.lang_tag] }">
           {{
-            errors.task_name_kk
-              ? errors.task_name_kk[0]
-              : $t("pages.tasks.translate.kk")
-          }}
-        </label>
-      </div>
-    </div>
-    <div class="col-span-12 lg:col-span-6">
-      <div class="form-group-border active">
-        <i class="pi pi-clock"></i>
-        <input
-          name="task_name_ru"
-          v-model="task.langs[1].task_name"
-          type="text"
-          placeholder=" "
-        />
-        <label :class="{ 'label-error': errors.task_name_ru }">
-          {{
-            errors.task_name_ru
-              ? errors.task_name_ru[0]
-              : $t("pages.tasks.translate.ru")
+            errors["task_name_" + item.lang_tag]
+              ? errors["task_name_" + item.lang_tag][0]
+              : $t("pages.tasks.translate.name", { lang: $t("content_lang." + item.lang_tag) })
           }}
         </label>
       </div>
@@ -868,5 +851,29 @@ watch(
     showTaskExample.value = !!task.value.task_example;
   },
   { immediate: true },
+);
+
+// Название задания — на языках перевода курса (task.translation_langs).
+// Перевода на язык ещё нет — пустое поле
+const nameLangs = computed(() =>
+  task.value?.translation_langs?.length
+    ? task.value.translation_langs
+    : (task.value?.langs || []).map((l) => l.lang_tag).filter(Boolean),
+);
+watch(
+  [nameLangs, () => task.value?.task_id],
+  () => {
+    if (!task.value?.task_id) return;
+    if (!task.value.langs) task.value.langs = [];
+    nameLangs.value.forEach((code) => {
+      if (!task.value.langs.some((l) => l.lang_tag === code)) {
+        task.value.langs.push({ lang_tag: code, task_name: "" });
+      }
+    });
+  },
+  { immediate: true },
+);
+const taskNames = computed(() =>
+  nameLangs.value.map((code) => (task.value?.langs || []).find((l) => l.lang_tag === code)).filter(Boolean),
 );
 </script>

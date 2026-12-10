@@ -180,7 +180,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 // Шаги мастера получают ref внутри объекта (v-bind="step.props") — разворачиваем
 const errs = computed(() => unref(props.errors) || {});
@@ -273,7 +273,7 @@ const sameTimeForAll = () => {
 // id дня: 1 — понедельник … 7 — воскресенье. 1 января 2024 — понедельник
 const dayDate = (id) => new Date(2024, 0, id);
 const shortDay = (id) => {
-  const s = dayDate(id).toLocaleDateString(intlLocale.value, { weekday: "short" });
+  const s = dayDate(id).toLocaleDateString(dateLocale.value, { weekday: "short" });
   return s.charAt(0).toUpperCase() + s.slice(1).replace(".", "");
 };
 
@@ -289,7 +289,7 @@ const preview = computed(() => {
       const iso = d.getDay() === 0 ? 7 : d.getDay();
       const day = chosenDays.value.find((x) => x.id === iso);
       if (day) {
-        const label = d.toLocaleDateString(intlLocale.value, {
+        const label = d.toLocaleDateString(dateLocale.value, {
           weekday: "short",
           day: "numeric",
           month: "long",

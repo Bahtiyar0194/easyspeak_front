@@ -145,11 +145,11 @@ const LOOK = {
   ai_lesson_failed: { icon: "pi pi-times-circle", tone: "red" },
 };
 
-const intlLocale = computed(() => String(locale.value || "ru").split("-")[0]);
+const dateLocale = computed(() => intlLocale(locale.value));
 
 const formatDateTime = (iso) =>
   iso
-    ? new Date(iso).toLocaleString(intlLocale.value, {
+    ? new Date(iso).toLocaleString(dateLocale.value, {
         day: "numeric",
         month: "long",
         hour: "2-digit",
@@ -158,10 +158,10 @@ const formatDateTime = (iso) =>
     : "";
 
 const formatTime = (iso) =>
-  iso ? new Date(iso).toLocaleTimeString(intlLocale.value, { hour: "2-digit", minute: "2-digit" }) : "";
+  iso ? new Date(iso).toLocaleTimeString(dateLocale.value, { hour: "2-digit", minute: "2-digit" }) : "";
 
 const formatDate = (iso) =>
-  iso ? new Date(iso).toLocaleDateString(intlLocale.value, { day: "numeric", month: "long", year: "numeric" }) : "";
+  iso ? new Date(iso).toLocaleDateString(dateLocale.value, { day: "numeric", month: "long", year: "numeric" }) : "";
 
 const textOf = (item) => {
   const p = item.params || {};
@@ -223,7 +223,7 @@ const timeAgo = (iso) => {
   const diff = (new Date(iso).getTime() - Date.now()) / 1000;
   const abs = Math.abs(diff);
   if (abs < 60) return t("pages.notifications.just_now");
-  const rtf = new Intl.RelativeTimeFormat(intlLocale.value, { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(dateLocale.value, { numeric: "auto" });
   if (abs < 3600) return rtf.format(Math.round(diff / 60), "minute");
   if (abs < 86400) return rtf.format(Math.round(diff / 3600), "hour");
   if (abs < 7 * 86400) return rtf.format(Math.round(diff / 86400), "day");
