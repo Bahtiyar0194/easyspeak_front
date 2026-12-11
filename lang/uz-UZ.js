@@ -1387,6 +1387,18 @@ export default {
             }
         },
         ai_lesson: {
+            labels: {
+                words_in_task: 'Topshiriq so‘zlari — qo‘shish yoki olib tashlash uchun bosing',
+                phrases_in_task: 'Topshiriq iboralari — qo‘shish yoki olib tashlash uchun bosing',
+                statement: 'Tasdiq {n}',
+                translation: 'Tarjima · {lang}',
+                question: 'Savol {n}',
+                answers: 'Javob variantlari — to‘g‘risini belgilang',
+                answer: 'Javob varianti {n}',
+                correct_answer: '{n}-variant to‘g‘ri',
+                phrase: 'Ibora {n}',
+                group_word: 'So‘z {n}'
+            },
             limit: {
                 left: 'Bu oy {total} ta AI darsdan {left} tasi qoldi',
                 out: 'AI darslar limiti tugadi (oyiga {total})',

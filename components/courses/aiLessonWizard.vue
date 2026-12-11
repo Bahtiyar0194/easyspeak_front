@@ -353,9 +353,18 @@
             >
               <template v-if="editing === w.id">
                 <div class="ai-card-form">
-                  <input :id="`ai-edit-${w.id}`" v-model="w.word" type="text" :placeholder="$t('pages.dictionary.word')" :aria-label="$t('pages.dictionary.word')" />
-                  <input v-model="w.transcription" type="text" :placeholder="$t('pages.dictionary.transcription')" :aria-label="$t('pages.dictionary.transcription')" />
-                  <input v-for="code in trLangs" :key="code" v-model="w[code]" :class="{ 'is-invalid': bad('word_translations', w[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })" />
+                  <label class="ai-lf">
+                    <span>{{ $t("pages.dictionary.word") }}</span>
+                    <input :id="`ai-edit-${w.id}`" v-model="w.word" type="text" />
+                  </label>
+                  <label class="ai-lf">
+                    <span>{{ $t("pages.dictionary.transcription") }}</span>
+                    <input v-model="w.transcription" type="text" />
+                  </label>
+                  <label v-for="code in trLangs" :key="code" class="ai-lf">
+                    <span>{{ $t("pages.dictionary.translate.word", { lang: $t("content_lang." + code) }) }}</span>
+                    <input v-model="w[code]" :class="{ 'is-invalid': bad('word_translations', w[code]) }" type="text" />
+                  </label>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <label v-if="brief.images" class="custom-radio-checkbox">
@@ -419,8 +428,14 @@
             >
               <template v-if="editing === p.id">
                 <div class="ai-card-form is-phrase">
-                  <input :id="`ai-edit-${p.id}`" v-model="p.phrase" type="text" :placeholder="$t('pages.sentences.sentence')" :aria-label="$t('pages.sentences.sentence')" />
-                  <input v-for="code in trLangs" :key="code" v-model="p[code]" :class="{ 'is-invalid': bad('phrase_translations', p[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })" />
+                  <label class="ai-lf">
+                    <span>{{ $t("pages.sentences.sentence") }}</span>
+                    <input :id="`ai-edit-${p.id}`" v-model="p.phrase" type="text" />
+                  </label>
+                  <label v-for="code in trLangs" :key="code" class="ai-lf">
+                    <span>{{ $t("pages.sentences.translate.phrase", { lang: $t("content_lang." + code) }) }}</span>
+                    <input v-model="p[code]" :class="{ 'is-invalid': bad('phrase_translations', p[code]) }" type="text" />
+                  </label>
                 </div>
                 <div class="flex justify-end gap-2">
                   <button type="button" class="btn btn-sm btn-light" :title="$t('quick_add.remove')" :aria-label="$t('quick_add.remove')" @click="removePhrase(p.id)">
@@ -478,12 +493,24 @@
               </div>
 
               <div v-if="openTask === task.id" class="ai-task-body">
-                <input v-model="task.title" type="text" class="ai-field mb-2" :class="{ 'is-invalid': bad('task_titles', task.title) }" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + options.language.name + ')'" />
+                <!-- Название задания: на изучаемом языке и на языках перевода курса -->
+                <div class="ai-row mb-2">
+                  <label class="ai-lf">
+                    <span>{{ $t("pages.tasks.translate.name", { lang: options.language.name }) }}</span>
+                    <input v-model="task.title" type="text" :class="{ 'is-invalid': bad('task_titles', task.title) }" />
+                  </label>
+                </div>
                 <div class="ai-row mb-3">
-                  <input v-for="code in trLangs" :key="code" v-model="task['title_' + code]" :class="{ 'is-invalid': bad('task_titles', task['title_' + code]) }" type="text" :placeholder="$t('pages.ai_lesson.task_title') + ' (' + code + ')'" :aria-label="$t('pages.tasks.translate.name', { lang: $t('content_lang.' + code) })" />
+                  <label v-for="code in trLangs" :key="code" class="ai-lf">
+                    <span>{{ $t("pages.tasks.translate.name", { lang: $t("content_lang." + code) }) }}</span>
+                    <input v-model="task['title_' + code]" :class="{ 'is-invalid': bad('task_titles', task['title_' + code]) }" type="text" />
+                  </label>
                 </div>
 
                 <!-- Слова / фразы: какие входят в задание -->
+                <p v-if="task.wordIds || task.phraseIds" class="ai-lf-caption">
+                  {{ task.wordIds ? $t("pages.ai_lesson.labels.words_in_task") : $t("pages.ai_lesson.labels.phrases_in_task") }}
+                </p>
                 <div v-if="task.wordIds" class="ai-pick">
                   <button
                     v-for="w in plan.words"
@@ -512,8 +539,14 @@
                 <!-- Верно / неверно -->
                 <div v-else-if="task.statements" class="flex flex-col gap-2">
                   <div v-for="(s, si) in task.statements" :key="si" class="ai-row is-statement">
-                    <input v-model="s.text" type="text" :placeholder="$t('pages.sentences.sentence')" />
-                    <input v-for="code in trLangs" :key="code" v-model="s[code]" type="text" :placeholder="code" :aria-label="$t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })" />
+                    <label class="ai-lf">
+                      <span>{{ $t("pages.ai_lesson.labels.statement", { n: si + 1 }) }}</span>
+                      <input v-model="s.text" type="text" />
+                    </label>
+                    <label v-for="code in trLangs" :key="code" class="ai-lf">
+                      <span>{{ $t("pages.ai_lesson.labels.translation", { lang: $t("content_lang." + code) }) }}</span>
+                      <input v-model="s[code]" type="text" />
+                    </label>
                     <button type="button" class="btn btn-sm" :class="s.answer ? 'btn-outline-primary' : 'btn-light'" @click="s.answer = !s.answer">
                       {{ s.answer ? $t("pages.ai_lesson.true") : $t("pages.ai_lesson.false") }}
                     </button>
@@ -530,15 +563,30 @@
                 <div v-else-if="task.questions" class="flex flex-col gap-3">
                   <div v-for="(q, qi) in task.questions" :key="qi" class="flex flex-col gap-1.5">
                     <div class="ai-row">
-                      <input v-model="q.question" type="text" :placeholder="$t('pages.ai_lesson.question')" />
+                      <label class="ai-lf">
+                        <span>{{ $t("pages.ai_lesson.labels.question", { n: qi + 1 }) }}</span>
+                        <input v-model="q.question" type="text" />
+                      </label>
                       <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.questions.splice(qi, 1)">
                         <i class="pi pi-trash" aria-hidden="true"></i>
                       </button>
                     </div>
+                    <p class="ai-lf-caption pl-3">{{ $t("pages.ai_lesson.labels.answers") }}</p>
                     <div class="flex flex-wrap gap-2 pl-3">
                       <label v-for="(a, ai) in q.answers" :key="ai" class="ai-answer" :class="{ correct: a.is_correct }">
-                        <input type="radio" :name="`q-${task.id}-${qi}`" :checked="a.is_correct" @change="setCorrect(q, ai)" />
-                        <input v-model="a.title" type="text" class="ai-answer-input" />
+                        <input
+                          type="radio"
+                          :name="`q-${task.id}-${qi}`"
+                          :checked="a.is_correct"
+                          :aria-label="$t('pages.ai_lesson.labels.correct_answer', { n: ai + 1 })"
+                          @change="setCorrect(q, ai)"
+                        />
+                        <input
+                          v-model="a.title"
+                          type="text"
+                          class="ai-answer-input"
+                          :aria-label="$t('pages.ai_lesson.labels.answer', { n: ai + 1 })"
+                        />
                       </label>
                     </div>
                   </div>
@@ -548,13 +596,17 @@
                 <div v-else-if="task.items" class="flex flex-col gap-3">
                   <div v-for="(item, ii) in task.items" :key="ii" class="flex flex-col gap-1.5">
                     <div class="ai-row">
-                      <select v-model="item.phraseId" class="ai-select" :aria-label="$t('pages.sentences.sentence')">
-                        <option v-for="p in plan.phrases" :key="p.id" :value="p.id">{{ p.phrase || "…" }}</option>
-                      </select>
+                      <label class="ai-lf">
+                        <span>{{ $t("pages.ai_lesson.labels.phrase", { n: ii + 1 }) }}</span>
+                        <select v-model="item.phraseId">
+                          <option v-for="p in plan.phrases" :key="p.id" :value="p.id">{{ p.phrase || "…" }}</option>
+                        </select>
+                      </label>
                       <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.items.splice(ii, 1)">
                         <i class="pi pi-trash" aria-hidden="true"></i>
                       </button>
                     </div>
+                    <p class="ai-lf-caption pl-3">{{ $t("pages.ai_lesson.blank_pick") }}</p>
                     <div class="ai-pick pl-3">
                       <button
                         v-for="(token, ki) in phraseTokens(item.phraseId)"
@@ -569,7 +621,10 @@
                       </button>
                     </div>
                     <div class="ai-row pl-3">
-                      <input v-model="item.options" type="text" :placeholder="$t('pages.ai_lesson.wrong_options')" :aria-label="$t('pages.ai_lesson.wrong_options')" />
+                      <label class="ai-lf">
+                        <span>{{ $t("pages.ai_lesson.wrong_options") }}</span>
+                        <input v-model="item.options" type="text" />
+                      </label>
                     </div>
                   </div>
                   <button v-if="plan.phrases.length" type="button" class="btn btn-sm btn-light w-fit" @click="task.items.push({ phraseId: plan.phrases[0].id, answer: '', options: '' })">
@@ -580,8 +635,14 @@
                 <!-- Ответьте на вопросы: открытые вопросы, ответ проверяет ИИ -->
                 <div v-else-if="task.openQuestions" class="flex flex-col gap-2">
                   <div v-for="(q, qi) in task.openQuestions" :key="qi" class="ai-row">
-                    <input v-model="q.question" type="text" :placeholder="$t('pages.ai_lesson.question')" />
-                    <input v-for="code in trLangs" :key="code" v-model="q[code]" type="text" :placeholder="code" :aria-label="$t('pages.sentences.translate.phrase', { lang: $t('content_lang.' + code) })" />
+                    <label class="ai-lf">
+                      <span>{{ $t("pages.ai_lesson.labels.question", { n: qi + 1 }) }}</span>
+                      <input v-model="q.question" type="text" />
+                    </label>
+                    <label v-for="code in trLangs" :key="code" class="ai-lf">
+                      <span>{{ $t("pages.ai_lesson.labels.translation", { lang: $t("content_lang." + code) }) }}</span>
+                      <input v-model="q[code]" type="text" />
+                    </label>
                     <button type="button" class="btn btn-sm btn-light" :aria-label="$t('quick_add.remove')" @click="task.openQuestions.splice(qi, 1)">
                       <i class="pi pi-trash" aria-hidden="true"></i>
                     </button>
@@ -602,12 +663,24 @@
                       </button>
                     </div>
                     <div v-for="(w, wi) in sec.words" :key="wi" class="ai-row is-word">
-                      <input v-model="w.word" type="text" :placeholder="$t('pages.dictionary.word')" />
-                      <input v-for="code in trLangs" :key="code" v-model="w[code]" :class="{ 'is-invalid': bad('word_translations', w[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })" />
+                      <label class="ai-lf">
+                        <span>{{ $t("pages.ai_lesson.labels.group_word", { n: wi + 1 }) }}</span>
+                        <input v-model="w.word" type="text" />
+                      </label>
+                      <label v-for="code in trLangs" :key="code" class="ai-lf">
+                        <span>{{ $t("pages.dictionary.translate.word", { lang: $t("content_lang." + code) }) }}</span>
+                        <input v-model="w[code]" :class="{ 'is-invalid': bad('word_translations', w[code]) }" type="text" />
+                      </label>
                     </div>
                     <div class="ai-row is-word is-extra">
-                      <input v-model="sec.extra.word" type="text" :placeholder="$t('pages.ai_lesson.extra_word')" :aria-label="$t('pages.ai_lesson.extra_word')" />
-                      <input v-for="code in trLangs" :key="code" v-model="sec.extra[code]" :class="{ 'is-invalid': bad('word_translations', sec.extra[code]) }" type="text" :placeholder="code" :aria-label="$t('pages.dictionary.translate.word', { lang: $t('content_lang.' + code) })" />
+                      <label class="ai-lf">
+                        <span>{{ $t("pages.ai_lesson.extra_word") }}</span>
+                        <input v-model="sec.extra.word" type="text" />
+                      </label>
+                      <label v-for="code in trLangs" :key="code" class="ai-lf">
+                        <span>{{ $t("pages.dictionary.translate.word", { lang: $t("content_lang." + code) }) }}</span>
+                        <input v-model="sec.extra[code]" :class="{ 'is-invalid': bad('word_translations', sec.extra[code]) }" type="text" />
+                      </label>
                     </div>
                   </div>
                   <p class="mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.extra_hint") }}</p>
@@ -634,24 +707,30 @@
 
         <!-- Нижняя панель: всегда видна -->
         <div class="ai-plan-footer">
-          <div class="ai-plan-stats">
-            <span><i class="pi pi-clock" aria-hidden="true"></i> ≈ {{ $t("pages.ai_lesson.min", { n: estimatedMinutes }) }}</span>
-            <span class="max-sm:hidden"><i class="pi pi-book" aria-hidden="true"></i> {{ plan.words.length }}</span>
-            <span class="max-sm:hidden"><i class="pi pi-comment" aria-hidden="true"></i> {{ plan.phrases.length }}</span>
-            <span><i class="pi pi-pencil" aria-hidden="true"></i> {{ plan.tasks.length }}</span>
-            <button v-if="badTasks.length" type="button" class="ai-footer-warn" @click="goTask(badTasks[0].id)">
-              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-              {{ $t("pages.ai_lesson.issues_note", { n: badTasks.length }) }}
-            </button>
+          <!-- Строка 1: информация — статистика слева, лимит справа -->
+          <div class="ai-plan-footer-info">
+            <div class="ai-plan-stats">
+              <span><i class="pi pi-clock" aria-hidden="true"></i> ≈ {{ $t("pages.ai_lesson.min", { n: estimatedMinutes }) }}</span>
+              <span><i class="pi pi-book" aria-hidden="true"></i> {{ plan.words.length }}</span>
+              <span><i class="pi pi-comment" aria-hidden="true"></i> {{ plan.phrases.length }}</span>
+              <span><i class="pi pi-pencil" aria-hidden="true"></i> {{ plan.tasks.length }}</span>
+              <button v-if="badTasks.length" type="button" class="ai-footer-warn" @click="goTask(badTasks[0].id)">
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                {{ $t("pages.ai_lesson.issues_note", { n: badTasks.length }) }}
+              </button>
+            </div>
+            <span v-if="limitText" class="ai-limit-note" :class="{ 'is-out': limitReached }">{{ limitText }}</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="btn btn-light" :title="$t('back')" :aria-label="$t('back')" @click="step = 1">
-              <i class="pi pi-arrow-left" aria-hidden="true"></i><span class="max-sm:sr-only">{{ $t("back") }}</span>
-            </button>
-            <button type="button" class="btn btn-light" :title="$t('pages.ai_lesson.replan')" :aria-label="$t('pages.ai_lesson.replan')" @click="makePlan()">
-              <i class="pi pi-refresh" aria-hidden="true"></i>
-            </button>
-            <span v-if="limitText && !limitReached" class="ai-limit-note max-md:hidden">{{ limitText }}</span>
+          <!-- Строка 2: действия — второстепенные слева, главное справа -->
+          <div class="ai-plan-footer-actions">
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn btn-light" :title="$t('back')" @click="step = 1">
+                <i class="pi pi-arrow-left" aria-hidden="true"></i><span class="max-sm:sr-only">{{ $t("back") }}</span>
+              </button>
+              <button type="button" class="btn btn-light" :title="$t('pages.ai_lesson.replan')" @click="makePlan()">
+                <i class="pi pi-refresh" aria-hidden="true"></i><span class="max-sm:sr-only">{{ $t("pages.ai_lesson.replan") }}</span>
+              </button>
+            </div>
             <button
               type="button"
               class="btn btn-primary"

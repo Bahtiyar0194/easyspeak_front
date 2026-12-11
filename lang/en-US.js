@@ -1387,6 +1387,18 @@ export default {
             }
         },
         ai_lesson: {
+            labels: {
+                words_in_task: 'Task words — click to add or remove',
+                phrases_in_task: 'Task phrases — click to add or remove',
+                statement: 'Statement {n}',
+                translation: 'Translation · {lang}',
+                question: 'Question {n}',
+                answers: 'Answer options — mark the correct one',
+                answer: 'Answer option {n}',
+                correct_answer: 'Option {n} is correct',
+                phrase: 'Phrase {n}',
+                group_word: 'Word {n}'
+            },
             limit: {
                 left: '{left} of {total} AI lessons left this month',
                 out: 'AI lesson limit reached ({total} per month)',

@@ -1448,6 +1448,18 @@ export default {
         },
 
         ai_lesson: {
+            labels: {
+                words_in_task: 'Слова задания — нажмите, чтобы добавить или убрать',
+                phrases_in_task: 'Фразы задания — нажмите, чтобы добавить или убрать',
+                statement: 'Утверждение {n}',
+                translation: 'Перевод · {lang}',
+                question: 'Вопрос {n}',
+                answers: 'Варианты ответа — отметьте верный',
+                answer: 'Вариант ответа {n}',
+                correct_answer: 'Вариант {n} верный',
+                phrase: 'Фраза {n}',
+                group_word: 'Слово {n}'
+            },
             limit: {
                 left: 'Осталось {left} из {total} уроков с ИИ в этом месяце',
                 out: 'Лимит уроков с ИИ исчерпан ({total} в месяц)',

@@ -1447,6 +1447,18 @@ export default {
         },
 
         ai_lesson: {
+            labels: {
+                words_in_task: 'Тапсырма сөздері — қосу не алып тастау үшін басыңыз',
+                phrases_in_task: 'Тапсырма сөйлемдері — қосу не алып тастау үшін басыңыз',
+                statement: 'Тұжырым {n}',
+                translation: 'Аударма · {lang}',
+                question: 'Сұрақ {n}',
+                answers: 'Жауап нұсқалары — дұрысын белгілеңіз',
+                answer: 'Жауап нұсқасы {n}',
+                correct_answer: '{n}-нұсқа дұрыс',
+                phrase: 'Сөйлем {n}',
+                group_word: 'Сөз {n}'
+            },
             limit: {
                 left: 'Осы айда {total} ЖИ сабағының {left} қалды',
                 out: 'ЖИ сабақтарының лимиті таусылды (айына {total})',

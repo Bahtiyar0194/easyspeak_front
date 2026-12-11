@@ -1387,6 +1387,18 @@ export default {
             }
         },
         ai_lesson: {
+            labels: {
+                words_in_task: 'Тапшырманын сөздөрү — кошуу же алып салуу үчүн басыңыз',
+                phrases_in_task: 'Тапшырманын фразалары — кошуу же алып салуу үчүн басыңыз',
+                statement: 'Ырастоо {n}',
+                translation: 'Котормо · {lang}',
+                question: 'Суроо {n}',
+                answers: 'Жооп варианттары — туурасын белгилеңиз',
+                answer: 'Жооп варианты {n}',
+                correct_answer: '{n}-вариант туура',
+                phrase: 'Фраза {n}',
+                group_word: 'Сөз {n}'
+            },
             limit: {
                 left: 'Бул айда {total} ЖИ сабагынан {left} калды',
                 out: 'ЖИ сабактарынын лимити бүттү (айына {total})',

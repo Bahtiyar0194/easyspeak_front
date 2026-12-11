@@ -6015,6 +6015,47 @@ a:focus-visible > .cover-card{
   flex: 1.4 1 9rem;
 }
 
+/* Поле с подписью над ним (редакторы плана урока с ИИ) */
+.ai-row:has(> .ai-lf){
+  @apply items-end;
+}
+
+.ai-row > .ai-lf{
+  flex: 1 1 8rem;
+}
+
+.ai-row > .ai-lf:first-child{
+  flex: 2 1 12rem;
+}
+
+.ai-row.is-word > .ai-lf:first-child{
+  flex: 1.4 1 9rem;
+}
+
+.ai-lf{
+  @apply flex min-w-0 flex-col gap-1;
+}
+
+.ai-lf > span,
+.ai-lf-caption{
+  @apply text-xs text-inactive leading-tight;
+}
+
+.ai-lf-caption{
+  @apply mb-1.5;
+}
+
+.ai-lf > input,
+.ai-lf > select{
+  @apply w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-sm bg-transparent;
+  border-color: var(--cell-border);
+}
+
+.ai-row.is-extra .ai-lf > input{
+  border-color: rgb(239 68 68 / 0.45);
+  background: rgb(239 68 68 / 0.05);
+}
+
 .ai-task{
   @apply rounded-xl border p-3;
   border-color: var(--surface-border);
@@ -6278,10 +6319,25 @@ a:focus-visible > .cover-card{
 
 /* Нижняя панель плана: прилипает к низу окна */
 .ai-plan-footer{
-  @apply sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 border-t bg-active py-3;
+  @apply sticky bottom-2 z-10 flex flex-col gap-3 rounded-2xl border bg-active px-4 py-3 shadow-lg;
   border-color: var(--surface-border);
-  margin-bottom: calc(var(--hover-bleed) * -1);
-  padding-bottom: calc(0.75rem + var(--hover-bleed));
+}
+
+.ai-plan-footer-info{
+  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b pb-3;
+  border-color: var(--surface-border);
+}
+
+.ai-plan-footer-info .ai-limit-note{
+  @apply text-xs;
+}
+
+.ai-plan-footer-actions{
+  @apply flex items-center justify-between gap-2;
+}
+
+@media (max-width: 640px){
+  .ai-plan-footer{ @apply px-3; }
 }
 
 .ai-plan-stats{
