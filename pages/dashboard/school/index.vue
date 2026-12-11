@@ -99,6 +99,49 @@
           </div>
         </section>
 
+        <!-- ИИ в этом месяце: лимит уроков с ИИ по тарифу и запросы по функциям -->
+        <section v-if="school.ai_usage" class="col-span-12 lg:col-span-6 school-card">
+          <div class="school-card-head">
+            <span class="school-card-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+            <h4 class="mb-0">{{ $t("ai_usage.school_title") }}</h4>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <span class="text-inactive">{{ $t("ai_usage.lessons") }}</span>
+              <b class="tabular-nums" :class="aiLessons.left <= 0 ? 'text-danger' : 'text-active'">
+                {{ $t("ai_usage.used_of", { used: aiLessons.used, total: aiLessons.total }) }}
+              </b>
+            </div>
+            <div
+              class="school-progress ai"
+              role="progressbar"
+              :aria-valuenow="aiLessons.used"
+              aria-valuemin="0"
+              :aria-valuemax="aiLessons.total"
+              :aria-label="$t('ai_usage.lessons')"
+            >
+              <div :style="{ width: aiLessons.percent + '%' }" :class="{ out: aiLessons.left <= 0 }"></div>
+            </div>
+            <span class="text-xs text-inactive">{{ $t("ai_usage.resets", { date: aiLessons.resetsAt }) }}</span>
+          </div>
+
+          <p v-if="aiLessons.left <= 0" class="mb-0 text-sm text-danger">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            {{ $t("ai_usage.limit_reached_hint") }}
+          </p>
+
+          <div v-if="aiFeatures.length" class="flex flex-col gap-1">
+            <span class="text-sm text-inactive">{{ $t("ai_usage.requests", { n: school.ai_usage.requests }) }}</span>
+            <ul class="ai-usage-features">
+              <li v-for="item in aiFeatures" :key="item.feature">
+                <span>{{ $t("ai_usage.features." + item.feature) }}</span>
+                <b class="tabular-nums">{{ item.count }}</b>
+              </li>
+            </ul>
+          </div>
+        </section>
+
         <!-- Неоплаченный счёт -->
         <section v-if="school.invoice" class="col-span-12 lg:col-span-6 school-card invoice">
           <div class="school-card-head">
@@ -501,6 +544,27 @@ const formatDate = (value) =>
 
 const formatMoney = (value) =>
   Number(value || 0).toLocaleString(dateLocale.value, { minimumFractionDigits: 2 });
+
+// ===== ИИ в этом месяце (school.ai_usage от CheckSubdomain) =====
+const aiLessons = computed(() => {
+  const l = school.value?.ai_usage?.lessons || { used: 0, total: 0, left: 0 };
+  return {
+    used: l.used,
+    total: l.total,
+    left: l.left,
+    percent: l.total ? Math.min(100, Math.round((l.used / l.total) * 100)) : 100,
+    resetsAt: l.resets_at
+      ? new Date(l.resets_at + "T00:00:00").toLocaleDateString(dateLocale.value, { day: "numeric", month: "long" })
+      : "—",
+  };
+});
+
+// Запросы по функциям — от частых к редким
+const aiFeatures = computed(() =>
+  Object.entries(school.value?.ai_usage?.features || {})
+    .map(([feature, count]) => ({ feature, count: Number(count) }))
+    .sort((a, b) => b.count - a.count),
+);
 
 // Состояние подписки: активна / скоро закончится (7 дней и меньше) / истекла
 const DAY = 24 * 60 * 60 * 1000;

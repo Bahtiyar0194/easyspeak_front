@@ -395,6 +395,8 @@ export default {
             voice: 'Ovoz',
             choose_a_voice: 'Ovozni tanlang',
             voice_required: 'Ovozlashtirish uchun ovozni tanlang',
+            listen_voice: 'Ovozni tinglash',
+            stop_voice: 'To‘xtatish',
             voice_groups: {
                 native: 'Kurs tilining tashuvchilari',
                 speaks: 'Kurs tilida gapiradi',
@@ -917,6 +919,9 @@ export default {
         }
     },
     pages: {
+        'ai-usage': {
+            title: 'AI xarajatlari'
+        },
         settings: {
             title: 'Maktab sozlamalari',
             subtitle: 'Platforma kurslari va maktabingiz kabinetining dizayni.',
@@ -1382,6 +1387,11 @@ export default {
             }
         },
         ai_lesson: {
+            limit: {
+                left: 'Bu oy {total} ta AI darsdan {left} tasi qoldi',
+                out: 'AI darslar limiti tugadi (oyiga {total})',
+                reached: 'Bu oy uchun AI darslar limiti tugadi. U {date} yangilanadi. Ko‘proq dars yaratish uchun yuqoriroq tarifga o‘ting.'
+            },
             title: 'AI yordamida dars',
             course_language: 'Kurs tili',
             steps: {
@@ -2669,6 +2679,46 @@ export default {
         },
         files: {
             title: 'Fayllar kutubxonasi'
+        }
+    },
+    ai_usage: {
+        title: 'AI xarajatlari',
+        school_title: 'Bu oy AI',
+        lessons: 'AI darslar',
+        used_of: '{total} dan {used}',
+        resets: 'Limit {date} yangilanadi',
+        limit_reached_hint: 'Limit tugadi. Ko‘proq AI dars yaratish uchun yuqoriroq tarifga o‘ting.',
+        requests: 'AI so‘rovlari: {n}',
+        month: 'Oy',
+        total_cost: 'Oylik xarajat',
+        total_lessons: 'AI darslar',
+        total_requests: 'AI so‘rovlari',
+        by_school: 'Maktablar bo‘yicha',
+        by_feature: 'Funksiyalar bo‘yicha',
+        school: 'Maktab',
+        requests_col: 'So‘rovlar',
+        cost: 'Xarajat',
+        platform: 'Platforma (EasySpeak kurslari)',
+        empty: 'Bu oy xarajat yo‘q.',
+        prices_note: 'Summalar taxminiy: serverdagi config/ai_usage.php narxlari bo‘yicha hisoblanadi. Aniq summalar — OpenAI, ElevenLabs va Google kabinetlarida.',
+        features: {
+            ai_lesson_plan: 'Dars rejasi',
+            ai_lesson_regenerate: '«Boshqa variant»',
+            ai_lesson_topics: 'Mavzu takliflari',
+            ai_lesson_create: 'Dars yaratish',
+            ai_lesson_images: 'Dars rasmlari',
+            ai_lesson_audio: 'Darslarni ovozlashtirish',
+            tts: 'So‘z va iboralarni ovozlashtirish',
+            word_image: 'So‘z rasmlari',
+            translate: 'Avtotarjima',
+            course_translate: 'Kursni tarjima qilish',
+            speaky: 'Speaky',
+            speaky_audio: 'Speaky ovozi',
+            material_chat: 'Material bo‘yicha chat',
+            material_chat_audio: 'Material chatini ovozlashtirish',
+            speech_to_text: 'Nutqni aniqlash',
+            answer_check: 'Javoblarni tekshirish',
+            other: 'Boshqa'
         }
     }
 }

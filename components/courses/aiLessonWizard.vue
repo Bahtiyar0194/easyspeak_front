@@ -196,11 +196,15 @@
           </div>
         </div>
 
-        <div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="submit" class="btn btn-primary" :disabled="!canPlan">
             <i class="bi bi-stars" aria-hidden="true"></i>
             {{ $t("pages.ai_lesson.make_plan") }}
           </button>
+          <!-- Лимит уроков с ИИ по тарифу школы — видно до составления плана -->
+          <span v-if="limitText" class="ai-limit-note" :class="{ 'is-out': limitReached }">
+            <i class="pi pi-chart-bar" aria-hidden="true"></i>{{ limitText }}
+          </span>
         </div>
       </form>
 
@@ -623,6 +627,11 @@
           <span>{{ missing.map((m) => $t(`pages.ai_lesson.missing.${m}`)).join(" · ") }}</span>
         </div>
 
+        <div v-if="limitReached" class="form-error" role="alert">
+          <i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>
+          <span>{{ $t("pages.ai_lesson.limit.reached", { date: limitResetDate }) }}</span>
+        </div>
+
         <!-- Нижняя панель: всегда видна -->
         <div class="ai-plan-footer">
           <div class="ai-plan-stats">
@@ -642,7 +651,14 @@
             <button type="button" class="btn btn-light" :title="$t('pages.ai_lesson.replan')" :aria-label="$t('pages.ai_lesson.replan')" @click="makePlan()">
               <i class="pi pi-refresh" aria-hidden="true"></i>
             </button>
-            <button type="button" class="btn btn-primary" @click="generate()">
+            <span v-if="limitText && !limitReached" class="ai-limit-note max-md:hidden">{{ limitText }}</span>
+            <button
+              type="button"
+              class="btn btn-primary"
+              :disabled="limitReached"
+              :title="limitReached ? $t('pages.ai_lesson.limit.reached', { date: limitResetDate }) : undefined"
+              @click="generate()"
+            >
               <i class="pi pi-check" aria-hidden="true"></i>{{ $t("pages.ai_lesson.create") }}
             </button>
           </div>
@@ -724,7 +740,7 @@ const props = defineProps({
 const emit = defineEmits(["close", "created"]);
 
 const { $axiosPlugin } = useNuxtApp();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
 const stepItems = computed(() =>
@@ -738,6 +754,24 @@ const errors = ref({});
 const missing = ref([]);
 
 const options = ref(null);
+
+// ===== Лимит уроков с ИИ в месяц (тариф школы; курсы платформы — без лимита) =====
+const limit = computed(() => options.value?.limit || null);
+const limitReached = computed(() => !!limit.value && !limit.value.unlimited && limit.value.left <= 0);
+const limitResetDate = computed(() =>
+  limit.value?.resets_at
+    ? new Date(limit.value.resets_at + "T00:00:00").toLocaleDateString(intlLocale(locale.value), {
+        day: "numeric",
+        month: "long",
+      })
+    : "",
+);
+const limitText = computed(() => {
+  if (!limit.value || limit.value.unlimited) return "";
+  return limitReached.value
+    ? t("pages.ai_lesson.limit.out", { total: limit.value.total })
+    : t("pages.ai_lesson.limit.left", { left: limit.value.left, total: limit.value.total });
+});
 
 // Задания, которым нужны картинки к словам
 const IMAGE_TASKS = ["match_words_by_pictures"];
@@ -1250,7 +1284,15 @@ const generate = async () => {
     status.value = { status: "pending", progress: 0, total: data.total };
     step.value = 3;
     poll(data.uuid, 600);
+    // Урок засчитан в лимит месяца
+    if (limit.value && !limit.value.unlimited) {
+      limit.value.used++;
+      limit.value.left = Math.max(0, limit.value.left - 1);
+    }
   } catch (err) {
+    if (err.response?.status === 429 && err.response.data?.limit) {
+      options.value.limit = err.response.data.limit;
+    }
     if (err.response?.status === 422) {
       missing.value = err.response.data.missing || [];
       if (missing.value.length) showMissing();

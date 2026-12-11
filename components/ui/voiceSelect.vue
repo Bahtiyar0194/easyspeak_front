@@ -1,6 +1,7 @@
 <template>
   <div class="flex flex-col gap-1">
-    <div class="form-group-border select active label-active">
+    <div class="voice-select-row">
+    <div class="form-group-border select active label-active flex-1 min-w-0">
       <i class="pi pi-microphone"></i>
       <select
         :value="props.modelValue"
@@ -32,6 +33,20 @@
       <label :class="{ 'label-error': props.invalid }">{{ $t("file.audio.voice") }}</label>
     </div>
 
+      <!-- Образец звучания выбранного голоса (preview от ElevenLabs) -->
+      <button
+        type="button"
+        class="btn btn-light voice-preview-btn"
+        :disabled="!previewUrl"
+        :aria-label="playing ? $t('file.audio.stop_voice') : $t('file.audio.listen_voice')"
+        :title="playing ? $t('file.audio.stop_voice') : $t('file.audio.listen_voice')"
+        :aria-pressed="playing"
+        @click="togglePreview"
+      >
+        <i class="pi" :class="playing ? 'pi-stop-circle' : 'pi-volume-up'" aria-hidden="true"></i>
+      </button>
+    </div>
+
     <p v-if="failed" class="mb-0 text-sm text-danger flex flex-wrap items-center gap-2">
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ $t("file.voices_failed") }}
@@ -46,6 +61,9 @@
 // Списки голосов по языку — один запрос на язык для всего приложения
 // (на странице словаря полей с озвучкой бывает много)
 const voiceRequests = new Map();
+// Один плеер образцов на приложение: новый образец останавливает прежний
+let previewAudio = null;
+let previewOwner = null;
 </script>
 
 <script setup>
@@ -101,6 +119,46 @@ const load = async (force = false) => {
   }
 };
 
+// ===== Прослушивание образца =====
+const playing = ref(false);
+const owner = Symbol("voiceSelect");
+const previewUrl = computed(
+  () => voices.value.find((v) => v.voice_id === props.modelValue)?.preview_url || "",
+);
+
+const stopPreview = () => {
+  if (previewOwner === owner && previewAudio) {
+    previewAudio.pause();
+    previewAudio = null;
+    previewOwner = null;
+  }
+  playing.value = false;
+};
+
+const togglePreview = () => {
+  if (playing.value) return stopPreview();
+  if (!previewUrl.value) return;
+  if (previewAudio) {
+    previewAudio.pause();
+    previewAudio.dispatchEvent(new Event("ended")); // чужой компонент сбросит кнопку
+  }
+  const audio = new Audio(previewUrl.value);
+  previewAudio = audio;
+  previewOwner = owner;
+  playing.value = true;
+  audio.addEventListener("ended", () => {
+    if (previewAudio === audio) {
+      previewAudio = null;
+      previewOwner = null;
+    }
+    playing.value = false;
+  });
+  audio.play().catch(() => stopPreview());
+};
+
+// Сменили голос — играющий образец прежнего голоса останавливаем
+watch(() => props.modelValue, stopPreview);
 watch(() => props.lang, () => load());
 onMounted(() => load());
+onBeforeUnmount(stopPreview);
 </script>

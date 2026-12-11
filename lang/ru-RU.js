@@ -413,6 +413,8 @@ export default {
             voice: "Голос",
             choose_a_voice: "Выберите голос",
             voice_required: "Выберите голос для озвучки",
+            listen_voice: "Прослушать голос",
+            stop_voice: "Остановить",
             voice_groups: {
                 native: "Носители языка курса",
                 speaks: "Говорят на языке курса",
@@ -964,6 +966,9 @@ export default {
     },
 
     pages: {
+        'ai-usage': {
+            title: 'Расходы на ИИ'
+        },
         settings: {
             title: 'Настройки школы',
             subtitle: 'Курсы платформы и оформление кабинета вашей школы.',
@@ -1443,6 +1448,11 @@ export default {
         },
 
         ai_lesson: {
+            limit: {
+                left: 'Осталось {left} из {total} уроков с ИИ в этом месяце',
+                out: 'Лимит уроков с ИИ исчерпан ({total} в месяц)',
+                reached: 'Лимит уроков с ИИ на этот месяц исчерпан. Он обновится {date}. Чтобы создавать больше уроков, перейдите на тариф выше.'
+            },
             title: 'Урок с помощью ИИ',
             course_language: 'Язык курса',
             steps: { brief: 'Бриф', plan: 'План урока', create: 'Создание' },
@@ -1463,7 +1473,7 @@ export default {
             task_types: 'Какие задания включить',
             type_not_for_language: 'Не подходит языку курса',
             make_plan: 'Составить план',
-            planning: 'ИИ составляет план урока, это займёт до 30 секунд…',
+            planning: 'ИИ составляет план урока, это займёт до 30 секунд',
             plan_hint: 'Это черновик плана: поправьте, удалите лишнее или добавьте своё. В базу пока ничего не записано.',
             words_n: 'слов: {n}',
             phrases_n: 'фраз: {n}',
@@ -2767,6 +2777,46 @@ export default {
 
         files: {
             title: 'Файловая библиотека'
+        }
+    },
+    ai_usage: {
+        title: 'Расходы на ИИ',
+        school_title: 'ИИ в этом месяце',
+        lessons: 'Уроки с ИИ',
+        used_of: '{used} из {total}',
+        resets: 'Лимит обновится {date}',
+        limit_reached_hint: 'Лимит исчерпан. Чтобы создавать больше уроков с ИИ, перейдите на тариф выше.',
+        requests: 'Запросов к ИИ: {n}',
+        month: 'Месяц',
+        total_cost: 'Расход за месяц',
+        total_lessons: 'Уроков с ИИ',
+        total_requests: 'Запросов к ИИ',
+        by_school: 'По школам',
+        by_feature: 'По функциям',
+        school: 'Школа',
+        requests_col: 'Запросы',
+        cost: 'Расход',
+        platform: 'Платформа (курсы EasySpeak)',
+        empty: 'За этот месяц расходов нет.',
+        prices_note: 'Суммы примерные: считаются по ценам из config/ai_usage.php на сервере. Точные суммы — в кабинетах OpenAI, ElevenLabs и Google.',
+        features: {
+            ai_lesson_plan: 'План урока',
+            ai_lesson_regenerate: '«Другой вариант»',
+            ai_lesson_topics: 'Подсказки тем',
+            ai_lesson_create: 'Создание урока',
+            ai_lesson_images: 'Картинки к урокам',
+            ai_lesson_audio: 'Озвучка уроков',
+            tts: 'Озвучка слов и фраз',
+            word_image: 'Картинки к словам',
+            translate: 'Автоперевод',
+            course_translate: 'Перевод курса',
+            speaky: 'Speaky',
+            speaky_audio: 'Голос Speaky',
+            material_chat: 'Чат по материалу',
+            material_chat_audio: 'Озвучка чата по материалу',
+            speech_to_text: 'Распознавание речи',
+            answer_check: 'Проверка ответов',
+            other: 'Другое'
         }
     }
 }

@@ -395,6 +395,8 @@ export default {
             voice: 'Добуш',
             choose_a_voice: 'Добушту тандаңыз',
             voice_required: 'Үн берүү үчүн добушту тандаңыз',
+            listen_voice: 'Добушту угуу',
+            stop_voice: 'Токтотуу',
             voice_groups: {
                 native: 'Курс тилинин ээлери',
                 speaks: 'Курс тилинде сүйлөйт',
@@ -917,6 +919,9 @@ export default {
         }
     },
     pages: {
+        'ai-usage': {
+            title: 'ЖИ чыгымдары'
+        },
         settings: {
             title: 'Мектептин жөндөөлөрү',
             subtitle: 'Платформанын курстары жана сиздин мектебиңиздин кабинетинин жасалгасы.',
@@ -1382,6 +1387,11 @@ export default {
             }
         },
         ai_lesson: {
+            limit: {
+                left: 'Бул айда {total} ЖИ сабагынан {left} калды',
+                out: 'ЖИ сабактарынын лимити бүттү (айына {total})',
+                reached: 'Бул айга ЖИ сабактарынын лимити бүттү. Ал {date} жаңыланат. Көбүрөөк сабак түзүү үчүн жогорку тарифке өтүңүз.'
+            },
             title: 'ЖИ жардамы менен сабак',
             course_language: 'Курстун тили',
             steps: {
@@ -1406,7 +1416,7 @@ export default {
             task_types: 'Кайсы тапшырмаларды кошуу керек',
             type_not_for_language: 'Курстун тилине туура келбейт',
             make_plan: 'План түзүү',
-            planning: 'ЖИ сабактын планын түзүп жатат, бул 30 секундга чейин созулушу мүмкүн…',
+            planning: 'ЖИ сабактын планын түзүп жатат, бул 30 секундга чейин созулушу мүмкүн',
             plan_hint: 'Бул пландын каралама варианты: оңдоңуз, ашыгын өчүрүңүз же өзүңүздүкүн кошуңуз. Азырынча базага эч нерсе жазылган жок.',
             words_n: 'сөздөр: {n}',
             phrases_n: 'сөз айкаштары: {n}',
@@ -2669,6 +2679,46 @@ export default {
         },
         files: {
             title: 'Файлдар китепканасы'
+        }
+    },
+    ai_usage: {
+        title: 'ЖИ чыгымдары',
+        school_title: 'Бул айдагы ЖИ',
+        lessons: 'ЖИ сабактары',
+        used_of: '{total} ичинен {used}',
+        resets: 'Лимит {date} жаңыланат',
+        limit_reached_hint: 'Лимит бүттү. Көбүрөөк ЖИ сабагын түзүү үчүн жогорку тарифке өтүңүз.',
+        requests: 'ЖИ суроолору: {n}',
+        month: 'Ай',
+        total_cost: 'Айлык чыгым',
+        total_lessons: 'ЖИ сабактары',
+        total_requests: 'ЖИ суроолору',
+        by_school: 'Мектептер боюнча',
+        by_feature: 'Функциялар боюнча',
+        school: 'Мектеп',
+        requests_col: 'Суроолор',
+        cost: 'Чыгым',
+        platform: 'Платформа (EasySpeak курстары)',
+        empty: 'Бул айда чыгым жок.',
+        prices_note: 'Суммалар болжолдуу: сервердеги config/ai_usage.php баалары менен эсептелет. Так суммалар — OpenAI, ElevenLabs жана Google кабинеттеринде.',
+        features: {
+            ai_lesson_plan: 'Сабактын планы',
+            ai_lesson_regenerate: '«Башка вариант»',
+            ai_lesson_topics: 'Тема сунуштары',
+            ai_lesson_create: 'Сабак түзүү',
+            ai_lesson_images: 'Сабак сүрөттөрү',
+            ai_lesson_audio: 'Сабактарды үн менен берүү',
+            tts: 'Сөздөрдү жана фразаларды үн менен берүү',
+            word_image: 'Сөз сүрөттөрү',
+            translate: 'Автокотормо',
+            course_translate: 'Курсту которуу',
+            speaky: 'Speaky',
+            speaky_audio: 'Speaky үнү',
+            material_chat: 'Материал боюнча чат',
+            material_chat_audio: 'Материал чатын үн менен берүү',
+            speech_to_text: 'Сүйлөөнү таануу',
+            answer_check: 'Жоопторду текшерүү',
+            other: 'Башка'
         }
     }
 }

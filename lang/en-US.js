@@ -395,6 +395,8 @@ export default {
             voice: 'Voice',
             choose_a_voice: 'Choose a voice',
             voice_required: 'Choose a voice for the audio',
+            listen_voice: 'Listen to the voice',
+            stop_voice: 'Stop',
             voice_groups: {
                 native: 'Native speakers of the course language',
                 speaks: 'Speak the course language',
@@ -917,6 +919,9 @@ export default {
         }
     },
     pages: {
+        'ai-usage': {
+            title: 'AI costs'
+        },
         settings: {
             title: 'School settings',
             subtitle: 'Platform courses and your school\'s workspace design.',
@@ -1382,6 +1387,11 @@ export default {
             }
         },
         ai_lesson: {
+            limit: {
+                left: '{left} of {total} AI lessons left this month',
+                out: 'AI lesson limit reached ({total} per month)',
+                reached: 'The AI lesson limit for this month has been reached. It resets on {date}. Upgrade your plan to create more lessons.'
+            },
             title: 'Lesson with AI',
             course_language: 'Course language',
             steps: {
@@ -1406,7 +1416,7 @@ export default {
             task_types: 'Which tasks to include',
             type_not_for_language: 'Not suitable for the course language',
             make_plan: 'Create plan',
-            planning: 'AI is creating the lesson plan, this may take up to 30 seconds…',
+            planning: 'AI is creating the lesson plan, this may take up to 30 seconds',
             plan_hint: 'This is a draft plan: edit it, remove anything unnecessary, or add your own. Nothing has been saved yet.',
             words_n: 'words: {n}',
             phrases_n: 'phrases: {n}',
@@ -2669,6 +2679,46 @@ export default {
         },
         files: {
             title: 'File library'
+        }
+    },
+    ai_usage: {
+        title: 'AI costs',
+        school_title: 'AI this month',
+        lessons: 'AI lessons',
+        used_of: '{used} of {total}',
+        resets: 'The limit resets on {date}',
+        limit_reached_hint: 'The limit has been reached. Upgrade your plan to create more AI lessons.',
+        requests: 'AI requests: {n}',
+        month: 'Month',
+        total_cost: 'Cost this month',
+        total_lessons: 'AI lessons',
+        total_requests: 'AI requests',
+        by_school: 'By school',
+        by_feature: 'By feature',
+        school: 'School',
+        requests_col: 'Requests',
+        cost: 'Cost',
+        platform: 'Platform (EasySpeak courses)',
+        empty: 'No costs this month.',
+        prices_note: 'Amounts are approximate: calculated with the prices in config/ai_usage.php on the server. Exact amounts are in the OpenAI, ElevenLabs and Google dashboards.',
+        features: {
+            ai_lesson_plan: 'Lesson plan',
+            ai_lesson_regenerate: '“Another version”',
+            ai_lesson_topics: 'Topic suggestions',
+            ai_lesson_create: 'Lesson creation',
+            ai_lesson_images: 'Lesson images',
+            ai_lesson_audio: 'Lesson audio',
+            tts: 'Word and phrase audio',
+            word_image: 'Word images',
+            translate: 'Auto-translation',
+            course_translate: 'Course translation',
+            speaky: 'Speaky',
+            speaky_audio: 'Speaky voice',
+            material_chat: 'Material chat',
+            material_chat_audio: 'Material chat audio',
+            speech_to_text: 'Speech recognition',
+            answer_check: 'Answer checking',
+            other: 'Other'
         }
     }
 }

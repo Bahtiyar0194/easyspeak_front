@@ -950,6 +950,15 @@ select optgroup option {
   @apply text-active font-normal;
 }
 
+/* Выбор голоса с кнопкой прослушивания (components/ui/voiceSelect.vue) */
+.voice-select-row{
+  @apply flex items-stretch gap-2;
+}
+
+.voice-preview-btn{
+  @apply shrink-0 w-12 p-0 text-lg rounded-xl;
+}
+
 select.error:has(option:checked:disabled) {
   @apply !text-red-500;
 }
@@ -6296,6 +6305,15 @@ a:focus-visible > .cover-card{
   color: inherit !important;
 }
 
+/* Лимит уроков с ИИ в мастере: «Осталось 14 из 20 уроков в этом месяце» */
+.ai-limit-note{
+  @apply inline-flex items-center gap-1.5 text-sm text-inactive;
+}
+
+.ai-limit-note.is-out{
+  @apply text-danger font-medium;
+}
+
 /* Создание: этапы */
 .ai-queued{
   @apply flex max-w-sm items-center gap-2 rounded-lg px-3 py-2 text-sm text-left;
@@ -7775,6 +7793,38 @@ a:focus-visible > .cover-card{
 .school-progress > div{
   @apply h-full rounded-full transition-[width] duration-500;
   background-color: rgb(var(--accent));
+}
+
+/* Лимит уроков с ИИ: заполняется по мере расхода, исчерпан — красный */
+.school-progress.ai > div{
+  background-color: rgb(var(--corp));
+}
+
+.school-progress.ai > div.out{
+  @apply bg-danger;
+}
+
+/* Запросы ИИ по функциям (карточка «ИИ в этом месяце») */
+.ai-usage-features{
+  @apply flex flex-col gap-1 list-none p-0 m-0 text-sm;
+}
+
+.ai-usage-features li{
+  @apply flex items-center justify-between gap-3 py-1 border-b;
+  border-color: var(--surface-border);
+}
+
+.ai-usage-features li:last-child{
+  @apply border-b-0;
+}
+
+/* Расходы на ИИ по функциям (pages/dashboard/ai-usage) */
+.ai-feature-bars{
+  @apply flex flex-col gap-3 list-none p-0 m-0;
+}
+
+.ai-feature-bars li{
+  @apply flex flex-col gap-1.5;
 }
 
 /* Реквизиты: подпись слева, значение справа (на телефоне — друг под другом) */

@@ -336,6 +336,14 @@ watch(
         is_show: schoolStore.isAiSchoolDomain === false,
         roles: [1],
       },
+      // Расходы на ИИ по школам и функциям — только суперадмин
+      {
+        title: "ai_usage.title",
+        icon: "bi bi-stars",
+        link: "/dashboard/ai-usage",
+        is_show: schoolStore.isAiSchoolDomain === false,
+        roles: [1],
+      },
     ];
   },
   { immediate: true }, // сразу при монтировании если данные уже есть
