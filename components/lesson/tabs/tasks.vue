@@ -3,7 +3,12 @@
     <template v-if="props.canEdit">
       <div class="col-span-12">
         <div class="btn-wrap">
-          <client-only>
+          <!-- Можно с ИИ: одна кнопка, выбор «вручную / с ИИ» — в окне -->
+          <button v-if="canUseAi" type="button" class="btn btn-primary" @click="openAddTask()">
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            {{ $t("pages.tasks.add_a_task") }}
+          </button>
+          <client-only v-else>
             <dropdownMenu :dropdownArrow="false" :position="'left'">
               <template v-slot:btn_content>
                 <button type="button" class="btn btn-primary">
@@ -345,6 +350,64 @@
       </taskResultChart>
     </template>
   </modal>
+  <!-- Добавить задание: вручную (выбор типа) или с ИИ -->
+  <modal
+    v-if="canUseAi"
+    :show="addTaskVisible"
+    :onClose="() => (addTaskVisible = false)"
+    :className="'modal-xl'"
+    :closeOnClickSelf="true"
+  >
+    <template v-slot:header_content>
+      <h4>{{ addTaskStep === "types" ? $t("pages.tasks.choose_task_type") : $t("pages.tasks.add_a_task") }}</h4>
+    </template>
+    <template v-slot:body_content>
+      <div v-if="addTaskStep === 'mode'" class="grid sm:grid-cols-2 gap-3 mt-2">
+        <button type="button" class="choice-card text-left" @click="addTaskStep = 'types'">
+          <span class="account-type-icon" aria-hidden="true"><i class="pi pi-pencil"></i></span>
+          <span class="flex flex-col gap-0.5">
+            <b>{{ $t("pages.ai_lesson.mode.manual") }}</b>
+            <span class="text-xs text-inactive">{{ $t("pages.tasks.mode.manual_text") }}</span>
+          </span>
+        </button>
+        <button type="button" class="choice-card text-left" @click="openAiTasks()">
+          <span class="account-type-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+          <span class="flex flex-col gap-0.5">
+            <b>{{ $t("pages.ai_lesson.mode.ai") }}</b>
+            <span class="text-xs text-inactive">{{ $t("pages.tasks.mode.ai_text") }}</span>
+          </span>
+        </button>
+      </div>
+      <template v-else>
+        <div class="task-type-grid mt-2">
+          <button
+            v-for="(task_type, index) in taskAttributes.all_task_types"
+            :key="index"
+            type="button"
+            class="task-type-item"
+            @click="openManualTask(task_type)"
+          >
+            <span class="task-icon" :style="{ '--tone': TYPE_TONES[index % TYPE_TONES.length] }" aria-hidden="true"><i :class="task_type.icon"></i></span>
+            <span>{{ task_type.task_type_name }}</span>
+          </button>
+        </div>
+        <div class="btn-wrap mt-4">
+          <button type="button" class="btn btn-light" @click="addTaskStep = 'mode'">
+            <i class="pi pi-arrow-left" aria-hidden="true"></i>{{ $t("back") }}
+          </button>
+        </div>
+      </template>
+    </template>
+  </modal>
+
+  <aiLessonWizard
+    v-if="canUseAi"
+    :show="aiTasksVisible"
+    :sectionId="route.params.section"
+    :lessonId="props.lesson_id"
+    @close="aiTasksVisible = false"
+    @created="getLessonTasks()"
+  />
   <copyToCourseModal
     v-if="copyTaskItem"
     :show="copyTaskModalIsVisible"
@@ -370,6 +433,7 @@ import { useConfirm } from "~/composables/useConfirm";
 import { useNotify } from "~/composables/useNotify";
 import taskSkeleton from "../components/tasks/taskSkeleton.vue";
 import copyToCourseModal from "../../courses/copyToCourseModal.vue";
+import aiLessonWizard from "../../courses/aiLessonWizard.vue";
 import {
   loadTaskComponent,
   prefetchTaskComponent,
@@ -427,6 +491,45 @@ const copyAuthUser = useSanctumUser();
 const canCopy = computed(() => [1, 2, 7].includes(Number(copyAuthUser.value?.current_role_id)));
 const copyTaskItem = ref(null);
 const copyTaskModalIsVisible = ref(false);
+// Задания с ИИ — владельцу школы и методисту (суперадмину — для курсов платформы),
+// как «Урок с ИИ» в разделе; тест из файла — без них
+const route = useRoute();
+const aiTasksVisible = ref(false);
+const canUseAi = computed(
+  () =>
+    props.canEdit &&
+    props.lessonData?.lesson_type_slug !== "file_test" &&
+    (copyAuthUser.value?.roles || []).some((r) =>
+      ["school_owner", "methodist", "super_admin"].includes(r.role_type_slug),
+    ),
+);
+// Цвета иконок типов заданий (RGB): у соседних плиток разные
+const TYPE_TONES = [
+  "59 130 246", // синий
+  "139 92 246", // фиолетовый
+  "16 185 129", // изумрудный
+  "245 158 11", // янтарный
+  "236 72 153", // розовый
+  "6 182 212", // бирюзовый
+  "249 115 22", // оранжевый
+  "99 102 241", // индиго
+  "132 204 22", // лаймовый
+  "239 68 68", // красный
+];
+const addTaskVisible = ref(false);
+const addTaskStep = ref("mode"); // mode — вручную / с ИИ, types — тип задания
+const openAddTask = () => {
+  addTaskStep.value = "mode";
+  addTaskVisible.value = true;
+};
+const openManualTask = (taskType) => {
+  addTaskVisible.value = false;
+  openTaskModal(taskType.task_type_component, "create", { lesson_id: props.lesson_id });
+};
+const openAiTasks = () => {
+  addTaskVisible.value = false;
+  aiTasksVisible.value = true;
+};
 const openCopyTask = (taskItem) => {
   copyTaskItem.value = taskItem;
   copyTaskModalIsVisible.value = true;

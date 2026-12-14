@@ -1387,6 +1387,24 @@ export default {
             }
         },
         ai_lesson: {
+            tasks_title: 'AI tasks',
+            for_lesson: 'Lesson',
+            tasks_wish: 'Wishes for the tasks (optional)',
+            make_tasks: 'Make tasks',
+            add_tasks: 'Add tasks',
+            tasks_creating: 'Adding tasks to the lesson “{name}”',
+            tasks_done: 'The tasks have been added to the lesson',
+            tasks_done_hint: 'They are already in the lesson task list. Check them and edit or delete them if needed.',
+            source: {
+                intro: 'AI will make tasks from what the lesson already has:',
+                with_text: 'a text',
+                no_text: 'no text',
+                empty: 'The lesson has no words and no text, so there is nothing to build tasks on. Add words to the lesson dictionary or a text material first.',
+                published: 'The lesson is published: students will see the new tasks right away.',
+                in_lesson: 'already in the lesson',
+                words_readonly: 'Lesson words are not changed here — edit them in the lesson dictionary',
+                needs_pictures: 'At least 2 lesson words with pictures are needed'
+            },
             labels: {
                 words_in_task: 'Task words — click to add or remove',
                 phrases_in_task: 'Task phrases — click to add or remove',
@@ -2147,6 +2165,8 @@ export default {
                 group_joined_by_invite: 'Learner joined via link',
                 ai_lesson_ready: 'AI lesson is ready',
                 ai_lesson_failed: 'AI lesson was not created',
+                ai_tasks_ready: 'AI tasks added',
+                ai_tasks_failed: 'AI tasks were not added',
                 unknown: 'Notification'
             },
             texts: {
@@ -2167,7 +2187,9 @@ export default {
                 group_members_added: 'Learners added to the group “{group}”: {count}.',
                 group_joined_by_invite: '{learner} joined the group “{group}” via the invite link.',
                 ai_lesson_ready: 'The draft lesson “{lesson}” has been created. Review and publish it.',
-                ai_lesson_failed: 'Failed to create the lesson “{lesson}”. Please try again.'
+                ai_lesson_failed: 'Failed to create the lesson “{lesson}”. Please try again.',
+                ai_tasks_ready: 'AI tasks have been added to the lesson “{lesson}”. Please check them.',
+                ai_tasks_failed: 'Failed to add tasks to the lesson “{lesson}”. Please try again.'
             }
         },
         courses: {
@@ -2460,6 +2482,11 @@ export default {
             predefined_answer: 'Predefined answer'
         },
         tasks: {
+            choose_task_type: 'Choose a task type',
+            mode: {
+                manual_text: 'Choose a task type and fill it in yourself',
+                ai_text: 'AI will make tasks from the lesson words, phrases and text, and you will edit them'
+            },
             stress_hint: 'Click the stressed syllable in each word',
             extra_word_hint: 'In each line, click the word that does not belong',
             match_pictures_hint: 'Enter the number of the matching picture for each word',

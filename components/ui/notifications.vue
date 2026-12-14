@@ -143,6 +143,8 @@ const LOOK = {
   group_joined_by_invite: { icon: "pi pi-link", tone: "green" },
   ai_lesson_ready: { icon: "pi pi-check-circle", tone: "green" },
   ai_lesson_failed: { icon: "pi pi-times-circle", tone: "red" },
+  ai_tasks_ready: { icon: "pi pi-check-circle", tone: "green" },
+  ai_tasks_failed: { icon: "pi pi-times-circle", tone: "red" },
 };
 
 const dateLocale = computed(() => intlLocale(locale.value));
@@ -200,6 +202,8 @@ const textOf = (item) => {
       });
     case "ai_lesson_ready":
     case "ai_lesson_failed":
+    case "ai_tasks_ready":
+    case "ai_tasks_failed":
       return key(item.type, { lesson: p.lesson || "" });
     case "group_joined_by_invite":
       return key(item.type, { group: p.group || "", learner: p.learner || "" });

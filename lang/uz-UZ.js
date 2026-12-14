@@ -1387,6 +1387,24 @@ export default {
             }
         },
         ai_lesson: {
+            tasks_title: 'AI topshiriqlari',
+            for_lesson: 'Dars',
+            tasks_wish: 'Topshiriqlarga istaklar (ixtiyoriy)',
+            make_tasks: 'Topshiriqlarni tuzish',
+            add_tasks: 'Topshiriqlarni qo‘shish',
+            tasks_creating: '«{name}» darsiga topshiriqlar qo‘shilmoqda',
+            tasks_done: 'Topshiriqlar darsga qo‘shildi',
+            tasks_done_hint: 'Ular dars topshiriqlari ro‘yxatida turibdi. Tekshiring, kerak bo‘lsa tuzating yoki o‘chiring.',
+            source: {
+                intro: 'AI topshiriqlarni darsdagi mavjud materialdan tuzadi:',
+                with_text: 'matn bor',
+                no_text: 'matn yo‘q',
+                empty: 'Darsda na so‘z, na matn bor — topshiriq tuzish uchun hech narsa yo‘q. Avval dars lug‘atiga so‘z yoki matnli material qo‘shing.',
+                published: 'Dars e’lon qilingan: yangi topshiriqlarni o‘quvchilar darhol ko‘radi.',
+                in_lesson: 'darsda bor',
+                words_readonly: 'Dars so‘zlari bu yerda o‘zgarmaydi — ular dars lug‘atida tahrirlanadi',
+                needs_pictures: 'Rasmli kamida 2 ta dars so‘zi kerak'
+            },
             labels: {
                 words_in_task: 'Topshiriq so‘zlari — qo‘shish yoki olib tashlash uchun bosing',
                 phrases_in_task: 'Topshiriq iboralari — qo‘shish yoki olib tashlash uchun bosing',
@@ -2147,6 +2165,8 @@ export default {
                 group_joined_by_invite: 'Havola orqali o\'quvchi',
                 ai_lesson_ready: 'AI bilan dars tayyor',
                 ai_lesson_failed: 'AI bilan dars yaratilmagan',
+                ai_tasks_ready: 'AI topshiriqlari qo‘shildi',
+                ai_tasks_failed: 'AI topshiriqlari qo‘shilmadi',
                 unknown: 'Bildirishnoma'
             },
             texts: {
@@ -2167,7 +2187,9 @@ export default {
                 group_members_added: '«{group}» guruhiga o\'quvchilar qo\'shildi: {count}.',
                 group_joined_by_invite: '{learner} taklif havolasi orqali «{group}» guruhiga qo\'shildi.',
                 ai_lesson_ready: '«{lesson}» darsining qoralamasi yaratildi. Uni tekshiring va e\'lon qiling.',
-                ai_lesson_failed: '«{lesson}» darsini yaratib bo\'lmadi. Yana bir bor urinib ko\'ring.'
+                ai_lesson_failed: '«{lesson}» darsini yaratib bo\'lmadi. Yana bir bor urinib ko\'ring.',
+                ai_tasks_ready: '«{lesson}» darsiga AI topshiriqlari qo‘shildi. Ularni tekshiring.',
+                ai_tasks_failed: '«{lesson}» darsiga topshiriqlarni qo‘shib bo‘lmadi. Yana urinib ko‘ring.'
             }
         },
         courses: {
@@ -2460,6 +2482,11 @@ export default {
             predefined_answer: 'Oldindan belgilangan javob'
         },
         tasks: {
+            choose_task_type: 'Topshiriq turini tanlang',
+            mode: {
+                manual_text: 'Topshiriq turini tanlab, uni o‘zingiz to‘ldirasiz',
+                ai_text: 'AI dars so‘zlari, iboralari va matni bo‘yicha topshiriqlar tuzadi, siz ularni tuzatasiz'
+            },
             stress_hint: 'Har bir so\'zdagi urg\'uli bo\'g\'inni bosing',
             extra_word_hint: 'Har bir qatorda bu yerda ortiqcha bo\'lgan so\'zni bosing',
             match_pictures_hint: 'Har bir so\'zga mos rasm raqamini yozing',

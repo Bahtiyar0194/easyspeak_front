@@ -6361,6 +6361,41 @@ a:focus-visible > .cover-card{
   color: inherit !important;
 }
 
+/* Окно «Добавить задание» → «Вручную»: типы заданий плиткой */
+.task-type-grid{
+  @apply grid gap-2 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.task-type-item{
+  @apply flex items-center gap-3 rounded-xl border p-2.5 text-left text-sm font-medium transition-colors;
+  border-color: var(--surface-border);
+}
+
+/* Разноцветные иконки: цвет — --tone (RGB) из компонента */
+.task-type-item .task-icon{
+  color: rgb(var(--tone));
+  background-color: rgb(var(--tone) / 0.14);
+}
+
+.task-type-item:hover, .task-type-item:focus-visible{
+  border-color: rgb(var(--corp) / 0.5);
+  background-color: rgb(var(--corp) / 0.06);
+}
+
+/* Задания с ИИ к готовому уроку: что в уроке есть */
+.ai-lesson-source{
+  @apply flex flex-col gap-1.5 rounded-xl border px-4 py-3;
+  border-color: var(--surface-border);
+}
+
+.ai-lesson-source i{
+  @apply text-corp;
+}
+
+.ai-lesson-source .text-danger i, .ai-lesson-source .text-warning i{
+  color: inherit;
+}
+
 /* Лимит уроков с ИИ в мастере: «Осталось 14 из 20 уроков в этом месяце» */
 .ai-limit-note{
   @apply inline-flex items-center gap-1.5 text-sm text-inactive;

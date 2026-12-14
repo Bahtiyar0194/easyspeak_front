@@ -14,9 +14,10 @@
       <div class="flex flex-col gap-0.5 mb-4">
         <h4 class="mb-0">
           <i class="bi bi-stars text-corp" aria-hidden="true"></i>
-          {{ $t("pages.ai_lesson.title") }}
+          {{ tasksMode ? $t("pages.ai_lesson.tasks_title") : $t("pages.ai_lesson.title") }}
         </h4>
         <span v-if="options" class="text-xs text-inactive">
+          <template v-if="options.lesson">{{ $t("pages.ai_lesson.for_lesson") }}: <b>{{ options.lesson.lesson_name }}</b> · </template>
           {{ $t("pages.ai_lesson.course_language") }}: <b>{{ options.language.name }}</b>
         </span>
       </div>
@@ -33,7 +34,24 @@
 
       <!-- ===== 1. Бриф: тема и цель — главное, остальное свёрнуто в сводку ===== -->
       <form v-if="options && step === 1" class="flex flex-col gap-4" @submit.prevent="makePlan()">
-        <div>
+        <!-- Задания к готовому уроку: что в нём есть — из этого ИИ и составит задания -->
+        <div v-if="tasksMode && options.lesson" class="ai-lesson-source">
+          <p class="mb-0 text-sm">
+            <i class="pi pi-book" aria-hidden="true"></i>
+            {{ $t("pages.ai_lesson.source.intro") }}
+            <b>{{ $t("pages.ai_lesson.words_n", { n: options.lesson.words }) }}</b>,
+            <b>{{ $t("pages.ai_lesson.phrases_n", { n: options.lesson.phrases }) }}</b>,
+            <b>{{ options.lesson.has_text ? $t("pages.ai_lesson.source.with_text") : $t("pages.ai_lesson.source.no_text") }}</b>.
+          </p>
+          <p v-if="!options.lesson.words && !options.lesson.has_text" class="mb-0 text-xs text-danger">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ $t("pages.ai_lesson.source.empty") }}
+          </p>
+          <p v-if="!options.lesson.is_draft" class="mb-0 text-xs text-warning">
+            <i class="pi pi-eye" aria-hidden="true"></i> {{ $t("pages.ai_lesson.source.published") }}
+          </p>
+        </div>
+
+        <div v-if="!tasksMode">
           <div class="form-group-border active">
             <i class="pi pi-lightbulb"></i>
             <input v-model="brief.topic" type="text" placeholder=" " maxlength="150" />
@@ -77,7 +95,7 @@
         <div class="form-group-border active">
           <i class="pi pi-flag"></i>
           <textarea v-model="brief.goal" rows="2" placeholder=" " maxlength="300"></textarea>
-          <label>{{ $t("pages.ai_lesson.goal") }}</label>
+          <label>{{ tasksMode ? $t("pages.ai_lesson.tasks_wish") : $t("pages.ai_lesson.goal") }}</label>
         </div>
 
         <!-- Сводка настроек: уровень, возраст, длительность… — «Изменить» раскрывает -->
@@ -128,7 +146,7 @@
             </div>
           </div>
 
-          <div class="col-span-12 md:col-span-6">
+          <div v-if="!tasksMode" class="col-span-12 md:col-span-6">
             <p class="mb-2 font-medium">{{ $t("pages.ai_lesson.minutes") }}</p>
             <div class="ai-chips">
               <button
@@ -144,7 +162,7 @@
             </div>
           </div>
 
-          <div class="col-span-12 md:col-span-6">
+          <div v-if="!tasksMode" class="col-span-12 md:col-span-6">
             <div class="form-group-border select active label-active">
               <i class="pi pi-tag"></i>
               <select v-model="brief.lesson_type_id">
@@ -169,7 +187,7 @@
           </div>
 
           <!-- Картинки к словам: рисует ИИ при создании урока -->
-          <div class="col-span-12 flex flex-col gap-1">
+          <div v-if="!tasksMode" class="col-span-12 flex flex-col gap-1">
             <label class="custom-radio-checkbox">
               <input v-model="brief.images" type="checkbox" />
               <span>{{ $t("pages.ai_lesson.images") }}</span>
@@ -190,7 +208,10 @@
                 :title="typeHint(type)"
               >
                 <input v-model="brief.task_types" type="checkbox" :value="type.slug" :disabled="!typeEnabled(type)" />
-                <span>{{ type.name }}</span>
+                <span>
+                  {{ type.name }}
+                  <small v-if="inLesson(type.slug)" class="text-inactive">· {{ $t("pages.ai_lesson.source.in_lesson") }}</small>
+                </span>
               </label>
             </div>
           </div>
@@ -199,7 +220,7 @@
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="submit" class="btn btn-primary" :disabled="!canPlan">
             <i class="bi bi-stars" aria-hidden="true"></i>
-            {{ $t("pages.ai_lesson.make_plan") }}
+            {{ tasksMode ? $t("pages.ai_lesson.make_tasks") : $t("pages.ai_lesson.make_plan") }}
           </button>
           <!-- Лимит уроков с ИИ по тарифу школы — видно до составления плана -->
           <span v-if="limitText" class="ai-limit-note" :class="{ 'is-out': limitReached }">
@@ -298,7 +319,8 @@
         <section v-if="tab === 'text'" class="summary-block">
           <div class="summary-block-head">
             <h5 class="mb-0">{{ $t("pages.ai_lesson.material") }}</h5>
-            <div class="flex items-center gap-2">
+            <!-- Текст готового урока не меняется -->
+            <div v-if="!tasksMode" class="flex items-center gap-2">
               <aiRegenButton :disabled="pending" :placeholder="$t('pages.ai_lesson.regen.material_placeholder')" @run="(w) => regenerate('material', null, w)" />
               <button type="button" class="btn btn-sm btn-light" :aria-pressed="textEditing" @click="textEditing = !textEditing">
                 <i class="pi" :class="textEditing ? 'pi-check' : 'pi-pencil'" aria-hidden="true"></i>
@@ -323,7 +345,7 @@
               <p class="mt-1 mb-0 text-xs text-inactive">{{ $t("pages.ai_lesson.material_hint") }}</p>
             </div>
           </div>
-          <div v-else class="ai-text" @dblclick="textEditing = true">
+          <div v-else class="ai-text" @dblclick="textEditing = !tasksMode">
             <h6 v-if="plan.material.title" class="mb-2">{{ plan.material.title }}</h6>
             <p v-for="(line, li) in plan.material.paragraphs" :key="li">
               <template v-if="speaker(line)"><b>{{ speaker(line).name }}:</b> {{ speaker(line).text }}</template>
@@ -337,7 +359,9 @@
         <section v-if="tab === 'words'" class="summary-block">
           <div class="summary-block-head">
             <h5 class="mb-0">{{ $t("pages.ai_lesson.words") }} <span class="db-count">{{ plan.words.length }}</span></h5>
-            <div class="flex items-center gap-2">
+            <!-- Слова готового урока не меняются: правят их в словаре урока -->
+            <span v-if="tasksMode" class="text-xs text-inactive">{{ $t("pages.ai_lesson.source.words_readonly") }}</span>
+            <div v-else class="flex items-center gap-2">
               <aiRegenButton :disabled="pending" :placeholder="$t('pages.ai_lesson.regen.words_placeholder')" @run="(w) => regenerate('words', null, w)" />
               <button type="button" class="btn btn-sm btn-light" @click="addWord()">
                 <i class="pi pi-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ $t("add") }}</span>
@@ -383,7 +407,14 @@
                 </div>
               </template>
               <template v-else>
-                <button type="button" class="ai-card-main" :aria-label="$t('pages.ai_lesson.edit') + ': ' + (w.word || '')" @click="edit(w.id)">
+                <div v-if="tasksMode" class="ai-card-main">
+                  <span class="ai-card-title">
+                    {{ w.word }}
+                    <span v-if="w.transcription" class="ai-card-tr">[{{ w.transcription }}]</span>
+                  </span>
+                  <span v-if="trText(w)" class="ai-card-sub">{{ trText(w) }}</span>
+                </div>
+                <button v-else type="button" class="ai-card-main" :aria-label="$t('pages.ai_lesson.edit') + ': ' + (w.word || '')" @click="edit(w.id)">
                   <span class="ai-card-title">
                     {{ w.word || $t("pages.ai_lesson.empty_item") }}
                     <span v-if="w.transcription" class="ai-card-tr">[{{ w.transcription }}]</span>
@@ -391,8 +422,11 @@
                   <span v-if="trText(w)" class="ai-card-sub">{{ trText(w) }}</span>
                   <span v-else class="ai-card-sub italic">{{ $t("pages.ai_lesson.no_translation") }}</span>
                 </button>
+                <span v-if="tasksMode && w.picture" class="ai-card-icon active" :title="$t('pages.ai_lesson.picture_on')">
+                  <i class="pi pi-image" aria-hidden="true"></i>
+                </span>
                 <button
-                  v-if="brief.images"
+                  v-if="brief.images && !tasksMode"
                   type="button"
                   class="ai-card-icon"
                   :class="{ active: w.picture }"
@@ -413,7 +447,7 @@
           <div class="summary-block-head">
             <h5 class="mb-0">{{ $t("pages.ai_lesson.phrases") }} <span class="db-count">{{ plan.phrases.length }}</span></h5>
             <div class="flex items-center gap-2">
-              <aiRegenButton :disabled="pending" @run="(w) => regenerate('phrases', null, w)" />
+              <aiRegenButton v-if="!tasksMode" :disabled="pending" @run="(w) => regenerate('phrases', null, w)" />
               <button type="button" class="btn btn-sm btn-light" @click="addPhrase()">
                 <i class="pi pi-plus" aria-hidden="true"></i><span class="max-sm:sr-only">{{ $t("add") }}</span>
               </button>
@@ -738,7 +772,7 @@
               :title="limitReached ? $t('pages.ai_lesson.limit.reached', { date: limitResetDate }) : undefined"
               @click="generate()"
             >
-              <i class="pi pi-check" aria-hidden="true"></i>{{ $t("pages.ai_lesson.create") }}
+              <i class="pi pi-check" aria-hidden="true"></i>{{ tasksMode ? $t("pages.ai_lesson.add_tasks") : $t("pages.ai_lesson.create") }}
             </button>
           </div>
         </div>
@@ -747,7 +781,9 @@
       <!-- ===== 3. Создание: этапы ===== -->
       <div v-if="step === 3" class="flex flex-col items-center gap-4 py-4 text-center">
         <template v-if="status.status !== 'failed'">
-          <h5 class="mb-0">{{ $t("pages.ai_lesson.creating_title", { name: plan?.lesson_name || "" }) }}</h5>
+          <h5 class="mb-0">
+            {{ $t(tasksMode ? "pages.ai_lesson.tasks_creating" : "pages.ai_lesson.creating_title", { name: plan?.lesson_name || "" }) }}
+          </h5>
           <p v-if="status.queued" class="ai-queued mb-0">
             <i class="pi pi-clock" aria-hidden="true"></i>{{ $t("pages.ai_lesson.queued") }}
           </p>
@@ -777,7 +813,7 @@
           <i class="pi pi-times-circle text-3xl text-danger" aria-hidden="true"></i>
           <p class="mb-0">{{ status.error }}</p>
           <div class="btn-wrap justify-center">
-            <nuxt-link v-if="status.lesson_id" class="btn btn-light" :to="lessonLink(status.lesson_id)">
+            <nuxt-link v-if="status.lesson_id && !tasksMode" class="btn btn-light" :to="lessonLink(status.lesson_id)">
               {{ $t("pages.ai_lesson.open_draft") }}
             </nuxt-link>
             <button type="button" class="btn btn-primary" @click="step = 2">{{ $t("back") }}</button>
@@ -788,14 +824,14 @@
       <!-- ===== 4. Готово ===== -->
       <div v-if="step === 4" class="flex flex-col items-center gap-3 py-6 text-center">
         <i class="pi pi-check-circle text-4xl text-success" aria-hidden="true"></i>
-        <h5 class="mb-0">{{ $t("pages.ai_lesson.done") }}</h5>
-        <p class="mb-0 text-sm text-inactive max-w-md">{{ $t("pages.ai_lesson.done_hint") }}</p>
+        <h5 class="mb-0">{{ tasksMode ? $t("pages.ai_lesson.tasks_done") : $t("pages.ai_lesson.done") }}</h5>
+        <p class="mb-0 text-sm text-inactive max-w-md">{{ tasksMode ? $t("pages.ai_lesson.tasks_done_hint") : $t("pages.ai_lesson.done_hint") }}</p>
         <p v-if="status.skipped?.length" class="mb-0 text-sm text-warning">
           {{ $t("pages.ai_lesson.skipped") }}: {{ status.skipped.map(typeName).join(", ") }}
         </p>
         <div class="btn-wrap justify-center">
           <button type="button" class="btn btn-light" @click="close()">{{ $t("close") }}</button>
-          <nuxt-link class="btn btn-primary" :to="lessonLink(status.lesson_id)">
+          <nuxt-link v-if="!tasksMode" class="btn btn-primary" :to="lessonLink(status.lesson_id)">
             <i class="pi pi-arrow-right" aria-hidden="true"></i>{{ $t("pages.ai_lesson.open_lesson") }}
           </nuxt-link>
         </div>
@@ -813,9 +849,14 @@ import voiceSelect from "../ui/voiceSelect.vue";
 const props = defineProps({
   show: { type: Boolean, default: false },
   sectionId: { type: [String, Number], required: true },
-  courseSlug: { type: String, required: true },
-  levelSlug: { type: String, required: true },
+  courseSlug: { type: String, default: "" },
+  levelSlug: { type: String, default: "" },
+  // Задания к готовому уроку: урок, текст и слова не меняются, ИИ составляет только задания
+  lessonId: { type: [String, Number], default: null },
 });
+const tasksMode = computed(() => !!props.lessonId);
+// lesson_id в каждом запросе мастера — сервер переходит в режим «только задания»
+const lessonParam = () => (props.lessonId ? { lesson_id: Number(props.lessonId) } : {});
 const emit = defineEmits(["close", "created"]);
 
 const { $axiosPlugin } = useNuxtApp();
@@ -873,15 +914,23 @@ const brief = reactive(emptyBrief());
 // Настройки брифа раскрыты сразу: методист видит и выбирает всё, включая голос
 const showSettings = ref(true);
 
-const canPlan = computed(
-  () => brief.topic.trim().length >= 3 && brief.task_types.length > 0 && brief.lesson_type_id,
+const canPlan = computed(() =>
+  tasksMode.value
+    ? brief.task_types.length > 0
+    : brief.topic.trim().length >= 3 && brief.task_types.length > 0 && brief.lesson_type_id,
 );
+
+// Тип задания уже есть в готовом уроке
+const inLesson = (slug) => !!options.value?.lesson?.task_types?.includes(slug);
 
 const ageLabel = (age) => (age === "adult" ? t("pages.ai_lesson.adults") : t("pages.ai_lesson.age_years", { age }));
 
 // «A2 · Взрослые · 30 мин · Урок · заданий: 11 · с картинками»
 const briefSummary = computed(() => {
   if (!options.value) return "";
+  if (tasksMode.value) {
+    return [brief.cefr, ageLabel(brief.age), t("pages.ai_lesson.tasks_n", { n: brief.task_types.length })].join(" · ");
+  }
   const lessonType = options.value.lesson_types.find((x) => x.lesson_type_id === brief.lesson_type_id)?.lesson_type_name;
   return [
     brief.cefr,
@@ -913,6 +962,12 @@ const applyDefaults = () => {
   const types = Array.isArray(d.task_types) ? d.task_types.filter((x) => available.includes(x)) : [];
   brief.task_types = types.length ? types : available;
   if (!brief.images) brief.task_types = brief.task_types.filter((x) => !IMAGE_TASKS.includes(x));
+  // Готовый урок: по умолчанию — типы, которых в нём ещё нет (все есть — все доступные)
+  if (tasksMode.value) {
+    const enabled = o.task_types.filter((x) => typeEnabled(x)).map((x) => x.slug);
+    const fresh = enabled.filter((x) => !inLesson(x));
+    brief.task_types = fresh.length ? fresh : enabled;
+  }
   // Голос не подставляется — его выбирает пользователь
 };
 
@@ -937,7 +992,7 @@ const loadOptions = async () => {
   pendingText.value = "";
   loadError.value = "";
   try {
-    const { data } = await $axiosPlugin.get(`ai_lesson/options/${props.sectionId}`);
+    const { data } = await $axiosPlugin.get(`ai_lesson/options/${props.sectionId}`, { params: lessonParam() });
     options.value = data;
     applyDefaults();
   } catch (err) {
@@ -945,31 +1000,35 @@ const loadOptions = async () => {
   } finally {
     pending.value = false;
   }
-  if (!options.value) return;
+  if (!options.value || tasksMode.value) return;
 
   loadTopics();
 };
 
+// Тип доступен: подходит языку курса и (для заданий по картинкам) включены картинки.
+// В готовом уроке картинки не рисуются — нужны хотя бы 2 слова с картинкой
+const picturesReady = () => (tasksMode.value ? (options.value?.lesson?.pictures || 0) >= 2 : brief.images);
+const typeEnabled = (type) => type.available && (!IMAGE_TASKS.includes(type.slug) || picturesReady());
+const typeHint = (type) =>
+  !type.available
+    ? t("pages.ai_lesson.type_not_for_language")
+    : IMAGE_TASKS.includes(type.slug) && !picturesReady()
+      ? t(tasksMode.value ? "pages.ai_lesson.source.needs_pictures" : "pages.ai_lesson.type_needs_images")
+      : undefined;
+
+// Мастер в уроке: при открытии — заново (в уроке могли появиться слова и задания)
 watch(
   () => props.show,
   (v) => {
-    if (v && !options.value) loadOptions();
+    if (v && (!options.value || tasksMode.value)) loadOptions();
   },
   { immediate: true },
 );
 
-// Тип доступен: подходит языку курса и (для заданий по картинкам) включены картинки
-const typeEnabled = (type) => type.available && (!IMAGE_TASKS.includes(type.slug) || brief.images);
-const typeHint = (type) =>
-  !type.available
-    ? t("pages.ai_lesson.type_not_for_language")
-    : IMAGE_TASKS.includes(type.slug) && !brief.images
-      ? t("pages.ai_lesson.type_needs_images")
-      : undefined;
 watch(
   () => brief.images,
   (on) => {
-    if (!options.value) return;
+    if (!options.value || tasksMode.value) return;
     if (on) {
       for (const slug of IMAGE_TASKS) {
         const type = options.value.task_types.find((x) => x.slug === slug);
@@ -986,7 +1045,7 @@ const typeName = (slug) => options.value?.task_types.find((x) => x.slug === slug
 // ===== План: строки от сервера ↔ id внутри формы =====
 const plan = ref(null);
 let seq = 0;
-const tab = ref("overview");
+const tab = ref(props.lessonId ? "tasks" : "overview");
 const editing = ref(null); // id слова / фразы, которое правится
 const openTask = ref(null); // id раскрытого задания
 const textEditing = ref(false);
@@ -1168,6 +1227,15 @@ const planTabs = computed(() => {
   const p = plan.value;
   if (!p) return [];
   const has = (kind) => (missing.value.includes(kind) ? 1 : 0);
+  // Готовый урок: сначала задания; слова, фразы и текст — для справки
+  if (tasksMode.value) {
+    return [
+      { name: "tasks", count: p.tasks.length, issues: badTasks.value.length + has("task_titles") + has("tasks") },
+      { name: "words", count: p.words.length, issues: has("word_translations") },
+      { name: "phrases", count: p.phrases.length, issues: has("phrase_translations") },
+      ...(p.material.paragraphs.length ? [{ name: "text" }] : []),
+    ];
+  }
   return [
     { name: "overview", issues: ["lesson_name", "lesson_description"].filter((k) => p[k].trim().length < 2).length },
     { name: "text", issues: has("content") },
@@ -1202,7 +1270,8 @@ const pickTitles = (task) => Object.fromEntries(trLangs.value.map((code) => ["ti
 // Открыть вкладку (и задание) с первым незаполненным полем
 const showMissing = async () => {
   const m = missing.value;
-  if (m.includes("lesson_name") || m.includes("lesson_description") || m.includes("content")) tab.value = "overview";
+  if (m.includes("tasks")) tab.value = "tasks";
+  else if (m.includes("lesson_name") || m.includes("lesson_description") || m.includes("content")) tab.value = "overview";
   else if (m.includes("word_translations") && plan.value.words.some((w) => trMissing(w))) tab.value = "words";
   else if (m.includes("phrase_translations")) tab.value = "phrases";
   else {
@@ -1267,9 +1336,9 @@ const makePlan = async () => {
   missing.value = [];
   regenNote.value = "";
   try {
-    const { data } = await $axiosPlugin.post(`ai_lesson/plan/${props.sectionId}`, { brief: payloadBrief() });
+    const { data } = await $axiosPlugin.post(`ai_lesson/plan/${props.sectionId}`, { brief: payloadBrief(), ...lessonParam() });
     plan.value = fromServer(data.plan);
-    tab.value = "overview";
+    tab.value = tasksMode.value ? "tasks" : "overview";
     editing.value = null;
     openTask.value = null;
     textEditing.value = false;
@@ -1300,6 +1369,7 @@ const regenerate = async (block, taskIndex, wish) => {
       block,
       task_index: taskIndex,
       wish: wish || null,
+      ...lessonParam(),
     });
     plan.value = fromServer(data.plan);
     editing.value = null;
@@ -1359,6 +1429,7 @@ const generate = async () => {
     const { data } = await $axiosPlugin.post(`ai_lesson/generate/${props.sectionId}`, {
       brief: payloadBrief(),
       plan: toServer(),
+      ...lessonParam(),
     });
     status.value = { status: "pending", progress: 0, total: data.total };
     step.value = 3;
@@ -1399,7 +1470,7 @@ const close = () => {
   regenNote.value = "";
   loadError.value = "";
   showSettings.value = true;
-  tab.value = "overview";
+  tab.value = tasksMode.value ? "tasks" : "overview";
   editing.value = null;
   openTask.value = null;
   applyDefaults();
