@@ -923,11 +923,12 @@ onBeforeUnmount(() => {
   padding: 1.5rem 0.5rem 3rem;
 }
 
+/* Светлое в светлой теме, тёмное — в тёмной */
 .mock-window {
   border-radius: 1.25rem;
   overflow: hidden;
-  background: #0f172a;
-  box-shadow: 0 40px 80px -30px rgb(15 23 42 / 0.55), 0 0 0 1px rgb(148 163 184 / 0.15);
+  @apply bg-white dark:bg-slate-900;
+  box-shadow: 0 40px 80px -30px rgb(15 23 42 / 0.35), 0 0 0 1px rgb(148 163 184 / 0.3);
   transform: perspective(1400px) rotateY(-6deg) rotateX(3deg);
   transition: transform 0.6s ease;
 }
@@ -941,15 +942,14 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.4rem;
   padding: 0.7rem 1rem;
-  background: #1e293b;
-  color: #e2e8f0;
+  @apply bg-slate-50 text-slate-700 border-b border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-transparent;
 }
 
 .mock-bar > span {
   width: 10px;
   height: 10px;
   border-radius: 9999px;
-  background: #475569;
+  @apply bg-slate-300 dark:bg-slate-600;
 }
 
 .mock-bar-title {
@@ -968,7 +968,7 @@ onBeforeUnmount(() => {
   gap: 0.35rem;
   font-style: normal;
   font-size: 0.72rem;
-  color: #fca5a5;
+  @apply text-red-500 dark:text-red-300;
   white-space: nowrap;
 }
 
@@ -1146,13 +1146,12 @@ onBeforeUnmount(() => {
   width: 36px;
   height: 36px;
   border-radius: 9999px;
-  background: #334155;
-  color: #e2e8f0;
+  @apply bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200;
   font-size: 0.9rem;
 }
 
 .mock-tools .mock-leave {
-  background: #ef4444;
+  @apply bg-red-500 text-white dark:bg-red-500 dark:text-white;
 }
 
 .float-card {
