@@ -531,7 +531,7 @@
                 <span
                   ><p>
                     {{ $t("pages.home.demo_modal.consent.text") }}
-                    <nuxt-link to="/privacy-policy" target="_blank">{{
+                    <nuxt-link :to="publicPath('/privacy-policy')" target="_blank">{{
                       $t("pages.home.demo_modal.consent.link")
                     }}</nuxt-link
                     >{{ $t("pages.home.demo_modal.consent.text_2") }}
@@ -563,6 +563,7 @@ import videoPlayer from "../components/ui/videoPlayer.vue";
 const { t, localeProperties } = useI18n();
 const { $axiosPlugin, $contacts } = useNuxtApp();
 const config = useRuntimeConfig();
+const publicPath = usePublicPath();
 
 const demoModalIsVisible = ref(false);
 const pendingSend = ref(false);

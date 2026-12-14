@@ -126,7 +126,7 @@
             4.1. Ознакомившись с перечнем услуг, размещенным на сайте
             Исполнителя
             <b
-              ><nuxt-link to="/">https://{{ $contacts.url }}</nuxt-link></b
+              ><nuxt-link :to="publicPath('/')">https://{{ $contacts.url }}</nuxt-link></b
             >, выбрав вид пакета/услуги, Заказчик должен оставить Заявку в
             мессенджере WhatsApp
             <b
@@ -150,7 +150,7 @@
             <li>
               Посредством заполнения анкетных данных на сайте
               <b
-                ><nuxt-link to="/">https://{{ $contacts.url }}</nuxt-link></b
+                ><nuxt-link :to="publicPath('/')">https://{{ $contacts.url }}</nuxt-link></b
               >.
             </li>
           </ol>
@@ -805,7 +805,7 @@
           <p>
             4.1. Тапсырыс беруші Орындаушының
             <b
-              ><nuxt-link to="/">https://{{ $contacts.url }}</nuxt-link></b
+              ><nuxt-link :to="publicPath('/')">https://{{ $contacts.url }}</nuxt-link></b
             >, веб-сайтында орналастырылған қызметтер тізбесімен танысып,
             пакет/қызмет түрін таңдағаннан кейін,
             <b
@@ -830,7 +830,7 @@
             <li>
               Сауалнама деректерін
               <b
-                ><nuxt-link to="/">https://{{ $contacts.url }}</nuxt-link></b
+                ><nuxt-link :to="publicPath('/')">https://{{ $contacts.url }}</nuxt-link></b
               >
               сайтында толтыру арқылы
             </li>
@@ -1339,6 +1339,7 @@
 import stickyBox from "../components/ui/stickyBox.vue";
 import { scrollTo } from "../utils/scrollTo";
 const { t, localeProperties } = useI18n();
+const publicPath = usePublicPath();
 const headings = ref([]);
 const headerOffset = 110;
 

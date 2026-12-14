@@ -9,7 +9,7 @@
       :key="courseIndex"
       class="col-span-12 lg:col-span-6"
     >
-      <nuxt-link :to="localePath('/courses/' + course.course_name_slug)">
+      <nuxt-link :to="publicPath('/courses/' + course.course_name_slug)">
         <courseCard :course="course" />
       </nuxt-link>
     </div>
@@ -23,6 +23,7 @@ import courseCard from "../../components/courses/courseCard.vue";
 
 const router = useRouter();
 const api = useServerApi();
+const publicPath = usePublicPath();
 const { t } = useI18n();
 
 // Курсы грузятся на сервере — поисковик видит их в HTML

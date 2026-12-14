@@ -1,65 +1,50 @@
 <template>
-  <div class="col-span-12">
-    <div v-if="status">
-      <h1 class="mb-2 text-6xl">{{ status }}</h1>
-      <p class="text-active text-lg">
-        {{ $t("errors.statuses.status_" + status) }}
-      </p>
-    </div>
-    <h4 v-else class="mb-2 text-3xl">{{ $t("errors.server.error") }}</h4>
-
-    <div
-      v-if="message && showMessage"
-      class="w-full overflow-hidden bg-inactive p-4 text-justify rounded-md mb-4"
-    >
-      <p class="break-all">{{ message }}</p>
-      <p v-if="url" class="text-danger break-all">{{ url }}</p>
-    </div>
-
-    <div class="flex gap-4 justify-center max-md:flex-wrap">
-      <button type="button"
-        v-if="message"
-        class="btn btn-light"
-        @click="showMessage = !showMessage"
-      >
-        {{
-          showMessage === true
-            ? $t("errors.hide_error")
-            : $t("errors.show_error")
-        }}
-      </button>
-
-      <nuxt-link
-        v-if="status != 400"
-        :to="localePath('/')"
-        class="btn btn-outline-primary"
-      >
-        {{ $t("pages.home.to") }}
-      </nuxt-link>
-    </div>
-  </div>
+  <errorState
+    :status="status"
+    :message="message"
+    :url="url"
+    :path="from"
+    mode="redirect"
+  />
 </template>
 <script setup>
-import { useRoute, useRouter } from "nuxt/app";
-import { onMounted } from "vue";
-const { t } = useI18n();
+import errorState from "~/components/ui/errorState.vue";
 
-useHead({
-  title: t("an_error_occurred"),
-  meta: [{ name: "description", content: t("pages.home.description") }],
-});
-
+// Сюда ведут ошибки API со всего сайта:
+// router.push({ path: "/error", query: { status, message, url } })
 definePageMeta({
   layout: "error",
 });
 
 const route = useRoute();
-const { status, message, url } = route.query;
-const showMessage = ref(false);
+const router = useRouter();
+const { t } = useI18n();
+
+const status = computed(() => Number(route.query.status) || null);
+const message = computed(() => String(route.query.message || ""));
+const url = computed(() => String(route.query.url || ""));
+// Страница, с которой пришли (для подробностей и кнопки «В кабинет»)
+const from = computed(() => String(router.options.history.state?.back || "").split("?")[0]);
+
+const TITLES = {
+  404: "errors.page.not_found_title",
+  403: "errors.page.forbidden_title",
+  401: "errors.page.unauthorized_title",
+};
+useHead({
+  title: () =>
+    t(
+      !status.value
+        ? "errors.page.network_title"
+        : TITLES[status.value] || (status.value >= 500 ? "errors.page.server_title" : "errors.page.bad_request_title"),
+    ),
+  meta: [{ name: "robots", content: "noindex, nofollow", key: "robots" }],
+});
 
 onMounted(() => {
-  if (status && status == 401) {
-    window.location.href = "/auth/login";
+  // Сессия истекла — на вход (как раньше), страница пока показывает «Нужно войти»
+  if (status.value === 401) {
+    setTimeout(() => (window.location.href = "/auth/login"), 1200);
   }
 });
 </script>

@@ -43,6 +43,7 @@
 import { useNuxtApp } from "nuxt/app";
 import dropdownMenu from "./dropdownMenu";
 import { useRouter } from "nuxt/app";
+import { isPublicPath, localizedPath } from "~/utils/localeRoutes";
 
 const { localeProperties, locales, setLocale } = useI18n();
 const authUser = useSanctumUser();
@@ -65,7 +66,7 @@ const changeLocale = (value) => {
       await $axiosPlugin
         .post("auth/change_language/" + value)
         .then(() => {
-          window.location.reload();
+          reloadIn(value);
         })
         .catch((err) => {
           pending.value = false;
@@ -83,8 +84,19 @@ const changeLocale = (value) => {
           }
         });
     } else {
-      window.location.reload();
+      reloadIn(value);
     }
   }, 200);
+};
+
+// Публичная страница — на адрес выбранного языка (/courses ↔ /kk/courses),
+// иначе язык вернулся бы по префиксу адреса; остальные — перезагрузка
+const reloadIn = (code) => {
+  const { pathname, search, hash } = window.location;
+  if (isPublicPath(pathname)) {
+    window.location.assign(localizedPath(pathname, code) + search + hash);
+  } else {
+    window.location.reload();
+  }
 };
 </script>

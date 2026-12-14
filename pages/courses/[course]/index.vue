@@ -206,7 +206,11 @@ const course = computed(() => data.value?.course || null);
 const levels = computed(() => data.value?.levels || []);
 const pageTitle = computed(() => course.value?.course_name || "");
 
-// Нет курса — поисковику настоящий 404, в браузере — страница ошибки, как раньше
+// Нет курса — страница 404 (error.vue) с настоящим кодом ответа для поисковика.
+// Прочие ошибки API — код ответа, а в браузере — страница /error, как раньше
+if (error.value?.statusCode === 404) {
+  throw createError({ statusCode: 404, fatal: true });
+}
 if (error.value && import.meta.server) {
   setResponseStatus(useRequestEvent(), error.value.statusCode || 500);
 }

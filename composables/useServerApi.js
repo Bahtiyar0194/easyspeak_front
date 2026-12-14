@@ -15,7 +15,8 @@ export const useServerApi = () => {
       ...options,
       headers: {
         Accept: "application/json",
-        "Accept-Language": lang.value || locale.value,
+        // Язык страницы (на публичных — из адреса), cookie — запасной
+        "Accept-Language": locale.value || lang.value,
         ...(token.value ? { Authorization: "Bearer " + token.value } : {}),
         ...(options.headers || {}),
       },

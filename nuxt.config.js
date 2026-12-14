@@ -1,5 +1,20 @@
+import { PREFIX_LOCALES, PUBLIC_PAGE_PATHS } from './utils/localeRoutes.js'
+
 export default defineNuxtConfig({
   devtools: { enabled: false },
+
+  hooks: {
+    // Публичные страницы ещё и с префиксом языка: /kk, /en/courses, /uz/courses/english…
+    // (utils/localeRoutes.js, plugins/localeRoute.js)
+    'pages:extend'(pages) {
+      const prefix = `/:lang(${PREFIX_LOCALES.join('|')})`
+      pages
+        .filter((p) => PUBLIC_PAGE_PATHS.includes(p.path))
+        .forEach((p) => {
+          pages.push({ ...p, name: p.name + '-lang', path: prefix + (p.path === '/' ? '' : p.path), children: [] })
+        })
+    },
+  },
   css: [
     'primeicons/primeicons.css',
     'bootstrap-icons/font/bootstrap-icons.css',

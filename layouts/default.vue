@@ -71,16 +71,17 @@
     <div class="w-full flex-1">
       <div class="custom-grid">
         <div
-          v-if="route && route.path != '/'"
+          v-if="!isHome && !nuxtError"
           class="col-span-12 px-4 lg:px-12 pt-4"
         >
           <breadcrumb />
         </div>
         <div
           class="col-span-12"
-          :class="route && route.path != '/' ? 'px-4 lg:px-12 py-6' : ''"
+          :class="!isHome && !nuxtError ? 'px-4 lg:px-12 py-6' : ''"
         >
-          <NuxtPage />
+          <!-- Страница (app.vue: NuxtLayout > NuxtPage) или страница ошибки (error.vue) -->
+          <slot />
         </div>
       </div>
     </div>
@@ -207,11 +208,12 @@ import selectLocale from "../components/ui/selectLocale.vue";
 import authUserMenu from "../components/auth/authUserMenu.vue";
 import confirmDialog from "../components/ui/confirmDialog.vue";
 import { onMounted, onBeforeUnmount } from "vue";
+import { splitLocalePath } from "~/utils/localeRoutes";
 
 const route = useRoute();
 const { $contacts } = useNuxtApp();
 const { localeProperties } = useI18n();
-const localePath = useLocalePath();
+const localePath = usePublicPath();
 
 const pending = ref(true);
 
@@ -237,7 +239,9 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
 const locale = computed(() => localeProperties.value.code);
 
 // На главной свой призыв в конце страницы — второй в подвале не нужен
-const isHome = computed(() => route.path === localePath("/"));
+const isHome = computed(() => splitLocalePath(route.path).base === "/");
+// Страница ошибки (error.vue) — без «хлебных крошек» и отступов страницы
+const nuxtError = useError();
 
 // Регистрация школы — на основном домене, учёба — в школах AI и EasySpeak
 const registerUrl = "https://easyspeak.kz/auth/register";

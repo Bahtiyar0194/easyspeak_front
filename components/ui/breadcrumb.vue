@@ -8,7 +8,7 @@
     >
       <ol class="breadcrumb font-medium select-none">
         <li v-if="!route.meta.layout">
-          <nuxt-link to="/" :title="$t('pages.home.title')">
+          <nuxt-link :to="publicPath('/')" :title="$t('pages.home.title')">
             <i class="pi pi-home" aria-hidden="true"></i>
             <span class="sr-only">{{ $t("pages.home.title") }}</span>
           </nuxt-link>
@@ -47,17 +47,20 @@
 
 <script setup>
 import { useCrumbLabels } from "~/composables/useCrumbLabels";
+import { splitLocalePath } from "~/utils/localeRoutes";
 
 const { t } = useI18n();
 const route = useRoute();
 const { labelFor } = useCrumbLabels();
+const publicPath = usePublicPath();
 
 // Параметры адреса, для которых страницы сообщают название (setCrumbLabels)
 const NAMED_PARAMS = new Set(["course", "level", "section", "lesson", "id"]);
 
 const crumbs = computed(() => {
-  const fullPath = route.path.split("/").filter((path) => path);
-  const paramKeys = Object.keys(route.params);
+  // Префикс языка (/kk/courses) — не «крошка»
+  const fullPath = splitLocalePath(route.path).base.split("/").filter((path) => path);
+  const paramKeys = Object.keys(route.params).filter((key) => key !== "lang");
 
   const getTitle = (index) => {
     const pathPart = fullPath[index];
@@ -78,7 +81,7 @@ const crumbs = computed(() => {
   return fullPath
     .map((_, index) => {
       const title = getTitle(index);
-      return title ? { to: "/" + fullPath.slice(0, index + 1).join("/"), ...title } : null;
+      return title ? { to: publicPath("/" + fullPath.slice(0, index + 1).join("/")), ...title } : null;
     })
     .filter(Boolean);
 });
