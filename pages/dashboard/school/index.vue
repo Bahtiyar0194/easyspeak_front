@@ -429,13 +429,14 @@ import { formatAmountToWords } from "../../../utils/amountToWords";
 import { formatToInvoiceNumber } from "../../../utils/formatToInvoiceNumber";
 import { decodeEntities } from "../../../utils/decodeEntities";
 import { isSubdomain } from "../../../utils/isSubdomain";
+import { loadPdfMake } from "../../../utils/loadPdfMake";
 import firstStep from "../../../components/payment/school/firstStep.vue";
 import secondStep from "../../../components/payment/school/secondStep.vue";
 import thirdStep from "../../../components/payment/school/thirdStep.vue";
 import modal from "../../../components/ui/modal.vue";
 import { useNotify } from "~/composables/useNotify";
 const config = useRuntimeConfig();
-const { $axiosPlugin, $pdfMake, $contacts } = useNuxtApp();
+const { $axiosPlugin, $contacts } = useNuxtApp();
 const schoolStore = useSchoolStore();
 const route = useRoute();
 const router = useRouter();
@@ -1276,8 +1277,9 @@ const generateInvoice = async (data) => {
     pageMargins: [40, 20, 40, 20],
   };
 
-  //$pdfMake.createPdf(docDefinition).open();
-  $pdfMake.createPdf(docDefinition).download(`${docTitle}.pdf`);
+  //pdfMake.createPdf(docDefinition).open();
+  const pdfMake = await loadPdfMake();
+  pdfMake.createPdf(docDefinition).download(`${docTitle}.pdf`);
   closeSubscriptionModal();
   getSchool();
 };

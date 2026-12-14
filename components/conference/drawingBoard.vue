@@ -246,7 +246,7 @@ defineExpose({ learnersCanEdit, accessPending, toggleLearnersAccess });
 // Сообщаем серверу, кто я на доске (до загрузки доски и после переподключения)
 const sendRole = () => $socketPlugin.emit('board:role', { canManage: props.canManage });
 
-const { $socketPlugin, $hammer } = useNuxtApp();
+const { $socketPlugin } = useNuxtApp();
 const { t } = useI18n();
 const confirm = useConfirm();
 const notify = useNotify();
@@ -389,6 +389,7 @@ const gridStyle = computed(() => ({
 let F = null;          // модуль fabric (грузится только при открытии доски)
 let canvas = null;
 let hammer = null;
+let unmounted = false;
 let resizeObserver = null;
 const byId = new Map(); // id -> объект на холсте (без черновиков)
 
@@ -1320,10 +1321,13 @@ const resize = () => {
 // ===== Два пальца: перемещение и масштаб =====
 let twoFinger = false;
 
-const setupGestures = () => {
-    hammer = new $hammer.Manager(stage.value, { touchAction: 'none' });
-    const twoPan = new $hammer.Pan({ event: 'twopan', pointers: 2, threshold: 0, direction: $hammer.DIRECTION_ALL });
-    const pinch = new $hammer.Pinch();
+// hammerjs — только на доске (раньше плагином на каждой странице)
+const setupGestures = async () => {
+    const Hammer = (await import('hammerjs')).default;
+    if (unmounted || !stage.value) return;
+    hammer = new Hammer.Manager(stage.value, { touchAction: 'none' });
+    const twoPan = new Hammer.Pan({ event: 'twopan', pointers: 2, threshold: 0, direction: Hammer.DIRECTION_ALL });
+    const pinch = new Hammer.Pinch();
     twoPan.recognizeWith(pinch);
     hammer.add([twoPan, pinch]);
 
@@ -1414,6 +1418,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+    unmounted = true;
     window.removeEventListener('keydown', handleKeyDown);
     window.removeEventListener('keyup', handleKeyUp);
     document.removeEventListener('pointerdown', handlePointerDown);

@@ -432,12 +432,16 @@
           <span class="kicker">{{ $t("pages.home.video.kicker") }}</span>
           <h2>{{ $t("pages.home.video.title") }}</h2>
         </div>
-        <div class="video-frame" v-reveal>
+        <!-- Плеер (hls.js, plyr, постер ~1,5 МБ) — только когда до видео
+             недалеко долистали; до этого — плашка того же размера -->
+        <div ref="videoFrame" class="video-frame" v-reveal>
           <videoPlayer
+            v-if="showVideo"
             :src="config.public.apiBase + '/media/get/QSY7hqAANPiNyKfbvYsdrXCXJpgK70jKi128EJTt.m3u8'"
             :preview="false"
             :poster="config.public.apiBase + '/media/get/suUf67reTVXNDXXjmX26bqPpLrcc6Vwv7Kw0RXtf.jpg'"
           />
+          <div v-else class="video-placeholder"></div>
         </div>
       </div>
     </section>
@@ -556,9 +560,9 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, defineAsyncComponent } from "vue";
 import modal from "../components/ui/modal.vue";
-import videoPlayer from "../components/ui/videoPlayer.vue";
+const videoPlayer = defineAsyncComponent(() => import("../components/ui/videoPlayer.vue"));
 
 const { t, localeProperties } = useI18n();
 const { $axiosPlugin, $contacts } = useNuxtApp();
@@ -603,7 +607,8 @@ usePageSeo({
   }),
 });
 
-const bg = (name) => ({ backgroundImage: `url(/images/conference/${name}.png)` });
+// Мелкие плашки макета — уменьшенные копии фонов (public/images/conference/thumbs, 400px WebP)
+const bg = (name) => ({ backgroundImage: `url(/images/conference/thumbs/${name}.webp)` });
 
 // Участники в макете урока: с фото — камера включена, без — аватар на фоне
 const mockPupils = [
@@ -751,6 +756,29 @@ const vReveal = {
     observer?.unobserve(el);
   },
 };
+
+// Видео — по приближению к блоку (за ~600px до него)
+const videoFrame = ref(null);
+const showVideo = ref(false);
+let videoObserver = null;
+onMounted(() => {
+  if (!("IntersectionObserver" in window) || !videoFrame.value) {
+    showVideo.value = true;
+    return;
+  }
+  videoObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        showVideo.value = true;
+        videoObserver?.disconnect();
+        videoObserver = null;
+      }
+    },
+    { rootMargin: "600px 0px" },
+  );
+  videoObserver.observe(videoFrame.value);
+});
+onBeforeUnmount(() => videoObserver?.disconnect());
 
 onBeforeUnmount(() => {
   observer?.disconnect();
@@ -2007,6 +2035,11 @@ onBeforeUnmount(() => {
   border-radius: 1.25rem;
   overflow: hidden;
   box-shadow: 0 40px 80px -40px rgb(15 23 42 / 0.5);
+}
+
+.video-placeholder {
+  aspect-ratio: 16 / 9;
+  background: #0b1120;
 }
 
 /* Вопросы */

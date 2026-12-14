@@ -19,7 +19,11 @@ const readToken = () => {
 export default defineNuxtPlugin((nuxtApp) => {
     const config = useRuntimeConfig();
 
+    // Без автоподключения: сокет нужен только конференции, она сама вызывает
+    // connect() при входе в комнату (joinToRoom) и disconnect() при выходе.
+    // Раньше соединение открывалось у каждого посетителя на любой странице
     const socket = io(config.public.socketBase, {
+        autoConnect: false,
         auth: (cb) => cb({ token: readToken() }),
     });
 

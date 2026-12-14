@@ -63,46 +63,49 @@ export default defineNuxtConfig({
           type: 'text/javascript',
         },
         {
+          // Яндекс.Метрика и GTM. Очереди ym/dataLayer создаются сразу (init и события
+          // не теряются), а сами tag.js/gtm.js грузятся позже — при первом действии
+          // пользователя или через 3.5 с после load. Иначе Метрика с Вебвизором
+          // занимает основной поток на 2.5–5 с при загрузке (TBT в Lighthouse)
           innerHTML: `
-            (function(m,e,t,r,i,k,a){
-              m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-              m[i].l=1*new Date();
+            (function(w, d) {
+              w.ym = w.ym || function() { (w.ym.a = w.ym.a || []).push(arguments); };
+              w.ym.l = 1 * new Date();
+              ym(103898375, 'init', {
+                ssr:true,
+                webvisor:true,
+                clickmap:true,
+                ecommerce:"dataLayer",
+                referrer: d.referrer,
+                url: location.href,
+                accurateTrackBounce:true,
+                trackLinks:true
+              });
 
-              for (var j = 0; j < document.scripts.length; j++) {
-                if (document.scripts[j].src === r) {
-                  return;
-                }
+              w.dataLayer = w.dataLayer || [];
+              w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+              var loaded = false;
+              var events = ['scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove'];
+              function add(src) {
+                var s = d.createElement('script');
+                s.async = true;
+                s.src = src;
+                d.head.appendChild(s);
               }
-
-              k=e.createElement(t),
-              a=e.getElementsByTagName(t)[0],
-              k.async=1,
-              k.src=r,
-              a.parentNode.insertBefore(k,a)
-
-            })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=103898375', 'ym');
-
-            ym(103898375, 'init', {
-              ssr:true,
-              webvisor:true,
-              clickmap:true,
-              ecommerce:"dataLayer",
-              referrer: document.referrer,
-              url: location.href,
-              accurateTrackBounce:true,
-              trackLinks:true
-            });
+              function load() {
+                if (loaded) return;
+                loaded = true;
+                events.forEach(function(e) { w.removeEventListener(e, load); });
+                add('https://mc.yandex.ru/metrika/tag.js?id=103898375');
+                add('https://www.googletagmanager.com/gtm.js?id=GTM-KDHBKT4F');
+              }
+              events.forEach(function(e) { w.addEventListener(e, load, { once: true, passive: true }); });
+              function later() { setTimeout(load, 3500); }
+              if (d.readyState === 'complete') later();
+              else w.addEventListener('load', later, { once: true });
+            })(window, document);
           `,
-          type: 'text/javascript',
-        },
-        {
-          innerHTML: `
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-KDHBKT4F');
-            `,
           type: 'text/javascript',
         }
       ],
@@ -169,7 +172,8 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ["@nuxtjs/i18n", 'nuxt-auth-sanctum', '@pinia/nuxt', '@vueuse/motion/nuxt', "nuxt-pdfmake"],
+  // pdfmake — по требованию (utils/loadPdfMake.js), не модулем на каждой странице
+  modules: ["@nuxtjs/i18n", 'nuxt-auth-sanctum', '@pinia/nuxt', '@vueuse/motion/nuxt'],
 
   postcss: {
     plugins: {
@@ -284,8 +288,20 @@ export default defineNuxtConfig({
     defaultLocale: 'ru',
   },
 
+  nitro: {
+    // Готовые .gz/.br рядом со статикой (_nuxt/*.js, css, шрифты): Node отдаёт
+    // их сжатыми сам, даже если nginx просто проксирует без gzip
+    compressPublicAssets: { gzip: true, brotli: true },
+  },
+
+  features: {
+    // CSS — отдельными файлами (кэшируются браузером), а не ~550 КБ <style>
+    // внутри HTML каждой страницы
+    inlineStyles: false,
+  },
+
   build: {
-    // vue-toastification - old commonjs module 
+    // vue-toastification - old commonjs module
     transpile: ['vue-toastification'],
   },
 

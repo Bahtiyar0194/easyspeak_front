@@ -6,6 +6,7 @@
       class="plyr-player"
       controls
       playsinline
+      preload="metadata"
       controlsList="nodownload"
       :data-poster="props.poster"
     ></video>
@@ -21,12 +22,12 @@ import alert from "./alert.vue";
 import loader from "./loader.vue";
 import { useRouter, useRuntimeConfig } from "nuxt/app";
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import Hls from "hls.js";
+// hls.js (~500 КБ) — только для потокового видео (.m3u8), не в общей сборке страницы
 
 const router = useRouter();
 const pending = ref(false);
 const processing = ref(false);
-const { $axiosPlugin, $Plyr } = useNuxtApp();
+const { $axiosPlugin } = useNuxtApp();
 const config = useRuntimeConfig();
 const { t } = useI18n();
 
@@ -141,7 +142,9 @@ async function initPlyr(video, options = {}) {
   }
 
   const mergedOptions = { ...options, ...previewOptions };
-  player = new $Plyr(video, mergedOptions);
+  // plyr — только там, где есть видео (раньше грузился плагином на каждой странице)
+  const Plyr = (await import("plyr")).default;
+  player = new Plyr(video, mergedOptions);
 }
 
 async function loadAndInitVideo(fileName, video, baseOptions) {
@@ -154,14 +157,19 @@ async function loadAndInitVideo(fileName, video, baseOptions) {
     }
 
     if (response.data.target.endsWith(".m3u8")) {
+      const Hls = (await import("hls.js")).default;
       if (Hls.isSupported()) {
-        hls = new Hls();
+        // Видео качаем только после «Play»: раньше фрагменты (десятки МБ
+        // в 1080p) грузились сразу при открытии страницы. Манифест (список
+        // качеств) по-прежнему загружается заранее — он маленький
+        hls = new Hls({ autoStartLoad: false });
         hls.loadSource(
           config.public.apiBase + "/media/get/" + response.data.target
         );
         hls.attachMedia(video);
+        video.addEventListener("play", () => hls?.startLoad(), { once: true });
 
-        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+        hls.on(Hls.Events.MANIFEST_PARSED, async (_, data) => {
           const qualities = [...new Set(data.levels.map((l) => l.height))].sort(
             (a, b) => a - b
           );
@@ -176,7 +184,9 @@ async function loadAndInitVideo(fileName, video, baseOptions) {
             },
           };
 
-          initPlyr(video, plyrOptions);
+          // initPlyr асинхронный: без await player здесь ещё null
+          await initPlyr(video, plyrOptions);
+          if (!player) return;
 
           player.on("qualitychange", (event) => {
             setQuality(event.detail.plyr.quality);
