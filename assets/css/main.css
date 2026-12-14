@@ -9031,6 +9031,33 @@ tr.row-highlight > td{
   background-color: rgb(255 251 235 / 0.97);
 }
 
+/* Ученик смотрит сам — кнопка «К учителю» рядом с режимом доски */
+.board-follow-chip{
+  @apply ml-2 cursor-pointer text-corp hover:bg-slate-50;
+  border-color: currentColor;
+}
+
+/* Чужой рисунок за краем экрана: стрелка у края, нажатие — показать */
+.board-offscreen{
+  @apply absolute z-[5] flex items-center justify-center w-10 h-10 rounded-full bg-white text-corp border border-slate-200 cursor-pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 20px -10px rgb(15 23 42 / 0.5);
+  animation: board-offscreen-pulse 1.6s ease-in-out infinite;
+}
+
+.board-offscreen i{
+  @apply text-lg leading-none;
+}
+
+@keyframes board-offscreen-pulse{
+  0%, 100% { box-shadow: 0 0 0 0 rgb(59 130 246 / 0.35), 0 8px 20px -10px rgb(15 23 42 / 0.5); }
+  50% { box-shadow: 0 0 0 8px rgb(59 130 246 / 0), 0 8px 20px -10px rgb(15 23 42 / 0.5); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .board-offscreen{ animation: none; }
+}
+
 
 /* ===== Чей ресурс: EasySpeak или школы (components/ui/ownerBadge.vue) ===== */
 .owner-badge{

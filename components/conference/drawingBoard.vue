@@ -6,6 +6,13 @@
             <canvas ref="canvasEl"></canvas>
         </div>
 
+        <!-- Чужой рисунок за краем экрана: стрелка в его сторону -->
+        <button v-if="offscreenMark" type="button" class="board-offscreen"
+            :style="{ left: offscreenMark.x + 'px', top: offscreenMark.y + 'px' }"
+            :title="$t('board.offscreen')" :aria-label="$t('board.offscreen')" @click="showOffscreen">
+            <i class="bi bi-arrow-right" :style="{ transform: `rotate(${offscreenMark.angle}rad)` }" aria-hidden="true"></i>
+        </button>
+
         <!-- Слева сверху: действия -->
         <div ref="actionsBar" class="board-actions" role="group">
             <template v-if="!readOnly">
@@ -83,7 +90,7 @@
                 <i class="bi bi-plus-lg" aria-hidden="true"></i>
             </button>
             <button type="button" class="board-btn" :title="$t('board.zoom_fit')" :aria-label="$t('board.zoom_fit')"
-                @click="fitToContent()">
+                @click="fitToContent(); leaveFollow()">
                 <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
             </button>
         </div>
@@ -96,6 +103,12 @@
                     <i :class="learnersCanEdit ? 'bi bi-people-fill' : 'bi bi-lock-fill'" aria-hidden="true"></i>
                     <span>{{ accessLabel }}</span>
                 </span>
+                <!-- Ученик сам прокрутил / приблизил — вернуться к виду учителя -->
+                <button v-if="teacherView && !following" type="button" class="board-chip board-follow-chip"
+                    :title="$t('board.follow.title')" @click="followTeacher">
+                    <i class="bi bi-person-video3" aria-hidden="true"></i>
+                    <span>{{ $t('board.follow.back') }}</span>
+                </button>
             </div>
             <div v-if="loading || imageLoading || showHint" class="board-status" aria-live="polite">
                 <span v-if="loading || imageLoading" class="board-chip">
@@ -408,13 +421,17 @@ const syncViewport = () => {
     scale.value = vpt[0];
     viewOffset.x = vpt[4];
     viewOffset.y = vpt[5];
+    scheduleView();
 };
 
 const clampZoom = (z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
-// point — в координатах экрана холста (viewport); без него — центр
+// point — в координатах экрана холста (viewport); без него — центр.
+// Масштаб и прокрутку меняет только сам пользователь — у ученика это
+// выключает «Следить за учителем»
 const zoomTo = (z, point = null) => {
     if (!canvas) return;
+    leaveFollow();
     const p = point || new F.Point(canvas.getWidth() / 2, canvas.getHeight() / 2);
     canvas.zoomToPoint(p, clampZoom(z));
     syncViewport();
@@ -431,6 +448,7 @@ const zoomStep = (direction) => {
 
 const panBy = (dx, dy) => {
     if (!canvas) return;
+    leaveFollow();
     canvas.relativePan(new F.Point(dx, dy));
     syncViewport();
 };
@@ -484,6 +502,133 @@ const contentBounds = () => {
         maxY = Math.max(maxY, r.top + r.height);
     });
     return { left: minX, top: minY, width: maxX - minX, height: maxY - minY };
+};
+
+// ===== Вид учителя: ученики смотрят туда же =====
+// Учитель отправляет прямоугольник доски, который видит (board:view), ученик
+// вписывает его в свой экран: телефон видит ту же область, что и компьютер
+// учителя, только мельче. Ученик сам прокрутил или приблизил — следование
+// на паузе до кнопки «К учителю»
+const FOLLOW_MIN_ZOOM = 0.02; // ниже MIN_ZOOM: широкий вид учителя целиком на узком телефоне
+const VIEW_INTERVAL = 80;     // мс между отправками вида
+const following = ref(true);
+const teacherView = ref(null); // { x, y, w, h } в координатах доски
+let followPending = false;     // вид пришёл посреди жеста — применим после
+let viewTimer = null;
+let lastSentView = '';
+
+const sendView = () => {
+    viewTimer = null;
+    if (!canvas || !props.canManage || !props.active) return;
+    const vpt = canvas.viewportTransform;
+    const z = vpt[0];
+    const view = {
+        x: round(-vpt[4] / z),
+        y: round(-vpt[5] / z),
+        w: round(canvas.getWidth() / z),
+        h: round(canvas.getHeight() / z)
+    };
+    const key = JSON.stringify(view);
+    if (key === lastSentView) return;
+    lastSentView = key;
+    $socketPlugin.emit('board:view', view);
+};
+
+const scheduleView = () => {
+    if (props.canManage && !viewTimer) viewTimer = setTimeout(sendView, VIEW_INTERVAL);
+};
+
+const applyTeacherView = () => {
+    const v = teacherView.value;
+    if (!canvas || !v || props.canManage || !following.value) return;
+    // Не двигаем доску из-под пальца / пера
+    if (gesture || twoFinger || canvas._currentTransform) {
+        followPending = true;
+        return;
+    }
+    followPending = false;
+    const w = canvas.getWidth();
+    const h = canvas.getHeight();
+    const z = Math.min(MAX_ZOOM, Math.max(FOLLOW_MIN_ZOOM, Math.min(w / v.w, h / v.h)));
+    canvas.setViewportTransform([z, 0, 0, z, (w - v.w * z) / 2 - v.x * z, (h - v.h * z) / 2 - v.y * z]);
+    syncViewport();
+    canvas.requestRenderAll();
+};
+
+const applyPendingFollow = () => {
+    if (followPending) setTimeout(applyTeacherView);
+};
+
+const leaveFollow = () => {
+    if (!props.canManage && teacherView.value) following.value = false;
+};
+
+const followTeacher = () => {
+    following.value = true;
+    applyTeacherView();
+};
+
+// ===== Чужой рисунок за краем экрана =====
+// Кто-то нарисовал там, куда я не смотрю, — у края стрелка в его сторону
+const OFFSCREEN_TTL = 12000;
+const MARK_INSET = { left: 28, right: 28, top: 76, bottom: 100 }; // мимо панелей сверху и снизу
+const stageSize = reactive({ w: 0, h: 0 });
+const offscreenTarget = ref(null); // центр рисунка в координатах доски
+let offscreenTimer = null;
+
+const noteRemote = (objs) => {
+    if (!canvas || !stageSize.w) return;
+    const rects = objs.filter(Boolean).map((o) => o.getBoundingRect());
+    if (!rects.length) return;
+    const left = Math.min(...rects.map((r) => r.left));
+    const top = Math.min(...rects.map((r) => r.top));
+    const right = Math.max(...rects.map((r) => r.left + r.width));
+    const bottom = Math.max(...rects.map((r) => r.top + r.height));
+    const vpt = canvas.viewportTransform;
+    const z = vpt[0];
+    // Хоть частично на экране — видно, стрелка не нужна
+    const visible = right * z + vpt[4] > 0 && left * z + vpt[4] < stageSize.w
+        && bottom * z + vpt[5] > 0 && top * z + vpt[5] < stageSize.h;
+    if (visible) return;
+    offscreenTarget.value = { x: (left + right) / 2, y: (top + bottom) / 2 };
+    clearTimeout(offscreenTimer);
+    offscreenTimer = setTimeout(() => (offscreenTarget.value = null), OFFSCREEN_TTL);
+};
+
+// Где стрелка: на краю экрана по линии «центр экрана → рисунок»
+const offscreenMark = computed(() => {
+    const target = offscreenTarget.value;
+    const W = stageSize.w;
+    const H = stageSize.h;
+    if (!target || !W || !H) return null;
+    const sx = target.x * scale.value + viewOffset.x;
+    const sy = target.y * scale.value + viewOffset.y;
+    if (sx >= 0 && sx <= W && sy >= 0 && sy <= H) return null;
+    const cx = W / 2;
+    const cy = H / 2;
+    const dx = sx - cx;
+    const dy = sy - cy;
+    const kx = dx > 0 ? (W - MARK_INSET.right - cx) / dx : dx < 0 ? (cx - MARK_INSET.left) / -dx : Infinity;
+    const ky = dy > 0 ? (H - MARK_INSET.bottom - cy) / dy : dy < 0 ? (cy - MARK_INSET.top) / -dy : Infinity;
+    const k = Math.max(0, Math.min(kx, ky));
+    return { x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx) };
+});
+
+// Рисунок оказался на экране (сам долистал) — стрелка больше не нужна
+watch(offscreenMark, (mark) => {
+    if (!mark && offscreenTarget.value && stageSize.w) offscreenTarget.value = null;
+});
+
+// Показать рисунок: он в центре экрана, масштаб прежний
+const showOffscreen = () => {
+    const target = offscreenTarget.value;
+    offscreenTarget.value = null;
+    if (!canvas || !target) return;
+    leaveFollow();
+    const z = scale.value;
+    canvas.setViewportTransform([z, 0, 0, z, canvas.getWidth() / 2 - target.x * z, canvas.getHeight() / 2 - target.y * z]);
+    syncViewport();
+    canvas.requestRenderAll();
 };
 
 // ===== Объекты: создание, сериализация, применение =====
@@ -682,6 +827,10 @@ const onRemoteDraft = async (data) => {
     draft.obj = asDraft(next);
     canvas.add(draft.obj);
     canvas.requestRenderAll();
+    if (!draft.noted) {
+        draft.noted = true;
+        noteRemote([draft.obj]);
+    }
 };
 
 // ===== Построение фигур =====
@@ -791,6 +940,7 @@ const cancelGesture = () => {
     gesture = null;
     panning.value = false;
     canvas.requestRenderAll();
+    applyPendingFollow();
 };
 
 const onMouseDown = (opt) => {
@@ -862,6 +1012,7 @@ const onMouseUp = (opt) => {
     gesture = null;
     clearTimeout(draftTimer);
     draftTimer = null;
+    applyPendingFollow();
 
     if (g.kind === 'pan') {
         panning.value = false;
@@ -1138,7 +1289,10 @@ watch(readOnly, (ro) => {
 });
 
 // Роль могла определиться позже (данные конференции пришли после доски)
-watch(() => props.canManage, () => sendRole());
+watch(() => props.canManage, () => {
+    sendRole();
+    scheduleView();
+});
 watch([panning, spacePressed], updateCursor);
 
 // ===== Очистка и экспорт =====
@@ -1201,6 +1355,7 @@ const loadBoard = () => {
         }
         loadAttempts = 0;
         learnersCanEdit.value = Boolean(res.learnersCanEdit);
+        if (res.view && res.view.w > 0 && res.view.h > 0) teacherView.value = res.view;
         const objs = res.objects || [];
         await enqueue(async () => {
             applyClear();
@@ -1208,16 +1363,26 @@ const loadBoard = () => {
             if (objs.length) {
                 await applyAdd(objs);
                 remember(objs);
-                fitToContent();
             }
+            if (!props.canManage && following.value && teacherView.value) applyTeacherView();
+            else if (objs.length) fitToContent();
         });
         loading.value = false;
+        // Учитель: сервер мог перезапуститься и забыть вид — отправляем заново
+        if (props.canManage) {
+            lastSentView = '';
+            scheduleView();
+        }
     });
 };
 
 // ===== Сокет: события других участников (по очереди) =====
 const socketHandlers = {
-    'board:add': (list) => enqueue(() => { remember(list); return applyAdd(list); }),
+    'board:add': (list) => enqueue(async () => {
+        remember(list);
+        await applyAdd(list);
+        noteRemote(list.map((j) => byId.get(j?.id)));
+    }),
     'board:update': (list) => enqueue(() => { remember(list); return applyUpdate(list); }),
     'board:remove': (ids) => enqueue(() => applyRemove(ids)),
     'board:clear': () => enqueue(() => { cancelGesture(); applyClear(); }),
@@ -1233,6 +1398,12 @@ const socketHandlers = {
         notify(value ? 'success' : 'warning', value ? t('board.access.notify_open') : t('board.access.notify_locked'));
         // Правку, которую сервер мог уже не принять, сверяем с общей доской
         if (!value) loadBoard();
+    },
+    // Учитель прокрутил / приблизил доску
+    'board:view': (view) => {
+        if (!view || !(view.w > 0) || !(view.h > 0)) return;
+        teacherView.value = view;
+        applyTeacherView();
     },
     // Переподключились — доска могла измениться
     connect: () => loadBoard()
@@ -1315,7 +1486,12 @@ const resize = () => {
     const { clientWidth, clientHeight } = stage.value;
     if (!clientWidth || !clientHeight) return;
     canvas.setDimensions({ width: clientWidth, height: clientHeight });
+    stageSize.w = clientWidth;
+    stageSize.h = clientHeight;
     canvas.requestRenderAll();
+    // Учитель: видимая область изменилась. Ученик: вписать вид учителя заново
+    scheduleView();
+    applyTeacherView();
 };
 
 // ===== Два пальца: перемещение и масштаб =====
@@ -1400,6 +1576,8 @@ onMounted(async () => {
     canvas.on('selection:updated', updateSelectionState);
     canvas.on('selection:cleared', updateSelectionState);
 
+    stageSize.w = canvas.getWidth();
+    stageSize.h = canvas.getHeight();
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage.value);
 
@@ -1425,6 +1603,8 @@ onUnmounted(() => {
     Object.entries(socketHandlers).forEach(([event, handler]) => $socketPlugin.off(event, handler));
     clearTimeout(loadTimer);
     clearTimeout(draftTimer);
+    clearTimeout(viewTimer);
+    clearTimeout(offscreenTimer);
     drafts.forEach((d) => clearTimeout(d.timer));
     resizeObserver?.disconnect();
     hammer?.destroy();

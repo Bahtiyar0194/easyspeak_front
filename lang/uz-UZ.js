@@ -871,6 +871,11 @@ export default {
         clear_confirm: 'Doska konferensiyaning barcha ishtirokchilarida tozalanadi.',
         text_placeholder: 'Matnni kiriting va Enter ni bosing',
         zoom_fit: 'Hammasini ko\'rsatish',
+        follow: {
+            back: 'O‘qituvchiga',
+            title: 'O‘qituvchi qarayotgan joyga qarash',
+        },
+        offscreen: 'Ekran chetidan tashqarida yangi rasm — ko‘rsatish',
         more: 'Yana',
         insert_image: 'Dars materiallaridan rasm',
         lesson_images: 'Dars rasmlari',

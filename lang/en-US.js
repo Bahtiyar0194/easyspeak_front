@@ -871,6 +871,11 @@ export default {
         clear_confirm: 'The board will be cleared for all conference participants.',
         text_placeholder: 'Enter text and press Enter',
         zoom_fit: 'Show all',
+        follow: {
+            back: 'To teacher',
+            title: 'Look where the teacher is looking',
+        },
+        offscreen: 'New drawing off screen — show it',
         more: 'More',
         insert_image: 'Image from lesson materials',
         lesson_images: 'Lesson images',
