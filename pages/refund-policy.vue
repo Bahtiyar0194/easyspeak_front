@@ -186,8 +186,8 @@
 </template>
 <script setup>
 const { t, localeProperties } = useI18n();
-useHead({
-  title: t("pages.refund-policy.title"),
-  meta: [{ name: "description", content: t("pages.home.description") }],
+usePageSeo({
+  title: () => t("pages.refund-policy.title"),
+  description: () => t("pages.home.description"),
 });
 </script>

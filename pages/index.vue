@@ -576,9 +576,30 @@ const registerUrl = "https://easyspeak.kz/auth/register";
 const aiUrl = "https://ai.easyspeak.kz/auth/login";
 const liveUrl = "https://easyspeak.kz/auth/login";
 
-useHead({
-  title: $contacts.name + " - " + t("pages.home.header-title"),
-  meta: [{ name: "description", content: t("pages.home.description") }],
+const siteUrl = useRequestURL().origin;
+usePageSeo({
+  title: () => $contacts.name + " — " + t("pages.home.header-title"),
+  description: () => t("pages.home.description"),
+  // schema.org: организация и сайт — для карточки в поиске
+  jsonLd: () => ({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: $contacts.name,
+        url: siteUrl,
+        logo: siteUrl + "/icon-512.png",
+        email: $contacts.email,
+        telephone: $contacts.phone,
+      },
+      {
+        "@type": "WebSite",
+        name: $contacts.site_name,
+        url: siteUrl,
+        inLanguage: localeProperties.value.code,
+      },
+    ],
+  }),
 });
 
 const bg = (name) => ({ backgroundImage: `url(/images/conference/${name}.png)` });

@@ -186,8 +186,7 @@ const trainingTypes = ref(["self_study", "with_the_teacher"]);
 const trainingType = ref(trainingTypes.value[0]);
 
 const { $axiosPlugin } = useNuxtApp();
-const pending = ref(true);
-const levels = ref([]);
+const api = useServerApi();
 const currentLevel = ref(null);
 const levelModalIsVisible = ref(false);
 const pendingSend = ref(false);
@@ -199,44 +198,49 @@ const selectedLocationId = ref(null);
 const selections = ref([]);
 const schools = ref([]);
 
-const pageTitle = ref("");
+// Курс и уровни грузятся на сервере — поисковик видит их в HTML
+const { data, pending, error } = await useAsyncData("public-course-" + course_slug, () =>
+  api("courses/get_levels_index/" + encodeURIComponent(course_slug)),
+);
+const course = computed(() => data.value?.course || null);
+const levels = computed(() => data.value?.levels || []);
+const pageTitle = computed(() => course.value?.course_name || "");
 
-useHead(() => ({
-  title: pageTitle.value,
-  meta: [{ name: "description", content: "Courses" }],
-}));
+// Нет курса — поисковику настоящий 404, в браузере — страница ошибки, как раньше
+if (error.value && import.meta.server) {
+  setResponseStatus(useRequestEvent(), error.value.statusCode || 500);
+}
 
-const getLevels = async () => {
-  pending.value = true;
+// Названия для «хлебных крошек» (components/ui/breadcrumb.vue)
+watch(
+  pageTitle,
+  (name) => {
+    if (name) setCrumbLabels({ course: name });
+  },
+  { immediate: true },
+);
 
-  await $axiosPlugin
-    .get("courses/get_levels_index/" + course_slug)
-    .then((response) => {
-      // Названия для «хлебных крошек» (components/ui/breadcrumb.vue)
-      setCrumbLabels({
-        course: response.data.course.course_name,
-      });
-
-      pageTitle.value = response.data.course.course_name;
-
-      levels.value = response.data.levels;
-      pending.value = false;
-    })
-    .catch((err) => {
-      if (err.response) {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      } else {
-        router.push("/error");
-      }
-    });
-};
+const requestUrl = useRequestURL();
+const { t } = useI18n();
+usePageSeo({
+  title: pageTitle,
+  description: () => decodeEntities(course.value?.course_description || "") || t("pages.courses.seo_description"),
+  // schema.org Course: название, описание, кто проводит
+  jsonLd: () =>
+    course.value && {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: course.value.course_name,
+      description:
+        decodeEntities(course.value.course_description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ||
+        course.value.course_name,
+      provider: {
+        "@type": "Organization",
+        name: course.value.school_name || "EasySpeak",
+        sameAs: requestUrl.origin,
+      },
+    },
+});
 
 const getCities = async () => {
   await $axiosPlugin
@@ -378,7 +382,12 @@ const sendRequest = async () => {
 
 onMounted(() => {
   getCities();
-  getLevels();
+  if (error.value) {
+    router.push({
+      path: "/error",
+      query: { status: error.value.statusCode, message: error.value.data?.message },
+    });
+  }
 });
 
 watch(

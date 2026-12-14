@@ -2193,6 +2193,7 @@ export default {
             }
         },
         courses: {
+            seo_description: 'Foreign language courses on EasySpeak: interactive lessons, checked exercises, online classes with a teacher or self-study.',
             title: 'Courses',
             my_courses: 'My courses',
             levels_count: 'Levels: {count}',

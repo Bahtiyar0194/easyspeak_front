@@ -5,8 +5,8 @@
 import content from "../components/privacy-policy/content.vue";
 const { t } = useI18n();
 
-useHead({
-  title: t("pages.privacy-policy.title"),
-  meta: [{ name: "description", content: t("pages.home.description") }],
+usePageSeo({
+  title: () => t("pages.privacy-policy.title"),
+  description: () => t("pages.home.description"),
 });
 </script>

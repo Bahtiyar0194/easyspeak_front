@@ -2193,6 +2193,7 @@ export default {
             }
         },
         courses: {
+            seo_description: 'EasySpeak’dagi chet tili kurslari: interaktiv darslar, tekshiriladigan topshiriqlar, o‘qituvchi bilan onlayn darslar yoki mustaqil o‘qish.',
             title: 'Kurslar',
             my_courses: 'Mening kurslarim',
             levels_count: 'Darajalar: {count}',

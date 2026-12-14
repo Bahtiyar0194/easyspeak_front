@@ -22,43 +22,25 @@ import { useRouter } from "nuxt/app";
 import courseCard from "../../components/courses/courseCard.vue";
 
 const router = useRouter();
-const { $axiosPlugin } = useNuxtApp();
-const pending = ref(true);
-const courses = ref([]);
-
+const api = useServerApi();
 const { t } = useI18n();
 
-useHead({
-  title: t("pages.courses.title"),
-  meta: [{ name: "description", content: "Courses" }],
+// Курсы грузятся на сервере — поисковик видит их в HTML
+const { data, pending, error } = await useAsyncData("public-courses", () => api("courses/get"));
+const courses = computed(() => data.value || []);
+
+usePageSeo({
+  title: () => t("pages.courses.title"),
+  description: () => t("pages.courses.seo_description"),
 });
 
-const getCourses = async () => {
-  pending.value = true;
-
-  await $axiosPlugin
-    .get("courses/get")
-    .then((response) => {
-      courses.value = response.data;
-      pending.value = false;
-    })
-    .catch((err) => {
-      if (err.response) {
-        router.push({
-          path: "/error",
-          query: {
-            status: err.response.status,
-            message: err.response.data.message,
-            url: err.request.responseURL,
-          },
-        });
-      } else {
-        router.push("/error");
-      }
-    });
-};
-
+// Как раньше: ошибка API — на страницу ошибки (в браузере)
 onMounted(() => {
-  getCourses();
+  if (error.value) {
+    router.push({
+      path: "/error",
+      query: { status: error.value.statusCode, message: error.value.data?.message },
+    });
+  }
 });
 </script>

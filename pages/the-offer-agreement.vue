@@ -1342,9 +1342,9 @@ const { t, localeProperties } = useI18n();
 const headings = ref([]);
 const headerOffset = 110;
 
-useHead({
-  title: t("pages.the-offer-agreement.title"),
-  meta: [{ name: "description", content: t('pages.home.description') }],
+usePageSeo({
+  title: () => t("pages.the-offer-agreement.title"),
+  description: () => t("pages.home.description"),
 });
 
 onMounted(() => {
