@@ -25,6 +25,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     const iso = ($i18n.localeProperties.value?.iso || locale).replace("-", "_");
     const path = route.path === "/" ? "/" : route.path.replace(/\/$/, "");
     const canonical = origin + path;
+    const ogImage = `${origin}/images/og/og-${ALL_LOCALES.includes(locale) ? locale : DEFAULT_LOCALE}.jpg?v=1`;
+    const ogAlt = `EasySpeak — ${$i18n.t("pages.home.hero.title_1")} ${$i18n.t("pages.home.hero.title_2")}`;
     // Страница ошибки (404 и др.) — не в поиск и без canonical
     const noindex = schoolHost || !!nuxtError.value || NOINDEX_PATHS.test(route.path);
     const alternates =
@@ -56,8 +58,16 @@ export default defineNuxtPlugin((nuxtApp) => {
         { property: "og:type", content: "website", key: "og:type" },
         { property: "og:locale", content: iso, key: "og:locale" },
         { property: "og:url", content: canonical, key: "og:url" },
-        { property: "og:image", content: `${origin}/icon-512.png`, key: "og:image" },
-        { name: "twitter:card", content: "summary", key: "twitter:card" },
+        // Картинка превью ссылки 1200×630 на языке страницы (public/images/og).
+        // ?v= — сменить, когда картинки перерисованы: соцсети кэшируют по адресу
+        { property: "og:image", content: ogImage, key: "og:image" },
+        { property: "og:image:secure_url", content: ogImage, key: "og:image:secure_url" },
+        { property: "og:image:type", content: "image/jpeg", key: "og:image:type" },
+        { property: "og:image:width", content: "1200", key: "og:image:width" },
+        { property: "og:image:height", content: "630", key: "og:image:height" },
+        { property: "og:image:alt", content: ogAlt, key: "og:image:alt" },
+        { name: "twitter:card", content: "summary_large_image", key: "twitter:card" },
+        { name: "twitter:image", content: ogImage, key: "twitter:image" },
       ],
     };
   });
