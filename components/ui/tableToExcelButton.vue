@@ -9,7 +9,8 @@ import * as XLSX from 'xlsx';
 
 const props = defineProps({
     table: {
-        type: HTMLElement,
+        // Элемент <table>. Не HTMLElement: на сервере (SSR) такого класса нет
+        type: Object,
         required: false
     },
     fileName: {

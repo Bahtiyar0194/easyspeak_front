@@ -53,7 +53,9 @@
 // Фото всегда закрывает квадрат целиком: zoom = 1 — по меньшей стороне.
 // getBlob() отдаёт JPEG 512×512 выбранной области.
 const props = defineProps({
-  file: { type: [File, Blob], default: null },
+  // Blob, а не File: File — его наследник, но в Node до 20 такого глобального
+  // класса нет, и страница падала при отрисовке на сервере
+  file: { type: Blob, default: null },
 });
 
 const OUTPUT = 512;
