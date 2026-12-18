@@ -1635,6 +1635,8 @@ export default {
             title: 'E-mailni tasdiqlash',
             success: '{name}, e-mailingiz tasdiqlandi. Rahmat!',
             invalid: 'Tasdiqlash havolasi yaroqsiz yoki muddati o\'tgan. Shaxsiy kabinetga kiring va xatni qayta yuboring.',
+            failed: 'E-mail tasdiqlanmadi: serverda xatolik yoki aloqa yo‘q. Qayta urinib ko‘ring.',
+            retry: 'Qayta urinish',
             banner_title: 'E-mailingizni tasdiqlang',
             banner_text: '{email} manziliga havola bilan xat yubordik. Topa olmadingizmi — «Spam» papkasini tekshiring yoki qayta yuboring.',
             banner_sent: 'Xat {email} manziliga yuborildi. Undagi havolaga o\'ting — havola 3 kun amal qiladi.',

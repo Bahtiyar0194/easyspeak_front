@@ -1635,6 +1635,8 @@ export default {
             title: 'Email confirmation',
             success: '{name}, your email is confirmed. Thank you!',
             invalid: 'The confirmation link is invalid or has expired. Sign in to your account and send the email again.',
+            failed: 'Could not confirm your e-mail because of a server or connection error. Please try again.',
+            retry: 'Try again',
             banner_title: 'Confirm your email',
             banner_text: 'We sent an email with a link to {email}. Can\'t find it? Check your spam folder or send it again.',
             banner_sent: 'The email was sent to {email}. Follow the link in it — the link is valid for 3 days.',

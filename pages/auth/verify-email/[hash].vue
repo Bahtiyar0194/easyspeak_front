@@ -16,6 +16,15 @@
               {{ $t("pages.dashboard.go_to_dashboard") }}
             </a>
           </template>
+          <!-- Сбой сервера или сети: ссылка, возможно, ещё рабочая -->
+          <template v-else-if="failed">
+            <i class="pi pi-exclamation-triangle text-5xl text-danger" aria-hidden="true"></i>
+            <p class="mt-3">{{ $t("pages.verify-email.failed") }}</p>
+            <button type="button" class="btn btn-primary full mt-4" @click="verify">
+              <i class="pi pi-refresh" aria-hidden="true"></i>
+              {{ $t("pages.verify-email.retry") }}
+            </button>
+          </template>
           <template v-else>
             <i class="bi bi-link-45deg text-5xl text-danger" aria-hidden="true"></i>
             <p class="mt-2">{{ $t("pages.verify-email.invalid") }}</p>
@@ -40,6 +49,8 @@ const route = useRoute();
 
 const pending = ref(true);
 const result = ref(null);
+// true — ошибка сервера или сети; «недействительна» — только ответ 422
+const failed = ref(false);
 
 // Кабинет — на адресе школы; если там не вошли, откроется страница входа
 const dashboardUrl = computed(() =>
@@ -57,14 +68,19 @@ definePageMeta({
   layout: "auth",
 });
 
-onMounted(async () => {
+const verify = async () => {
+  pending.value = true;
+  failed.value = false;
   try {
     const res = await $axiosPlugin.post("/auth/verify_email/" + route.params.hash);
     result.value = res.data;
   } catch (e) {
     result.value = null;
+    failed.value = e.response?.status !== 422;
   } finally {
     pending.value = false;
   }
-});
+};
+
+onMounted(verify);
 </script>

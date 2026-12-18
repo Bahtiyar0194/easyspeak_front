@@ -14,7 +14,7 @@
       <button
         v-if="!sent"
         type="button"
-        class="btn btn-sm btn-outline-primary"
+        class="btn btn-sm email-verify__btn"
         :class="{ loading: pending }"
         :disabled="pending"
         @click="resend"
@@ -96,6 +96,14 @@ const resend = async () => {
 .email-verify__text {
   @apply flex min-w-0 flex-1 flex-col text-sm;
   min-width: 14rem;
+}
+/* Кнопка в цвет плашки, а не фирменная */
+.email-verify__btn {
+  @apply border border-amber-400 bg-transparent text-amber-800 hover:bg-amber-100
+    dark:border-amber-300/50 dark:text-amber-100 dark:hover:bg-amber-400/15;
+}
+.email-verify__btn.loading {
+  --btn-spinner: theme("colors.amber.500");
 }
 .email-verify__close {
   @apply absolute right-3 top-3 opacity-60 hover:opacity-100;
