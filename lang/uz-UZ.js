@@ -1631,6 +1631,17 @@ export default {
             send: 'Agar bu manzil bilan akkaunt mavjud bo\'lsa, unga parolni tiklash havolasi bo\'lgan xat yubordik. Havola 1 soat amal qiladi. Pochta qutingizni, jumladan «Spam» papkasini ham tekshiring.',
             many_note: 'Agar sizning E-Mail manzilingiz bir nechta maktabda bo\'lsa, xatda har biri uchun alohida havola bo\'ladi.'
         },
+        'verify-email': {
+            title: 'E-mailni tasdiqlash',
+            success: '{name}, e-mailingiz tasdiqlandi. Rahmat!',
+            invalid: 'Tasdiqlash havolasi yaroqsiz yoki muddati o\'tgan. Shaxsiy kabinetga kiring va xatni qayta yuboring.',
+            banner_title: 'E-mailingizni tasdiqlang',
+            banner_text: '{email} manziliga havola bilan xat yubordik. Topa olmadingizmi — «Spam» papkasini tekshiring yoki qayta yuboring.',
+            banner_sent: 'Xat {email} manziliga yuborildi. Undagi havolaga o\'ting — havola 3 kun amal qiladi.',
+            resend: 'Qayta yuborish',
+            too_often: 'Xat allaqachon yuborilgan. Bir necha daqiqadan so\'ng qayta urinib ko\'ring.',
+        },
+
         'change-password': {
             title: 'Parolni o\'zgartirish',
             inst_1: 'Salom {name}! Iltimos, yangi parol o\'ylab toping va uni tasdiqlang. U ishonchli ekaniga va kamida 8 ta belgidan iboratligiga ishonch hosil qiling. Shundan so\'ng siz yana akkauntingizga kira olasiz.',

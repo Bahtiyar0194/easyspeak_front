@@ -1631,6 +1631,17 @@ export default {
             send: 'If an account with this address exists, we’ve sent it an email with a password recovery link. The link is valid for 1 hour. Check your inbox, including the Spam folder.',
             many_note: 'If your E-Mail is used in multiple schools, the email will contain a separate link for each one.'
         },
+        'verify-email': {
+            title: 'Email confirmation',
+            success: '{name}, your email is confirmed. Thank you!',
+            invalid: 'The confirmation link is invalid or has expired. Sign in to your account and send the email again.',
+            banner_title: 'Confirm your email',
+            banner_text: 'We sent an email with a link to {email}. Can\'t find it? Check your spam folder or send it again.',
+            banner_sent: 'The email was sent to {email}. Follow the link in it — the link is valid for 3 days.',
+            resend: 'Send again',
+            too_often: 'The email has already been sent. Please try again in a few minutes.',
+        },
+
         'change-password': {
             title: 'Change password',
             inst_1: 'Hello {name}! Please create a new password and confirm it. Make sure it is secure and contains at least 8 characters. After that, you’ll be able to sign in to your account again.',

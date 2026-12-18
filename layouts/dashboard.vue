@@ -81,6 +81,7 @@
           <div class="col-span-12">
             <breadcrumb />
           </div>
+          <client-only><emailVerifyBanner /></client-only>
           <NuxtPage />
         </div>
 
@@ -115,6 +116,7 @@ import schoolLogo from "../components/ui/schoolLogo.vue";
 import selectLocale from "../components/ui/selectLocale.vue";
 import notifications from "../components/ui/notifications.vue";
 import authUserMenu from "../components/auth/authUserMenu.vue";
+import emailVerifyBanner from "../components/auth/emailVerifyBanner.vue";
 import roleProvider from "../components/ui/roleProvider.vue";
 import confirmDialog from "../components/ui/confirmDialog.vue";
 import onboardingTour from "../components/ui/onboardingTour.vue";
